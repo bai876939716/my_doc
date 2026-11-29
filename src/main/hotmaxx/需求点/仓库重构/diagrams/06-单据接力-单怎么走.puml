@@ -17,7 +17,7 @@ state "上游系统\nCRM、算法" as SRC #FFF3E0
 state "入口\n边界服务 wd-ops-brd\n管理后台 scm-mms" as ENT
 state "编排\nbiz-scm" as BIZ
 state "单据\nbase-scm" as SCM
-state "记账中间层\ninventory-middle\n（不在本地）" as MID #FFF3E0
+state "记账中间层\ninventory-middle" as MID
 state "库存\nbase-ivm" as IVM
 state "物流网关\nprovider-ops" as OPS
 state "WMS\n海鼎等" as WMS #FFF3E0
@@ -31,7 +31,7 @@ BIZ --> OPS : 4 MQ：通知单
 OPS --> WMS : 4 下发入库单、出库单
 WMS --> OPS : 5 回传实收、实发
 OPS --> SCM : 5 落出入库单\n（直接写表）
-MID --> IVM : 6 改余额、写流水（推测）
+MID --> IVM : 6 改余额、写流水
 SCM -[dashed]-> SCM : 之后\n门店提交收货 → 配货单完成\n实发 ≠ 实收 → 差异单
 BIZ -[dashed]-> IVM : 差异单\n在途仓 ↔ 差异仓调账
 

@@ -337,7 +337,7 @@ a.sr-only:focus{position:fixed;top:10px;left:12px;width:auto;height:auto;clip:au
   "description": "跟着 9 个阶段，在你的 Mac 上把阿里开源的 AutoWonder 平台跑起来：克隆源码、Docker 部署服务端、接入执行器、创建数字员工，最终让一个真实需求走完「指派 → AI 执行 → 产物回传 → 人工审批」的完整闭环。全程纯 Docker + 本机 npm，零云依赖。",
   "level": "入门到实践",
   "duration": "约 2~3 小时（可分多次）",
-  "updated": "2026-11-22",
+  "updated": "2026-11-29",
   "phases": [
     {
       "id": "env",
@@ -348,9 +348,9 @@ a.sr-only:focus{position:fixed;top:10px;left:12px;width:auto;height:auto;clip:au
         {
           "id": "env-docker",
           "title": "确认 Docker Desktop 已安装并正在运行",
-          "why": "AutoWonder 服务端和 MySQL/Redis/MinIO 三大依赖全部跑在容器里，Docker 是唯一的硬依赖。",
+          "why": "AutoWonder 服务端和 MySQL/Redis 两个依赖跑在容器里，第三个依赖（对象存储）用宿主机上的 RustFS——MinIO 社区版 2026 年 4 月已归档。Docker 依然是硬依赖。",
           "location": "终端 · 任意目录",
-          "command": "docker version --format '{{.Server.Os}}/{{.Server.Arch}} {{.ServerVersion}}'",
+          "command": "# 查询 Docker 服务端信息：输出 系统/架构 版本号（连不上 = Docker Desktop 没启动）\ndocker version --format '{{.Server.Os}}/{{.Server.Arch}} {{.Server.Version}}'",
           "expected": "输出形如 linux/arm64 27.x.x。记下 arm64 还是 amd64：Apple Silicon 走原生架构构建会快很多。",
           "pitfall": {
             "title": "报错 cannot connect to the Docker daemon",
@@ -363,7 +363,7 @@ a.sr-only:focus{position:fixed;top:10px;left:12px;width:auto;height:auto;clip:au
           "title": "确认 Node.js 版本不低于 20",
           "why": "执行器（npm 包 autowonder）本身只要 Node 16，但它的 Qoder provider 要驱动 qodercli，后者要求 Node 20+。",
           "location": "终端 · 任意目录",
-          "command": "node -v",
+          "command": "# 打印 Node.js 版本号（Qoder 执行器要求 v20 以上）\nnode -v",
           "expected": "输出 v20.x.x 或更高。",
           "pitfall": {
             "title": "版本低于 v20",
@@ -376,7 +376,7 @@ a.sr-only:focus{position:fixed;top:10px;left:12px;width:auto;height:auto;clip:au
           "title": "确认磁盘余量与网络可达性",
           "why": "源码、Docker 镜像和 Maven 依赖合计约需 10GB；构建过程要访问 GitHub、Docker Hub 与 Maven 中央仓库。",
           "location": "终端 · 任意目录",
-          "command": "df -h ~ | tail -1\ncurl -sI --max-time 10 https://github.com | head -1",
+          "command": "# 查看主目录所在磁盘的空间：关注 avail（可用）列，建议 10GB 以上\ndf -h ~ | tail -1\n# 测试能否连上 GitHub：返回 HTTP/2 200 或 301 就是通的\ncurl -sI --max-time 10 https://github.com | head -1",
           "expected": "磁盘可用 10GB 以上；curl 返回 HTTP/2 200 或 301。",
           "pitfall": {
             "title": "GitHub 访问超时或很慢",
@@ -387,10 +387,10 @@ a.sr-only:focus{position:fixed;top:10px;left:12px;width:auto;height:auto;clip:au
         {
           "id": "env-mkdir",
           "title": "创建工作目录",
-          "why": "把这次实验的所有东西收进一个目录，方便管理也方便日后整体清理。",
+          "why": "按你的习惯，代码类的东西统一收在 ~/Documents/projects 下：实验工作区就是 my/autowonder-lab，手册、源码（repo/）和已下好的 RustFS 二进制都住在这里，lib/ 用来放我们自己写的编排文件。",
           "location": "终端 · 用户主目录",
-          "command": "mkdir -p ~/autowonder-lab/repo ~/autowonder-lab/lib",
-          "expected": "目录创建成功，无输出。repo/ 存放源码，lib/ 存放我们自己写的编排文件。",
+          "command": "# -p 表示多级目录一次建好、已存在也不报错；lib 是实验工作区，放我们自己写的 compose 和 .env\nmkdir -p ~/Documents/projects/my/autowonder-lab/lib\n\n# 看一眼工作区：应有 手册.html、repo/（阶段 2 的源码）、rustfs/（阶段 3 的对象存储）、空的 lib/\n# .idea 是 IDE 配置、.DS_Store 是 Finder 的，都不用管\nls -la ~/Documents/projects/my/autowonder-lab",
+          "expected": "目录已存在，mkdir 无输出；ls 能看到 手册.html、repo/、rustfs/、lib/，lib/ 里是空的（阶段 3.1 要亲手写 compose）。",
           "pitfall": {
             "title": "目录已存在",
             "cause": "之前做过尝试。",
@@ -409,9 +409,9 @@ a.sr-only:focus{position:fixed;top:10px;left:12px;width:auto;height:auto;clip:au
           "id": "src-clone",
           "title": "稀疏克隆 aliyun/alibabacloud-landing-zone",
           "why": "AutoWonder 的服务端源码只占这个大仓库的一个目录 ai-sdlc/auto-wonder；稀疏克隆只下载该目录的文件对象，快且省磁盘。",
-          "location": "终端 · ~/autowonder-lab/repo",
-          "command": "cd ~/autowonder-lab/repo\ngit clone --depth 1 --filter=blob:none --sparse https://github.com/aliyun/alibabacloud-landing-zone.git .\ngit sparse-checkout set ai-sdlc/auto-wonder",
-          "expected": "克隆完成，repo/ai-sdlc/auto-wonder 目录下能看到 pom.xml、src、docs 等。",
+          "location": "终端 · ~/Documents/projects/my/autowonder-lab",
+          "command": "# 进入实验工作区（源码放在工作区的 repo/，和手册、rustfs 做邻居）\ncd ~/Documents/projects/my/autowonder-lab\n# --depth 1 只要最新一次提交，不拉历史；--filter=blob:none 先不下载文件内容\n# --sparse 工作区按需铺开（这三样加起来能少下九成数据）；末尾的 repo 是目标目录名\ngit clone --depth 1 --filter=blob:none --sparse https://github.com/aliyun/alibabacloud-landing-zone.git repo\n# 进入刚克隆出来的仓库根目录\ncd repo\n# 声明只需要 auto-wonder 这一个子目录，其余目录不落到磁盘上\ngit sparse-checkout set ai-sdlc/auto-wonder",
+          "expected": "克隆完成，~/Documents/projects/my/autowonder-lab/repo/ai-sdlc/auto-wonder 目录下能看到 pom.xml、src、docs 等。本机这一步已完成（repo/ 当前停在 11-24 的提交 ac42a9c），只需按 2.2 确认目录结构后勾选。",
           "pitfall": {
             "title": "克隆中途断开或超时",
             "cause": "网络到 GitHub 不稳定。",
@@ -422,8 +422,8 @@ a.sr-only:focus{position:fixed;top:10px;left:12px;width:auto;height:auto;clip:au
           "id": "src-map",
           "title": "认识服务端代码结构",
           "why": "先知道每个目录的职责，后面排错时才知道去哪里找答案。AutoWonder 的文档质量很高，是最好的第一手资料。",
-          "location": "终端 · ~/autowonder-lab/repo/ai-sdlc/auto-wonder",
-          "command": "cd ~/autowonder-lab/repo/ai-sdlc/auto-wonder\nls -la\nls docs/community/",
+          "location": "终端 · ~/Documents/projects/my/autowonder-lab/repo/ai-sdlc/auto-wonder",
+          "command": "# 进入 AutoWonder 服务端源码目录\ncd ~/Documents/projects/my/autowonder-lab/repo/ai-sdlc/auto-wonder\n# 列出目录内容（-a 表示连隐藏文件一起看）\nls -la\n# 看看官方部署文档目录里都有什么（README.md 是部署权威入口）\nls docs/community/",
           "expected": "看到 pom.xml（Java 21 + Spring Boot 2.7 单体）、src/（后端）、frontend/（React 前端）、docs/（部署与协议文档）、APP-META/（Dockerfile）、e2e-tests/（官方端到端测试）。",
           "pitfall": {
             "title": "找不到某个文档里提到的文件",
@@ -436,7 +436,7 @@ a.sr-only:focus{position:fixed;top:10px;left:12px;width:auto;height:auto;clip:au
           "title": "在心里装一张部署拓扑图",
           "why": "动手前先建立整体观：四个容器各司其职，执行器在容器之外。理解这张图，后面每一步都知道自己在搭哪一块。",
           "location": "本页 · 阅读理解",
-          "action": "对照理解：MySQL(存业务数据+小队模板) / Redis(缓存与队列) / MinIO(冒充阿里云 OSS，存任务包与产物) / AutoWonder 服务端(:7001，调度中枢)。执行器不在容器里——它是你 Mac 上由 npm 包启动的 daemon，通过 WebSocket 连服务端，驱动本机已登录的 Qoder 或 Claude Code 干活，模型 token 不经过平台。",
+          "action": "对照理解：MySQL(存业务数据+小队模板) / Redis(缓存与队列) / RustFS(冒充阿里云 OSS，存任务包与产物) / AutoWonder 服务端(:7001，调度中枢)。执行器不在容器里——它是你 Mac 上由 npm 包启动的 daemon，通过 WebSocket 连服务端，驱动本机已登录的 Qoder 或 Claude Code 干活，模型 token 不经过平台。",
           "expected": "你能回答：任务包存在哪里？执行器为什么必须在宿主机？平台怎么和执行器通信？",
           "pitfall": {
             "title": "想把执行器也塞进容器",
@@ -449,41 +449,55 @@ a.sr-only:focus{position:fixed;top:10px;left:12px;width:auto;height:auto;clip:au
     {
       "id": "deps",
       "title": "起三大依赖",
-      "subtitle": "亲手写 docker-compose，启动 MySQL / Redis / MinIO",
+      "subtitle": "亲手写 docker-compose 起 MySQL / Redis，再在宿主机跑 RustFS 顶替已归档的 MinIO",
       "duration": "15 分钟",
       "steps": [
         {
           "id": "deps-compose",
           "title": "亲手编写 lib/docker-compose.yml",
-          "why": "自己写一遍才记得住三个细节：MySQL 官方镜像只在数据卷首次创建时执行 docker-entrypoint-initdb.d 里的脚本；文件名前缀决定执行顺序，schema 必须排在小队模板种子之前；三个服务要进同一个自定义网络才能用服务名互访。",
-          "location": "编辑器 · ~/autowonder-lab/lib/docker-compose.yml（新建）",
-          "action": "创建文件，写入以下内容（services 先只写三个依赖，app 服务在阶段 5 再补）：\n\nservices:\n  mysql:\n    image: mysql:8.0\n    environment:\n      MYSQL_DATABASE: autowonder\n      MYSQL_USER: autowonder\n      MYSQL_PASSWORD: change-me\n      MYSQL_ROOT_PASSWORD: change-root-me\n      TZ: Asia/Shanghai\n    ports:\n      - \"33060:3306\"\n    volumes:\n      - mysql-data:/var/lib/mysql\n      - ../repo/ai-sdlc/auto-wonder/docs/autowonder-schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro\n      - ../repo/ai-sdlc/auto-wonder/docs/autowonder-community-templates.sql:/docker-entrypoint-initdb.d/002-templates.sql:ro\n    healthcheck:\n      test: [\"CMD-SHELL\", \"mysqladmin ping --protocol=TCP -h 127.0.0.1 -uroot -pchange-root-me --silent\"]\n      interval: 5s\n      timeout: 5s\n      retries: 60\n    networks: [community]\n  redis:\n    image: redis:7-alpine\n    ports:\n      - \"63790:6379\"\n    healthcheck:\n      test: [\"CMD\", \"redis-cli\", \"ping\"]\n      interval: 5s\n      timeout: 3s\n      retries: 30\n    networks: [community]\n  minio:\n    image: quay.io/minio/minio:latest\n    command: [\"server\", \"/data\", \"--console-address\", \":9001\"]\n    environment:\n      MINIO_ROOT_USER: aw-lab-minio\n      MINIO_ROOT_PASSWORD: aw-lab-minio-secret\n      TZ: Asia/Shanghai\n    ports:\n      - \"9000:9000\"\n      - \"9001:9001\"\n    volumes:\n      - minio-data:/data\n    healthcheck:\n      test: [\"CMD\", \"mc\", \"ready\", \"local\"]\n      interval: 5s\n      timeout: 5s\n      retries: 30\n    networks: [community]\n\nvolumes:\n  mysql-data:\n  minio-data:\n\nnetworks:\n  community:\n    name: autowonder-community",
+          "why": "自己写一遍才记得住三个细节：MySQL 官方镜像只在数据卷首次创建时执行 docker-entrypoint-initdb.d 里的脚本；文件名前缀决定执行顺序，schema 必须排在小队模板种子之前；服务要进同一个自定义网络才能用服务名互访。对象存储刻意不进容器——MinIO 社区版 2026 年 4 月归档（dl.min.io 只回 410），改用下一步的宿主机 RustFS。",
+          "location": "编辑器 · ~/Documents/projects/my/autowonder-lab/lib/docker-compose.yml（新建）",
+          "action": "创建文件，写入以下内容（先只写两个依赖，app 服务在阶段 5 再补；对象存储走下一步的宿主机 RustFS）：\n\nservices:\n  mysql:\n    image: mysql:8.0\n    environment:\n      MYSQL_DATABASE: autowonder\n      MYSQL_USER: autowonder\n      MYSQL_PASSWORD: change-me\n      MYSQL_ROOT_PASSWORD: change-root-me\n      TZ: Asia/Shanghai\n    ports:\n      - \"33060:3306\"\n    volumes:\n      - mysql-data:/var/lib/mysql\n      # 两条 SQL 从隔壁 repo/ 取（compose 里的相对路径以 compose 文件所在目录 lib/ 为基准，../repo 就是 my/autowonder-lab/repo）\n      - ../repo/ai-sdlc/auto-wonder/docs/autowonder-schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro\n      - ../repo/ai-sdlc/auto-wonder/docs/autowonder-community-templates.sql:/docker-entrypoint-initdb.d/002-templates.sql:ro\n    healthcheck:\n      test: [\"CMD-SHELL\", \"mysqladmin ping --protocol=TCP -h 127.0.0.1 -uroot -pchange-root-me --silent\"]\n      interval: 5s\n      timeout: 5s\n      retries: 60\n    networks: [community]\n  redis:\n    image: redis:7-alpine\n    ports:\n      - \"63790:6379\"\n    healthcheck:\n      test: [\"CMD\", \"redis-cli\", \"ping\"]\n      interval: 5s\n      timeout: 3s\n      retries: 30\n    networks: [community]\n\nvolumes:\n  mysql-data:\n\nnetworks:\n  community:\n    name: autowonder-community",
           "expected": "文件保存成功。留意 001/002 前缀：先建表（约 170KB 的 schema），再种入 4 个小队模板。",
           "pitfall": {
-            "title": "改了 compose 后数据没变化",
-            "cause": "initdb 脚本只在数据卷首次创建时执行，之后改文件不会重导。",
-            "fix": "需要重新导入时执行 docker compose -p autowonder-lab -f docker-compose.yml down -v 删除数据卷后再 up（会清空全部数据）。"
+            "title": "照老教程加了 minio 容器，结果镜像拉不到",
+            "cause": "MinIO 社区版 2026 年 4 月整体归档：Docker Hub 早已撤库，quay.io 的旧镜像无人维护，dl.min.io 的二进制下载只剩 410 公告。",
+            "fix": "对象存储改用下一步的宿主机 RustFS（S3 完全兼容，服务端无感知）。9000/9001 端口由它提供，compose 里不再有 minio 服务。"
+          }
+        },
+        {
+          "id": "deps-rustfs",
+          "title": "在宿主机启动 RustFS 对象存储",
+          "why": "RustFS 是 Rust 写的开源 S3 兼容对象存储（Apache 2.0），MinIO 归档后的主流平替：单二进制、自带 9001 控制台、用法与 MinIO 同款。跑在宿主机而非容器里，还少了一层端口映射，执行器和浏览器直连 127.0.0.1:9000。二进制已提前下载好（v1.0.6 macOS arm64，经 gh-proxy.com 镜像 8 路并行拉的，98MB），凭据 rustfsadmin / rustfsadmin123 已写进 start.sh。",
+          "location": "终端 · ~/Documents/projects/my/autowonder-lab/rustfs",
+          "command": "# start.sh 已写好：导出 RUSTFS_ACCESS_KEY/SECRET_KEY、数据落 ./data、API 9000 / 控制台 9001\n# 注意与 MinIO 的差别只是环境变量名：RUSTFS_* 而非 MINIO_ROOT_*\ncd ~/Documents/projects/my/autowonder-lab/rustfs\nbash start.sh\n\n# 新开一个终端标签，确认 S3 API 有响应（返回一段 XML 报错即为正常，说明服务活着）\ncurl -s http://127.0.0.1:9000 | head -c 120",
+          "action": "浏览器打开 http://localhost:9001，用 rustfsadmin / rustfsadmin123 登录——这就是当年 MinIO 登录页的 RustFS 版。start.sh 那个终端要保持开着（Ctrl+C 即停止服务），之后所有步骤都依赖它在线；嫌占终端可以 nohup bash start.sh > rustfs.log 2>&1 & 放到后台。",
+          "expected": "9001 控制台能登录看到仪表盘；curl 返回 XML（AccessDenied 之类）说明 9000 活着。",
+          "pitfall": {
+            "title": "macOS 拦截未签名二进制",
+            "cause": "rustfs 二进制没有 Apple 公证，首次运行被 Gatekeeper 挡下。",
+            "fix": "执行 xattr -d com.apple.quarantine bin/rustfs，然后重跑 start.sh。若报 data 目录/格式相关错误，先把 data 改名挪开（mv data data.bak）再重跑，让它重新初始化。"
           }
         },
         {
           "id": "deps-up",
-          "title": "启动三个依赖容器",
+          "title": "启动两个依赖容器",
           "why": "--wait 会阻塞到所有健康检查通过，比 sleep 靠谱。MySQL 首次启动要导入 schema，约 30~60 秒。",
-          "location": "终端 · ~/autowonder-lab/lib",
-          "command": "cd ~/autowonder-lab/lib\ndocker compose -p autowonder-lab -f docker-compose.yml up -d --wait\ndocker compose -p autowonder-lab -f docker-compose.yml ps",
-          "expected": "ps 输出中 mysql、redis、minio 三行状态都是 healthy。",
+          "location": "终端 · ~/Documents/projects/my/autowonder-lab/lib",
+          "command": "# 进入实验工作区（compose 文件所在目录）\ncd ~/Documents/projects/my/autowonder-lab/lib\n# up -d 后台启动容器；--wait 阻塞到全部健康检查通过才返回，比 sleep 靠谱\n# -p autowonder-lab 给这套容器起个项目名；-f 指定用哪个编排文件\n# 注意末尾带上两个服务名：app 镜像要到阶段 4 才构建，此刻不该被拉起\ndocker compose -p autowonder-lab -f docker-compose.yml up -d --wait mysql redis\n# 查看两个容器的运行状态（应全部显示 healthy）\ndocker compose -p autowonder-lab -f docker-compose.yml ps",
+          "expected": "两个容器都是 healthy。MySQL 首次启动要导入约 170KB 的 schema，约 30~60 秒。对象存储不在这里——它是上一步跑在宿主机上的 RustFS。",
           "pitfall": {
-            "title": "minio 一直 unhealthy 或镜像拉不下来",
-            "cause": "quay.io 访问不畅或本地缺少 mc 命令。",
-            "fix": "重试拉取或配置镜像加速；healthcheck 里的 mc 是 MinIO 镜像自带的，宿主机不需要安装。"
+            "title": "报错试图拉取 autowonder-community:local",
+            "cause": "up 命令没带服务名，把 app 服务也拉起来了，而它的镜像要到阶段 4 才构建。",
+            "fix": "命令末尾显式写上 mysql redis 两个服务名，只启动这俩。"
           }
         },
         {
           "id": "deps-verify",
           "title": "验证数据库里已经种入了 AI 团队",
           "why": "squad_template 表里的 4 个模板就是数字员工的出厂编制，确认它们进来了，阶段 6 才有模板可用。",
-          "location": "终端 · ~/autowonder-lab/lib",
-          "command": "docker compose -p autowonder-lab -f docker-compose.yml exec mysql mysql -uautowonder -pchange-me autowonder -e \"SELECT id,name,status FROM squad_template;\"",
+          "location": "终端 · ~/Documents/projects/my/autowonder-lab/lib",
+          "command": "# exec = 进入 mysql 容器内执行命令\n# -uautowonder -pchange-me 是 compose 里设置的用户名和密码，最后的 autowonder 是库名\n# -e 后面是要执行的 SQL：查询小队模板表，确认 4 个模板已种入\ndocker compose -p autowonder-lab -f docker-compose.yml exec mysql mysql -uautowonder -pchange-me autowonder -e \"SELECT id,name,status FROM squad_template;\"",
           "expected": "4 行记录：独立开发者、开发+评审双人组、标准研发交付小队、全链路研发协作小队，status 均为 ACTIVE。",
           "pitfall": {
             "title": "提示表不存在",
@@ -503,8 +517,8 @@ a.sr-only:focus{position:fixed;top:10px;left:12px;width:auto;height:auto;clip:au
           "id": "build-image",
           "title": "读懂官方 Dockerfile 再构建",
           "why": "Dockerfile 是两阶段的：先在 maven:3.9.9-eclipse-temurin-21 镜像里编译 Java 与前端，再只把 target/auto-wonder.jar 拷进 JRE 运行时镜像。你的 Mac 全程不需要安装任何构建工具。",
-          "location": "终端 · ~/autowonder-lab/repo/ai-sdlc/auto-wonder",
-          "command": "cat ~/autowonder-lab/repo/ai-sdlc/auto-wonder/APP-META/docker-config/Dockerfile\ncd ~/autowonder-lab/repo/ai-sdlc/auto-wonder\ndocker build -t autowonder-community:local .\ndocker image ls autowonder-community:local",
+          "location": "终端 · ~/Documents/projects/my/autowonder-lab/repo/ai-sdlc/auto-wonder",
+          "command": "# 先读一遍官方 Dockerfile，看看多阶段构建长什么样\ncat ~/Documents/projects/my/autowonder-lab/repo/ai-sdlc/auto-wonder/APP-META/docker-config/Dockerfile\n# 进入源码目录（注意下一行末尾的点：表示\"构建上下文 = 当前目录\"）\ncd ~/Documents/projects/my/autowonder-lab/repo/ai-sdlc/auto-wonder\n# 构建镜像并打上本地标签 autowonder-community:local（编译全在容器里完成）\ndocker build -t autowonder-community:local .\n# 确认镜像已生成，大小约 300~400MB\ndocker image ls autowonder-community:local",
           "expected": "构建成功，镜像列表出现 autowonder-community:local，约 300~400MB。Apple Silicon 上原生 arm64 构建，无需 --platform 参数。",
           "pitfall": {
             "title": "Maven 或 npm 依赖下载超时导致构建失败",
@@ -517,17 +531,17 @@ a.sr-only:focus{position:fixed;top:10px;left:12px;width:auto;height:auto;clip:au
     {
       "id": "ignite",
       "title": "点火：密钥、桶与启动",
-      "subtitle": "生成两把关键密钥，用 MinIO 顶替 OSS，拉起服务端",
+      "subtitle": "生成两把关键密钥，用 RustFS 顶替 OSS，拉起服务端",
       "duration": "10 分钟",
       "steps": [
         {
           "id": "ignite-env",
           "title": "生成密钥并编写 lib/.env",
-          "why": "AUTOWONDER_SECRET_MASTER_KEY 是 AES-256-GCM 主密钥（必须恰好 32 字节，base64 后 44 字符），加密平台保存的业务凭证——一旦丢失，库里 enc:v1: 密文永久不可读。S3 三件套是官方 e2e 测试同款的 MinIO 方案。",
-          "location": "终端 · ~/autowonder-lab/lib",
-          "command": "cd ~/autowonder-lab/lib\nopenssl rand -base64 32\nopenssl rand -base64 48",
-          "action": "把两条随机串分别填入下面模板的 MASTER_KEY 与 JWT_SECRET，保存为 lib/.env：\n\nSPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/autowonder?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai\nSPRING_DATASOURCE_USERNAME=autowonder\nSPRING_DATASOURCE_PASSWORD=change-me\nREDIS_HOST=redis\nREDIS_PORT=6379\nAUTOWONDER_SECRET_MASTER_KEY=(第一串)\nAUTOWONDER_JWT_SECRET=(第二串)\nAUTOWONDER_PUBLIC_BASE_URL=http://localhost:7001\nAUTOWONDER_VERSION=lab\nOSS_ENABLED=false\nS3_ENABLED=true\nS3_ENDPOINT=http://minio:9000\nS3_PUBLIC_ENDPOINT=http://127.0.0.1:9000\nS3_REGION=us-east-1\nS3_ACCESS_KEY_ID=aw-lab-minio\nS3_ACCESS_KEY_SECRET=aw-lab-minio-secret\nOSS_BUCKET=autowonder-lab\nAUTOWONDER_SLS_ENABLED=false\nAUTOWONDER_AONE_ENABLED=false\nAUTOWONDER_COMMUNITY_EDITION=true",
-          "expected": ".env 保存成功。S3_ENDPOINT 走容器网络给服务端用，S3_PUBLIC_ENDPOINT 走 127.0.0.1 给浏览器和执行器的签名链接用——两者各司其职。",
+          "why": "AUTOWONDER_SECRET_MASTER_KEY 是 AES-256-GCM 主密钥（必须恰好 32 字节，base64 后 44 字符），加密平台保存的业务凭证——一旦丢失，库里 enc:v1: 密文永久不可读。S3 三件套沿用官方 e2e 测试的 MinIO 思路，对象存储等价替换成本地 RustFS（S3 兼容，服务端无感知）。",
+          "location": "终端 · ~/Documents/projects/my/autowonder-lab/lib",
+          "command": "# 进入实验工作区\ncd ~/Documents/projects/my/autowonder-lab/lib\n# 生成 32 字节随机数并 base64 编码（输出恰好 44 字符）→ 填进 .env 的 MASTER_KEY\nopenssl rand -base64 32\n# 再生成一串 48 字节随机数 → 填进 JWT_SECRET\nopenssl rand -base64 48",
+          "action": "把两条随机串分别填入下面模板的 MASTER_KEY 与 JWT_SECRET，保存为 lib/.env：\n\nSPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/autowonder?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai\nSPRING_DATASOURCE_USERNAME=autowonder\nSPRING_DATASOURCE_PASSWORD=change-me\nREDIS_HOST=redis\nREDIS_PORT=6379\nAUTOWONDER_SECRET_MASTER_KEY=(第一串)\nAUTOWONDER_JWT_SECRET=(第二串)\nAUTOWONDER_PUBLIC_BASE_URL=http://localhost:7001\nAUTOWONDER_VERSION=lab\nOSS_ENABLED=false\nS3_ENABLED=true\nS3_ENDPOINT=http://host.docker.internal:9000\nS3_PUBLIC_ENDPOINT=http://127.0.0.1:9000\nS3_REGION=us-east-1\nS3_ACCESS_KEY_ID=rustfsadmin\nS3_ACCESS_KEY_SECRET=rustfsadmin123\nOSS_BUCKET=autowonder-lab\nAUTOWONDER_SLS_ENABLED=false\nAUTOWONDER_AONE_ENABLED=false\nAUTOWONDER_COMMUNITY_EDITION=true",
+          "expected": ".env 保存成功。S3_ENDPOINT 用 host.docker.internal——Docker Desktop 内置的\"从容器访问宿主机\"专用域名，让服务端容器够到宿主机上的 RustFS；S3_PUBLIC_ENDPOINT 走 127.0.0.1 给浏览器和执行器的签名链接用——两者各司其职。",
           "pitfall": {
             "title": "master key 长度不对或随手改了",
             "cause": "手工截断或事后换 key。",
@@ -537,9 +551,9 @@ a.sr-only:focus{position:fixed;top:10px;left:12px;width:auto;height:auto;clip:au
         {
           "id": "ignite-app-yaml",
           "title": "给 compose 追加 app 服务",
-          "why": "服务端容器通过 env_file 读取 .env，depends_on 保证三大依赖健康后才启动。",
-          "location": "编辑器 · ~/autowonder-lab/lib/docker-compose.yml",
-          "action": "在 services: 下追加一段（与 mysql 平级，注意缩进两格）：\n\n  app:\n    image: autowonder-community:local\n    depends_on:\n      mysql:\n        condition: service_healthy\n      redis:\n        condition: service_healthy\n      minio:\n        condition: service_healthy\n    env_file:\n      - .env\n    ports:\n      - \"127.0.0.1:7001:7001\"\n    networks: [community]",
+          "why": "服务端容器通过 env_file 读取 .env，depends_on 保证 MySQL/Redis 健康后才启动（RustFS 在宿主机上，compose 管不到它）。",
+          "location": "编辑器 · ~/Documents/projects/my/autowonder-lab/lib/docker-compose.yml",
+          "action": "在 services: 下追加一段（与 mysql 平级，注意缩进两格）：\n\n  app:\n    image: autowonder-community:local\n    depends_on:\n      mysql:\n        condition: service_healthy\n      redis:\n        condition: service_healthy\n    env_file:\n      - .env\n    ports:\n      - \"127.0.0.1:7001:7001\"\n    networks: [community]",
           "expected": "保存后 docker compose config 校验语法无报错（可先跑一遍确认）。",
           "pitfall": {
             "title": "yaml: line xxx: did not find expected key",
@@ -549,28 +563,28 @@ a.sr-only:focus{position:fixed;top:10px;left:12px;width:auto;height:auto;clip:au
         },
         {
           "id": "ignite-bucket",
-          "title": "在 MinIO 里创建对象桶",
-          "why": "服务端启动时无条件装配对象存储，没有桶直接起不来。之后浏览器打开 MinIO 控制台可以亲眼围观每个任务包和产物。",
-          "location": "终端 · 任意目录",
-          "command": "docker run --rm --network autowonder-community -e MC_HOST_m=http://aw-lab-minio:aw-lab-minio-secret@minio:9000 --entrypoint mc quay.io/minio/mc mb --ignore-existing m/autowonder-lab",
-          "expected": "输出 Bucket created successfully（已存在时安静通过）。",
+          "title": "在 RustFS 里创建对象桶",
+          "why": "服务端启动时无条件装配对象存储，没有桶直接起不来。原来这步用 MinIO 容器自带的 mc 工具，现在改用 30 行纯标准库 Python 直接发一个 AWS SigV4 签名的 PUT 请求——建桶的本质就是它，顺便把 S3 签名的四步（规范请求→待签串→密钥链→签名）看个明白。脚本已在 Linux 版 RustFS 上实测通过。",
+          "location": "终端 · ~/Documents/projects/my/autowonder-lab/lib（python3 系统自带，零依赖）",
+          "command": "# 把 SigV4 建桶脚本存进 lib/（30 行，零依赖；逐行读一遍，注释就是签名四步骤）\ncd ~/Documents/projects/my/autowonder-lab/lib\ncat > make-bucket.py \u003c\u003c'PY'\n#!/usr/bin/env python3\n# S3 建桶：AWS Signature V4 签名的 PUT /\u003c桶名> 请求（纯标准库）\n# 用法: python3 make-bucket.py \u003cendpoint> \u003cbucket> \u003cak> \u003csk>\nimport sys, datetime, hashlib, hmac, http.client\nfrom urllib.parse import urlparse\n\nendpoint, bucket, ak, sk = sys.argv[1:5]\nregion = \"us-east-1\"\nu = urlparse(endpoint)\nhost_header = f\"{u.hostname}:{u.port}\" if u.port else u.hostname\npayload = b\"\"\n\nt = datetime.datetime.now(datetime.timezone.utc)\namzdate, ds = t.strftime(\"%Y%m%dT%H%M%SZ\"), t.strftime(\"%Y%m%d\")\nph = hashlib.sha256(payload).hexdigest()\n\n# 1 规范请求：方法\\nURI\\n查询串\\n规范头\\n签名头列表\\n载荷哈希\nch = f\"host:{host_header}\\nx-amz-content-sha256:{ph}\\nx-amz-date:{amzdate}\\n\"\nsh = \"host;x-amz-content-sha256;x-amz-date\"\ncr = \"\\n\".join([\"PUT\", f\"/{bucket}\", \"\", ch, sh, ph])\n\n# 2 待签字符串：算法\\n时间戳\\n凭证范围\\n规范请求哈希\nscope = f\"{ds}/{region}/s3/aws4_request\"\nsts = \"\\n\".join([\"AWS4-HMAC-SHA256\", amzdate, scope,\n                 hashlib.sha256(cr.encode()).hexdigest()])\n\n# 3 四层 HMAC 密钥链，得到签名\ndef sign(k, msg): return hmac.new(k, msg.encode(), hashlib.sha256).digest()\nk = sign(sign(sign(sign((\"AWS4\"+sk).encode(), ds), region), \"s3\"), \"aws4_request\")\nsig = hmac.new(k, sts.encode(), hashlib.sha256).hexdigest()\n\n# 4 发请求\nc = http.client.HTTPConnection(u.hostname, u.port or 80, timeout=10)\nc.request(\"PUT\", f\"/{bucket}\", body=payload, headers={\n    \"Host\": host_header, \"x-amz-date\": amzdate, \"x-amz-content-sha256\": ph,\n    \"Authorization\": f\"AWS4-HMAC-SHA256 Credential={ak}/{scope}, \"\n                     f\"SignedHeaders={sh}, Signature={sig}\"})\nr = c.getresponse(); r.read()\nsys.exit(0 if r.status in (200, 409) else 1)  # 409=桶已存在，同样算成功\nPY\n\n# 建桶：endpoint 是本机 RustFS，桶名与 .env 的 OSS_BUCKET 一致，凭据是 start.sh 里那组\npython3 make-bucket.py http://127.0.0.1:9000 autowonder-lab rustfsadmin rustfsadmin123 && echo 建桶成功",
+          "expected": "最后一行输出「建桶成功」（桶已存在时同样通过——脚本把 409 视为成功）。",
           "pitfall": {
-            "title": "连接 minio:9000 被拒绝",
-            "cause": "MinIO 容器未启动或网络名不对。",
-            "fix": "先确认阶段 3 的三个容器 healthy，且网络名为 autowonder-community。"
+            "title": "HTTP 403 SignatureDoesNotMatch",
+            "cause": "密钥与 start.sh 里的不一致，或系统时间偏差过大（签名里带时间戳，偏差大会被拒）。",
+            "fix": "核对凭据是 rustfsadmin / rustfsadmin123；确认 RustFS 还在跑、Mac 时间自动同步是开的。"
           }
         },
         {
           "id": "ignite-up",
           "title": "启动服务端并做健康检查",
           "why": "checkpreload 是应用层的存活探针；capabilities 返回集成能力清单，能出 JSON 说明 Spring 上下文完整起来了。",
-          "location": "终端 · ~/autowonder-lab/lib",
-          "command": "cd ~/autowonder-lab/lib\ndocker compose -p autowonder-lab -f docker-compose.yml up -d --wait app\ncurl -fsS --retry 20 --retry-delay 5 --retry-connrefused http://localhost:7001/checkpreload.htm\ncurl -fsS http://localhost:7001/api/integrations/capabilities",
+          "location": "终端 · ~/Documents/projects/my/autowonder-lab/lib",
+          "command": "# 进入实验工作区\ncd ~/Documents/projects/my/autowonder-lab/lib\n# 只启动 app 服务；depends_on 保证 MySQL/Redis 健康后才会拉起它（RustFS 在宿主机，先确认 start.sh 的终端还开着）\ndocker compose -p autowonder-lab -f docker-compose.yml up -d --wait app\n# -f 遇到错误直接报失败；--retry 断线自动重试；探测应用是否活着（应输出 OK）\ncurl -fsS --retry 20 --retry-delay 5 --retry-connrefused http://localhost:7001/checkpreload.htm\n# 拉取集成能力清单，能返回 JSON 说明 Spring 服务真正起来了\ncurl -fsS http://localhost:7001/api/integrations/capabilities",
           "expected": "第一行输出 OK；第二行输出 JSON，其中包含 aoneEnabled:false。到这里平台后端就活了。",
           "pitfall": {
             "title": "app 反复重启或起不来",
             "cause": "多数是 .env 有笔误、连不上依赖或桶不存在。",
-            "fix": "看日志定位：docker compose -p autowonder-lab -f docker-compose.yml logs app，把第一条 ERROR 贴给 Claude 一起分析。"
+            "fix": "看日志定位：docker compose -p autowonder-lab -f docker-compose.yml logs app，把第一条 ERROR 贴给 Claude 一起分析。 若报 S3 / 连接 9000 相关错误，先回头确认 RustFS 还在跑。"
           }
         }
       ]
@@ -646,7 +660,7 @@ a.sr-only:focus{position:fixed;top:10px;left:12px;width:auto;height:auto;clip:au
           "title": "宿主机连接服务端",
           "why": "连接命令会自动做三件事：安装 npm 包内置的 Go daemon、需要时自动 npm 安装 qodercli、未登录时弹出浏览器登录 Qoder。模型费用走你 CLI 的账号，平台不经手 token。",
           "location": "终端 · 任意目录（新开一个窗口，它会常驻前台）",
-          "command": "npx -y autowonder connect --ws-url ws://localhost:7001/ws/executor --token 替换为你的token --executor-id 替换为你的id --provider qoder",
+          "command": "# npx 临时下载并运行 npm 包（-y 自动确认）；整条命令建议从执行器页面复制，别手抄\n# --ws-url 服务端 WebSocket 地址  --token 执行器身份令牌  --executor-id 执行器编号\n# --provider qoder 指定由 Qoder CLI 来干活（首次会自动安装并弹浏览器登录）\nnpx -y autowonder connect --ws-url ws://localhost:7001/ws/executor --token 替换为你的token --executor-id 替换为你的id --provider qoder",
           "action": "把阶段 7.1 复制的整条命令原样粘贴执行，不要手抄——token 很长，错一个字符就连不上。",
           "expected": "终端依次出现 Provider: qoder、Connecting...、Qoder login（首次），浏览器完成 Qoder 登录后终端安静下来表示已连上并开始等任务。",
           "pitfall": {
@@ -680,8 +694,8 @@ a.sr-only:focus{position:fixed;top:10px;left:12px;width:auto;height:auto;clip:au
           "id": "task-repo",
           "title": "准备练习仓库",
           "why": "第一次别拿真实项目练手。一个只有计算器模块和空测试目录的小仓库，验收标准清晰，最适合观察全流程。",
-          "location": "终端 · ~/demo-calc（GitHub 上建一个同名空仓库）",
-          "command": "mkdir -p ~/demo-calc/tests && cd ~/demo-calc\ngit init\ngit remote add origin https://github.com/你的用户名/demo-calc.git",
+          "location": "终端 · ~/Documents/projects/demo-calc（GitHub 上建一个同名空仓库）",
+          "command": "# 创建练习项目目录（tests 子目录一次建好）\nmkdir -p ~/Documents/projects/demo-calc/tests\n# 进入项目目录\ncd ~/Documents/projects/demo-calc\n# 把当前目录初始化为一个 git 仓库\ngit init\n# 关联你在 GitHub 上新建的空仓库地址（记得换成自己的用户名）\ngit remote add origin https://github.com/你的用户名/demo-calc.git",
           "action": "写一个 calculator.py：实现 add/minus 两个方法；tests/ 留空；README.md 写清楚如何运行 pytest。提交并推送到 GitHub。仓库要能被执行器访问——私有仓库需要给执行器本机配置好对应的 git 凭证。",
           "expected": "GitHub 上能看到这个仓库，本机 git push 成功。",
           "pitfall": {
@@ -707,10 +721,10 @@ a.sr-only:focus{position:fixed;top:10px;left:12px;width:auto;height:auto;clip:au
           "id": "task-watch",
           "title": "围观任务包的诞生与执行",
           "why": "这是全套系统最值得看的五分钟：任务包躺在对象存储里，工作区在你硬盘上，中间靠 WebSocket 牵线——调度与执行的物理分界一目了然。",
-          "location": "浏览器 · MinIO 控制台 + 终端",
-          "command": "ls ~/autowonder_workspaces_qoder_*/\nfind ~/autowonder_workspaces_qoder_* -name task-brief.md | head -3",
-          "action": "打开 http://localhost:9001（账号 aw-lab-minio / aw-lab-minio-secret），进 autowonder-lab 桶看刚出现的任务包 zip；回执行器终端看认领、下载、建工作区的过程；用上面的命令找到 task-brief.md 打开读一读——这就是数字员工实际领到的任务书。",
-          "expected": "工作区出现 git worktree；task-brief.md 内容就是你在工作项里写的需求；MinIO 里有对应对象。",
+          "location": "浏览器 · RustFS 控制台 + 终端",
+          "command": "# 执行器的工作区根目录（目录名带 provider 和执行器 ID 后缀，星号是通配符）\nls ~/autowonder_workspaces_qoder_*/\n# 在工作区里搜索数字员工领到的\"任务书\"（-name 按文件名找，head -3 最多显示 3 条）\nfind ~/autowonder_workspaces_qoder_* -name task-brief.md | head -3",
+          "action": "打开 http://localhost:9001（账号 rustfsadmin / rustfsadmin123），进 autowonder-lab 桶看刚出现的任务包 zip；回执行器终端看认领、下载、建工作区的过程；用上面的命令找到 task-brief.md 打开读一读——这就是数字员工实际领到的任务书。",
+          "expected": "工作区出现 git worktree；task-brief.md 内容就是你在工作项里写的需求；RustFS 里有对应对象。",
           "pitfall": {
             "title": "工作区目录找不到",
             "cause": "目录名带执行器 ID 后缀，或任务尚未派发。",
@@ -756,7 +770,7 @@ a.sr-only:focus{position:fixed;top:10px;left:12px;width:auto;height:auto;clip:au
           "title": "通读调度协议文档",
           "why": "这份约 40KB 的规范把你眼见的现象——认领、心跳、产物指纹、断点恢复——全部形式化。读完它，你就有能力评估这套协议哪些能搬进自家系统。",
           "location": "终端 · 任意目录",
-          "command": "less ~/autowonder-lab/repo/ai-sdlc/auto-wonder/docs/scheduler-executor-protocol.md",
+          "command": "# 分页阅读调度协议文档（空格翻页、/搜索、q 退出），约 40KB，是理解全系统的钥匙\nless ~/Documents/projects/my/autowonder-lab/repo/ai-sdlc/auto-wonder/docs/scheduler-executor-protocol.md",
           "expected": "对执行器注册、任务认领、结果上报、恢复语义建立完整认识，能对照手册阶段 8 的观察说出对应的消息类型。",
           "pitfall": {
             "title": "读不懂某些字段",
@@ -769,7 +783,7 @@ a.sr-only:focus{position:fixed;top:10px;left:12px;width:auto;height:auto;clip:au
           "title": "记录版本与三句话复盘",
           "why": "把做过了转换成我知道为什么，也为下一次实验留下起点。记下实际版本，未来复现和对比问题才有依据。",
           "location": "终端 + 右上角笔记",
-          "command": "docker compose -p autowonder-lab -f ~/autowonder-lab/lib/docker-compose.yml ps\nnode -v\nnpm ls -g autowonder 2>/dev/null || echo \"npx 临时安装\"",
+          "command": "# 看四个容器当前状态\ndocker compose -p autowonder-lab -f ~/Documents/projects/my/autowonder-lab/lib/docker-compose.yml ps\n# 记录 Node 版本，方便日后复现问题\nnode -v\n# 查 autowonder 是否全局安装过；2>/dev/null 丢弃报错信息，查不到就打印括号里的提示\nnpm ls -g autowonder 2>/dev/null || echo \"npx 临时安装\"",
           "action": "点击右上角笔记，写下三句话：① 调度与执行的边界画在哪里、各自负责什么；② 这次遇到的一个坑和解决办法；③ 下一个想验证的问题（比如给某步骤打开人工门禁试试待决策流）。顺手记录当前镜像、Node 版本和日期。",
           "expected": "不看手册也能画出部署拓扑图，并解释任务包从创建到产物回传的完整路径。",
           "pitfall": {

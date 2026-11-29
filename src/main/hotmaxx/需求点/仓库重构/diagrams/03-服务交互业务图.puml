@@ -23,7 +23,7 @@ participant "物流网关\nprovider-ops" as OPS
 participant "WMS\n（海鼎等）" as WMS #FFF3E0
 participant "编排\nbiz-scm" as BIZ
 participant "单据主数据\nbase-scm" as SCM
-participant "库存记账中间层\ninventory-middle\n（不在本地）" as MID #FFF3E0
+participant "库存记账中间层\ninventory-middle" as MID
 participant "库存\nbase-ivm" as IVM
 
 == 1 采购入库（采购单 → 采购发货单 → WMS 回传 → 记账） ==
@@ -44,13 +44,14 @@ OPS -> SCM : 落入库单（通知单流程下直接写单据表）
 note over OPS, BIZ
   回传之后另有一条「入库结果」MQ 送到 biz-scm，
   由它向 base-scm 建入库单（已存在视为成功）；
-  发这条消息的一方不在本地（推测是 ops-job）
+  推测是 ops-job 的 pushInOutBoundOrder 任务发的
+  （它发 OPS_ORDER_IN/OUT_TOPIC；biz-scm 监听的 topic 名配在 Nacos，没对上）
 end note
 BIZ -> SCM : ⑥ 取 1 条待处理入库单
 BIZ -> MID : ⑦ 出入库记账指令
-MID -> IVM : （推测）加收货仓位在库、写流水
+MID -> IVM : 调 operationStock 改余额、写流水\n（记哪类仓位待逐条核）
 BIZ -> SCM : ⑧ 入库单→已入库；回写采购单
-note over OPS : 关单：回传后延时 2 分钟关单，\n或由 ops-job（不在本地）关单
+note over OPS : 关单：回传后延时 2 分钟关单，\n或由 ops-job 关单（待核）
 
 == 2 退供出库 ==
 EXT -> BRD : ① 退供单推中台
@@ -85,7 +86,7 @@ WMS --> OPS : ⑦ 回传实际出库
 OPS -> SCM : 落出库单（直接写单据表）
 BIZ -> SCM : ⑧ 取 1 条待处理出库单
 BIZ -> MID : ⑨ 出库记账（发货仓在库 → 配货在途）
-MID -> IVM : （推测）改余额、写流水
+MID -> IVM : 调 operationStock 改余额、写流水\n（记哪类仓位待逐条核）
 BIZ -> SCM : 出库单→已出库；配货单→「已发货」
 DRV -> SCM : ⑩ 到店签到、交接
 SHOP -> SCM : ⑪ 门店提交收货（入口不在本地）
@@ -153,7 +154,7 @@ note over MMS, SCM
 end note
 
 legend bottom
-  黄底 = 不在本地 11 个仓库里，看不到代码；虚线箭头 = 回传
-  圈号是每段内的先后；标（推测）的环节是按常理补的，说明见 服务介绍.html 的「服务之间怎么交互」
+  黄底 = 不在本地仓库里，看不到代码；虚线箭头 = 回传
+  圈号是每段内的先后；标（待核）（推测）的环节还没逐条对代码，说明见 服务介绍.html 的「服务之间怎么交互」
 endlegend
 @enduml

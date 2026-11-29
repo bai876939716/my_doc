@@ -11,7 +11,7 @@ skinparam state {
 
 left to right direction
 
-title 服务全景：11 个服务各管哪一段，谁把什么交给谁
+title 服务全景：各管哪一段，谁把什么交给谁
 
 state "上游系统\nCRM、算法" as SRC #FFF3E0
 state "各家 WMS\n海鼎、芯果、京东、安得…" as WMS #FFF3E0
@@ -25,17 +25,27 @@ state "入口层：页面、端上、转发" as ENTRY {
 }
 state "网关层" as GATE {
   state "provider-ops" as OPS
+  state "回传加工\nops-job\n（停更）" as JOB
 }
 state "编排层" as ORCH {
   state "biz-scm" as BIZ
+  state "记账中间层\ninventory-middle" as MID
 }
-state "记账中间层\ninventory-middle\n（不在本地）" as MID #FFF3E0
 state "数据层" as DATA {
   state "库存\nbase-ivm" as IVM
   state "单据\nbase-scm" as SCM
   state "规则\nbase-rule" as RULE
+  state "PDA 回传消息\nbase-mqs" as MQS
+  state "权限\nerp-auth" as AUTH
 }
-state "海鼎报表\nhd-rpt\n（停更）" as RPT
+state "报表层" as RPTL {
+  state "海鼎报表\nhd-rpt\n（停更）" as RPT
+  state "仓库存对账\nivm-cpr\n（停更）" as CPR
+}
+state "质检线" as QCL {
+  state "质检后台接口\nwd-mms" as QMMS
+  state "质检业务\nwd-biz-qc" as QC
+}
 
 SRC --> BRD : 采购单、配货计划、\n仓间调拨
 SITE --> SCM : 到货预约、签到交接
@@ -44,15 +54,21 @@ MMS --> SCM : 手工完结、差异确认、建单
 MMS --> BIZ : 配货单、调拨的\n审核和作废
 BRD --> SCM : 建采购单、采购发货单
 BRD --> BIZ : 算法配货单的创建、作废
+BRD --> QC : 采购发货单创建后\n同步生鲜质检
+QMMS --> QC : 质检、客诉接口的转发
 BIZ --> OPS : MQ：通知单
 BIZ --> SCM : 记账任务取数和回写、\n差异单处理
 BIZ --> MID : 记账、预占
+BIZ --> MQS : PDA 回传消息
 SCM --> MID : 记账、预占
+SCM --> AUTH : 按用户取有权限的仓库
 OPS --> WMS : 下发入库单、出库单
 ' 回传这条不参与定序，保证 WMS 画在网关的右边
 WMS -[norank]-> OPS : 回传实收、实发
 OPS --> SCM : 落出入库单\n（直接写表）
-MID --> IVM : （推测）改余额、写流水
+OPS --> JOB : 差异单转发、\n预约单状态变更
+JOB --> SCM : 回传加工成出入库单\n（直接写表）+ MQ
+MID --> IVM : 改余额、写流水
 
 legend right
   方块 = 一个服务，大方框 = 一层
@@ -60,6 +76,7 @@ legend right
   橙底 = 不在本地仓库里，看不到代码
   「记账」= 出入库记账
   没画的线：各服务查 base-ivm 的库存、
-  读 base-rule 的规则，见服务介绍的「同步调用」表
+  读 base-rule 的规则、经 base-fio 导出、
+  ivm-cpr 对账取数，见服务介绍的「同步调用」表
 endlegend
 @enduml
