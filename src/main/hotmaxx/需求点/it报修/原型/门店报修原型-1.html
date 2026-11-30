@@ -303,12 +303,15 @@ body{background:#e6e6e6}
 .imgtoggles{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;margin-top:4px;font-size:11px;color:#795740}
 .imgtoggles label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}
 .imgtoggles input{width:13px;height:13px;margin:0;accent-color:#ee8745}
-.cathint{display:flex;align-items:center;gap:5px;padding:0 0 9px;font-size:12px;line-height:1.5;color:#999;cursor:pointer;text-align:left;width:100%}
-.cathint i{flex-shrink:0;width:14px;height:14px;border:1px solid #ccc;border-radius:50%;font-size:10px;line-height:12px;text-align:center;color:#888;font-style:normal}
-.cathint span{flex-shrink:0;margin-left:auto;color:#c0c0c0}
-.sheetcard .frow:has(+.cathint){border-bottom:none}
+/* 「找不到？」放进「报修类别」行里（2026-11-30）：类别名后面「?」小圆圈 +「找不到？」，位置同「设备序列号」行首的「?」；不单独占一行、不带 ›；
+   小圆圈灰色（同序列号那个）、文字橙色表示能点；类别值可缩出省略号，标签和按钮不缩 */
+.catrow>label,.catrow .cathintbtn{flex-shrink:0}
+.catrow .pickvalue{max-width:none;min-width:0}
+.catrow .cathintbtn{display:inline-flex;align-items:center;gap:4px}
+.catrow .cathintbtn i{display:inline-grid;place-items:center;width:17px;height:17px;border:1px solid #ccc;border-radius:50%;
+  font-size:10px;line-height:1;color:#888;font-style:normal}
+.catrow .pickvalue+.cathintbtn{margin-left:12px}   /* 对比用：行尾文字那种 */
 .hintseg{display:inline-flex;gap:4px}.hintseg button{padding:2px 9px;border:1px solid #f0dccd;border-radius:11px;background:#fff;font-size:11px;line-height:16px;color:#795740}.hintseg button.on{background:#ee8745;border-color:#ee8745;color:#fff}
-.pickhint{margin-top:10px;padding:8px 10px;border-radius:8px;background:#f7f7f7;color:#8a8a8a;font-size:12px;line-height:1.5;text-align:center}
 .srp{margin:12px 0 4px;font-size:13px;line-height:1.6}
 .srlist{margin:4px 0 10px;padding-left:20px;font-size:13px;line-height:1.9}
 .srnote{margin:0 0 4px;font-size:12px;line-height:1.6;color:#8f8f8f}
@@ -335,11 +338,11 @@ body{background:#e6e6e6}
       <button type="button" onclick="demoSn('手机')">手机 ›</button>
       <button type="button" onclick="demoSn('显示器')">显示器 ›</button>
     </div>
-    <div class="demorow"><span>提示文案（表单「报修类别」下）</span>
+    <div class="demorow"><span>「找不到？」样式（报修类别行内）</span>
       <span class="hintseg" id="hintseg">
-        <button type="button" class="on" onclick="setHintStyle(0,this)">找不到？</button>
-        <button type="button" onclick="setHintStyle(1,this)">＋一句</button>
-        <button type="button" onclick="setHintStyle(2,this)">带类别</button>
+        <button type="button" class="on" onclick="setHintPos(0,this)">? + 文字</button>
+        <button type="button" onclick="setHintPos(1,this)">只有 ?</button>
+        <button type="button" onclick="setHintPos(2,this)">行尾文字</button>
       </span>
     </div>
     <div class="imgtoggles"><span>示例图放哪（已定都放，开关看对比）</span>
@@ -519,9 +522,7 @@ const T={
  askDetail:'用一句话说说故障情况，我来整理报修表单。',
  askDetailIT:'{device}出什么问题了？点下面的常见现象，或者直接说。',      //【新增】
  askFix:'先按下面的步骤试一下，能解决就不用报修。',                       //【新增】自助排查卡前面的一句
- fixOk:'好的，这次就不建单了。问题再出现随时来报。',                      //【新增】
- selfChecked:'已标记门店自查，运维不用重复排查',                          //【新增】
- selfRepair:'「{value}」这类需要门店自修，门店自己处理就行，不用报单。',
+ fixOk:'好的，这次就不建单了。问题再出现随时来报。',                      //【新增】 selfRepair:'「{value}」这类需要门店自修，门店自己处理就行，不用报单。',
  selfRepairMore:'「{value}」这类需要门店自修，门店自己处理就行，不用报单。还有别的要报的吗？',
  askPhotos:'麻烦拍张现场照片，师傅好提前判断。',
  askSn:'能找到{device}的序列号吗？找不到也没关系。',                          //【新增】位置提示放在卡上，不在话里重复
@@ -548,7 +549,7 @@ const store='11522 安徽商之都OK店',reporter='白云翔',basePhone='1380000
 const mask=s=>String(s).replace(/^(\d{3})\d{4}(\d{4})$/,'$1****$2');
 const today=()=>new Date().toLocaleDateString('sv-SE');
 const newOrderNo=()=>'#BX'+today().replace(/-/g,'')+'007';
-const newDraft=()=>({group:'',leaf:'',catSrc:'',detail:'',detailSrc:'',photos:[],sn:'',snState:'',selfCheck:'',phone:basePhone,phoneOk:false});   // selfCheck：'' 没走过 / pending 排查卡挂着 / failed 没解决继续报 / resolved 已解决
+const newDraft=()=>({group:'',leaf:'',catSrc:'',detail:'',detailSrc:'',photos:[],sn:'',snState:'',selfCheck:'',phone:basePhone,phoneOk:false});   // selfCheck 只是流程状态（'' 没走过 / pending 排查卡挂着 / failed 没解决继续报 / resolved 已解决），不随单带给运维（2026-11-30 定：不要门店自查标记）
 let page='home',inited=false,d,st='collecting',nominees=[],forceCat=false,cardMode=false,pending='',orderNo='',fileTarget='form';
 let fd={group:'',leaf:'',desc:'',photos:[],sn:'',snState:'',phone:''};
 const isIT=()=>d.group===IT;
@@ -654,7 +655,6 @@ function confirmCard(){
   '<div class="sectionlabel">报修内容（AI 采集整理）</div>'+
   row('category','报修类别',esc(catText(d)),true,d.catSrc==='ai')+
   row('detail','故障情况',esc(d.detail),true,d.detailSrc==='ai')+
-  (it&&d.selfCheck==='failed'?row('selfcheck','门店自查',esc('已排查，未解决')):'')+   // 走过排查卡、点了「没解决，继续报修」才多这一行（只展示）
   row('photos','现场照片',d.photos.length?thumbs(d.photos)+' '+d.photos.length+' 张':'<span style="color:#b3533f">未上传</span>',true)+
   (it?row('sn','设备序列号',esc(d.sn||'找不到（待运维核对）'),true,false):'')+
   row('phone','联系电话',esc(mask(d.phone)),true)+
@@ -665,7 +665,7 @@ function setCategory(v,src){const i=v.indexOf(' - '),g=i<0?v:v.slice(0,i),l=i<0?
  const changed=!!d.group&&(d.group!==g||d.leaf!==l);
  d.group=g;d.leaf=l;d.catSrc=src||'user';nominees=[];
  if(changed){if(d.detailSrc==='default'){d.detail='';d.detailSrc=''}
-  if(g!==IT){d.sn='';d.snState='';d.selfCheck=''}   // 换出 IT：序列号和自查标记都作废
+  if(g!==IT){d.sn='';d.snState='';d.selfCheck=''}   // 换出 IT：序列号清空、排查卡状态作废
   if(d.photos.length)tip(fmt(T.stale,{items:'现场照片'}),'info')}
  if(cardMode&&!isIT()&&!d.detail){d.detail=(l||g)+'，详见现场照片';d.detailSrc='default'}}
 
@@ -693,7 +693,7 @@ function handleText(t){
  /* 自助排查卡挂着时直接打字：说好了/解决了 = 已解决；其他内容按「没解决，继续报修」处理，这句话补进故障情况 */
  if(isIT()&&d.selfCheck==='pending'){
   if(/(好|解决|正常|恢复)了|可以了|搞定|不用报|不报了/.test(t))return fixResolved(t,true);
-  d.selfCheck='failed';d.detail=(d.detail+'，'+t).slice(0,100);tip(T.selfChecked,'info');return ask()}
+  d.selfCheck='failed';d.detail=(d.detail+'，'+t).slice(0,100);return ask()}
  /* 当前问题的直接回答 */
  if(s==='sn'){
   if(/找不到|没有|不知道|看不到|撕|跳过|不填/.test(t)){d.sn='';d.snState='notfound';tip(T.snNotFound,'info');return ask()}
@@ -783,7 +783,7 @@ document.addEventListener('click',e=>{
    const box=b.closest('.options');box.innerHTML='<button type="button" class="option back" data-act="back">‹ '+esc(g)+' · 点击返回</button>'+chatLeaves(g).map(x=>optBtn(catVal(g,x))).join('');box.dataset.back='1';break}
   case 'back':{const box=b.closest('.options');box.innerHTML=groupBtns();break}
   case 'sym':{lock();b.classList.add('selected');user(v);d.detail=v;d.detailSrc='user';if(fixFor(d.leaf,v))d.selfCheck='pending';else bot(fmt(T.echo,{fields:'故障情况'}));ask();break}   // 配了排查方法的先出排查卡，不出「记下了」
-  case 'fxNo':{if(st==='resolved')break;lock();user('没解决，继续报修');d.selfCheck='failed';tip(T.selfChecked,'info');ask();break}
+  case 'fxNo':{if(st==='resolved')break;lock();user('没解决，继续报修');d.selfCheck='failed';ask();break}
   case 'fxOk':{if(st==='resolved')break;lock();fixResolved('✓ 已解决，不报修');break}
   case 'symOther':{if(lastBotText()!==T.askDetail)bot(T.askDetail);$('input').focus();break}   // 纯前端行为：不回发消息、不写故障情况、不锁卡片，只是把光标交回输入框
   case 'photos':photoMenu('chat');break;
@@ -808,15 +808,15 @@ $('sendBtn').addEventListener('click',sendText);
 $('input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendText()}});
 
 /* ================= 表单页（线上页面，只在选到 IT 类别后多出「设备序列号」一行） ================= */
-const frow=(label,html,req)=>'<div class="frow'+(/设备序列号/.test(label)?' snrow':'')+'"><label '+(req?'class="req"':'')+'>'+label+'</label>'+html+'</div>';
+const frow=(label,html,req)=>'<div class="frow'+(/设备序列号/.test(label)?' snrow':'')+(/报修类别/.test(label)?' catrow':'')+'"><label '+(req?'class="req"':'')+'>'+label+'</label>'+html+'</div>';
 const pickRow=(label,value,fn)=>'<button type="button" aria-label="'+label+'" class="pickvalue '+(value?'':'empty')+'" onclick="'+fn+'">'+esc(value||'请选择')+' <span aria-hidden="true">›</span></button>';
 const isFormIT=()=>fd.group===IT&&!!fd.leaf;
-/* 门店自修提示（2026-11-27 评审）：「报修类别」下方常显一行，点开说明；选择器里不列门店自修的 4 项，列表底部留完整一句 */
-const SELF_HINT=Object.keys(SELF_REPAIR).slice(0,2).join('、');
-const HINTS=['找不到？','找不到？这几项要门店自修，不用报单','找不到'+SELF_HINT+'？这类需要门店自修，不用报单'];let HINT=0;   // 文案定「找不到？」；左栏可切另两种对比
-const cathint=()=>'<div class="cathint" role="button" tabindex="0" onclick="selfRepairModal()"><i>?</i>'+esc(HINTS[HINT])+'<span>›</span></div>';
-function setHintStyle(i,btn){HINT=i;document.querySelectorAll('#hintseg button').forEach(b=>b.classList.toggle('on',b===btn));form()}
-const pickHint=()=>'<div class="pickhint">'+esc(SELF_HINT)+'这类需要门店自修，不用报单</div>';
+/* 门店自修提示（2026-11-27 评审；11-30 改位置）：「找不到？」放进「报修类别」行里，不单独占一行、不带 ›；提示只放这一处，选择器底部不放。
+   HINT_POS：0 = 类别名后面「?」小圆圈 +「找不到？」（位置同序列号行首的「?」，默认）/ 1 = 只有「?」/ 2 = 行尾「找不到？」文字（对比用），左栏可切。选择器里不列门店自修的 4 项 */
+let HINT_POS=0;
+const catHint=()=>HINT_POS===2?'':'<button type="button" class="textbtn cathintbtn" aria-label="找不到类别？点开看说明" onclick="selfRepairModal()"><i aria-hidden="true">?</i>'+(HINT_POS===0?'找不到？':'')+'</button>';
+const cathint=()=>HINT_POS===2?'<button type="button" class="textbtn cathintbtn" onclick="selfRepairModal()">找不到？</button>':'';
+function setHintPos(i,btn){HINT_POS=i;document.querySelectorAll('#hintseg button').forEach(b=>b.classList.toggle('on',b===btn));form()}
 function selfRepairModal(){modal('这些需要门店自修','<p class="srp">下面这些不在报修范围里，门店自己处理就行，不用报单：</p><ul class="srlist">'+Object.keys(SELF_REPAIR).map(k=>'<li>'+esc(k)+'</li>').join('')+'</ul><p class="srnote">报修类别里不再列这几项。</p><div class="actions"><button type="button" class="primary full" data-close>知道了</button></div>')}
 function form(){
  $('err').textContent='';
@@ -826,7 +826,7 @@ function form(){
   (nf?'<span class="fval">已标记找不到，运维协助核对</span>':'<input class="plaininput sninput" aria-label="设备序列号" maxlength="40" placeholder="请填写设备序列号" value="'+esc(fd.sn)+'" oninput="fd.sn=this.value">')+
   '<button type="button" class="textbtn" style="margin-left:12px" onclick="toggleSnNF()">'+(nf?'取消标记':'找不到')+'</button>',true):'';
  $('traditional').innerHTML='<section class="sheetcard"><h2>基础信息</h2>'+
-  frow('门店名称',val(store))+frow('报修类别',pickRow('报修类别',path,'pickCategory()'),true)+cathint()+sn+
+  frow('门店名称',val(store))+frow('报修类别',catHint()+pickRow('报修类别',path,'pickCategory()')+cathint(),true)+sn+
   frow('报修人员',val(reporter))+frow('报修日期',val(today().replaceAll('-','/')))+
   '<div class="field describe"><label for="description" class="req">描述具体故障</label><div class="writing"><textarea id="description" maxlength="100" placeholder="请描述故障现象、发生时间、影响范围等…" oninput="setDesc(this)">'+esc(fd.desc)+'</textarea><div class="counter"><span id="count">'+fd.desc.length+'</span>/100</div></div></div>'+
   '<div class="field photoField"><label class="req">现场照片(3MB以内)</label><div class="thumbset">'+fd.photos.map((n,i)=>'<div class="phototile">'+(previews.has(n)?'<img alt="'+esc(n)+'" src="'+esc(previews.get(n))+'">':'<span>'+esc(n)+'</span>')+'<button type="button" aria-label="移除照片" onclick="fd.photos.splice('+i+',1);form()">×</button></div>').join('')+
@@ -834,9 +834,9 @@ function form(){
   frow('联系电话','<input class="plaininput" type="tel" aria-label="联系电话" maxlength="11" placeholder="请填写" value="'+esc(fd.phone)+'" oninput="fd.phone=this.value">',true)+
   '</section>'}
 function setDesc(el){fd.desc=el.value;$('count').textContent=el.value.length}
-function pickCategory(){modal('报修类别','<div class="options">'+Object.keys(groups).map((g,i)=>'<button type="button" class="option" onclick="pickGroup('+i+')">'+esc(g)+'</button>').join('')+'</div>'+pickHint())}
+function pickCategory(){modal('报修类别','<div class="options">'+Object.keys(groups).map((g,i)=>'<button type="button" class="option" onclick="pickGroup('+i+')">'+esc(g)+'</button>').join('')+'</div>')}
 function pickGroup(i){const g=Object.keys(groups)[i],ls=chatLeaves(g);if(!groups[g].length)return finishCategory(g,'');   // chatLeaves：不含门店自修的项
- modal(g,'<button type="button" class="option back" onclick="pickCategory()">‹ 返回类别</button><div class="options" style="margin-top:0">'+ls.map(l=>'<button type="button" class="option'+(fd.group===g&&fd.leaf===l?' selected':'')+'" onclick="finishCategory(\''+g+'\',\''+l+'\')">'+esc(l)+'</button>').join('')+'</div>'+pickHint())}
+ modal(g,'<button type="button" class="option back" onclick="pickCategory()">‹ 返回类别</button><div class="options" style="margin-top:0">'+ls.map(l=>'<button type="button" class="option'+(fd.group===g&&fd.leaf===l?' selected':'')+'" onclick="finishCategory(\''+g+'\',\''+l+'\')">'+esc(l)+'</button>').join('')+'</div>')}
 function finishCategory(g,l){closeModal();
  if(fd.group!==g||fd.leaf!==l){if(g!==IT){fd.sn='';fd.snState=''}fd.group=g;fd.leaf=l}form()}
 function toggleSnNF(){fd.snState=fd.snState==='notfound'?'':'notfound';if(fd.snState==='notfound')fd.sn='';form()}
