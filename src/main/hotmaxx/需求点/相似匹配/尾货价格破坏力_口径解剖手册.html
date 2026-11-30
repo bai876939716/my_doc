@@ -190,6 +190,38 @@
         .eg .why b{color:#7a4b12;font-weight:600}
         .gcase{margin-top:6px;padding-top:6px;border-top:1px dashed #e6e3d9;font-size:11.5px;color:#4a5765;line-height:1.65}
         .gcase i{font-style:normal;color:var(--gold);font-weight:600;margin-right:3px}
+        /* ---------- L2 算例：起点卡 + 垂直贯穿卡片 ---------- */
+        #l2 code{font-family:"SF Mono",Menlo,monospace;font-size:12px;background:#f4f2ec;padding:0 4px;border-radius:3px;color:#1d3557;white-space:nowrap}
+        .startcard{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:12px 0 4px}
+        .startcard>div{background:#fff;padding:10px 13px}
+        .startcard .k{font-size:11px;color:var(--muted);letter-spacing:.06em}
+        .startcard .v{font-size:17px;font-weight:600;font-family:"SF Mono",Menlo,monospace;margin-top:2px;color:var(--navy);line-height:1.4}
+        .startcard .v small{font-size:11px;font-weight:400;margin-left:4px;color:var(--muted)}
+        .walk{margin:18px 0 6px}
+        .wstep{display:grid;grid-template-columns:56px 1fr;column-gap:14px;background:#fff;border:1px solid var(--line);border-left:3px solid var(--navy2);border-radius:10px;padding:13px 16px 12px 12px}
+        .wstep.grn{border-left-color:var(--green)}
+        .wstep .wno{grid-column:1;grid-row:1 / span 3;width:46px;height:46px;border-radius:10px;background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"SF Mono",Menlo,monospace}
+        .wstep .wno b{font-size:18px;line-height:1.1}
+        .wstep .wno small{font-size:8.5px;letter-spacing:.14em;color:#c9d3de;margin-top:1px}
+        .wstep .wt{grid-column:2;grid-row:1;font-size:15px;font-weight:600;color:var(--navy);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+        .wstep .wt small{font-weight:400;font-size:11.5px;color:var(--muted)}
+        .wstep .wf{font-family:"SF Mono",Menlo,monospace;font-size:13.5px;font-weight:500;color:var(--ink);background:#f3f1ea;border-radius:6px;padding:1px 9px}
+        .wstep .wd{grid-column:2;grid-row:2;font-size:13px;color:#2f3d4c;line-height:1.8;margin-top:5px}
+        .wstep .wio{grid-column:2;grid-row:3;display:flex;flex-wrap:wrap;gap:5px 16px;margin-top:9px;padding-top:8px;border-top:1px dashed #ece9df;font-size:12px;color:#4a5765;line-height:1.7}
+        .wstep .wio span{display:inline-flex;gap:6px;align-items:baseline;min-width:0}
+        .wstep .wio b{flex:0 0 auto;font-size:10px;letter-spacing:.1em;color:#fff;background:#5b6773;border-radius:3px;padding:1px 6px;font-weight:600;white-space:nowrap}
+        .wstep .wio .out b{background:var(--navy2)}
+        .wstep .wio .no b{background:var(--amber)}
+        .wlink{display:flex;align-items:center;gap:8px;padding:5px 0 5px 18px;font-size:11.5px;color:#8a96a3;line-height:1.5}
+        .wlink:before{content:"↓";color:var(--gold);font-weight:700;font-size:13px}
+        .wlink em{font-style:normal;color:#7a4b12;background:var(--amberbg);border-radius:4px;padding:0 6px}
+        @media(max-width:640px){
+          .wstep{grid-template-columns:40px 1fr;column-gap:10px;padding:11px 12px 10px 10px}
+          .wstep .wno{width:34px;height:34px}.wstep .wno b{font-size:15px}
+          .wlink{padding-left:10px}
+          .startcard{grid-template-columns:repeat(2,minmax(0,1fr))}
+          .startcard>div:last-child{grid-column:1 / -1}
+        }
         footer{margin-top:64px;border-top:1px solid var(--line);padding-top:18px;font-size:12px;color:var(--muted);line-height:1.8}
         @media(max-width:640px){
           .hero{padding:40px 20px 36px}.hero h1{font-size:26px}
@@ -355,36 +387,227 @@
         <div class="sec-head">
             <span class="no">L2</span>
             <div><h2>走一条真实商品的完整算例</h2>
-                <p>这一层回答：数字是怎么一步步变成颜色的。用 724 个 SKU 里的一条真数据，把 8 步全走一遍。</p></div>
+                <p>这一层回答：数字是怎么一步步变成颜色的。用 724 个 SKU 里的一条真数据，把 8 步全走一遍——每一步都写清<strong>从上一步接什么、做了什么、交给下一步什么</strong>。</p></div>
         </div>
 
-        <p><strong>案例：旺仔高钙纯牛奶 125ml×20</strong>（水饮，零售价 ¥19.9，绿牌）。选它是因为它同时演示了“规格换算”“多层级渠道”“拼多多为什么不参与”三件事。</p>
+        <p><strong>案例：旺仔高钙纯牛奶 125ml×20</strong>（条码 6931958024265，类目：水饮，零售价 ¥19.9，绿牌）。选它是因为它同时演示了“规格换算”“多层级渠道”“拼多多为什么不参与”三件事。下面所有数字都来自看板里这条商品的原始记录，没有一个是编的。</p>
 
-        <div class="flow">
-            <div class="step"><span class="sn">STEP 1 · 规格</span><div class="st">125ml × 20 = 2500ml</div><div class="sd">名称里的“×N”必须乘开，否则分母只有 125ml。</div></div>
-            <div class="arrow">→</div>
-            <div class="step"><span class="sn">STEP 2 · 单位价</span><div class="st">19.9 ÷ 2500 × 100 = 0.80</div><div class="sd">元 / 100ml。用于同类目横向看，不跨类目。</div></div>
-            <div class="arrow">→</div>
-            <div class="step"><span class="sn">STEP 3 · 收价</span><div class="st">7 个渠道 · 20 条</div><div class="sd">KA 7 条、O2O 3、CVS 3、硬折扣 3、线上 2、零食店 1、拼多多 1。</div></div>
-            <div class="arrow">→</div>
-            <div class="step"><span class="sn">STEP 4 · 代表价</span><div class="st">7 个渠道各 1 个价</div><div class="sd">线上取最低 50.0；拼多多取最低 21.8；其余取均值（KA 28.86 / 硬折扣 31.86 / O2O 38.10 / CVS 45.17 / 零食店 45.70）。</div></div>
-        </div>
-
-        <div class="flow">
-            <div class="step"><span class="sn">STEP 5 · 平均折扣</span><div class="st">19.9 ÷ 37.36 = 53.3%</div><div class="sd">七个代表价等权均值 37.36。看起来比全市场便宜 46.7%。</div></div>
-            <div class="arrow">→</div>
-            <div class="step"><span class="sn">STEP 6 · 参考价</span><div class="st">(38.10 + 45.70) ÷ 2 = 41.90</div><div class="sd">水饮的 5 级渠道是 O2O 与零食店；线上渠道在水饮只有 1 级，拼多多恒 1 级，都不进参考价。</div></div>
-            <div class="arrow">→</div>
-            <div class="step"><span class="sn">STEP 7 · 参考折扣</span><div class="st">19.9 ÷ 41.90 = 47.5%</div><div class="sd">比价格标杆便宜 53%。这是定级真正看的那个数。</div></div>
-            <div class="arrow">→</div>
-            <div class="step"><span class="sn">STEP 8 · 六道闸门</span><div class="st">绿牌</div><div class="sd">无 5 级同品压价（无同品口径记录）→ 47.5% &lt; 92% → 4/5 级局部最高 68.9%（KA）&lt; 110% → 绿。</div></div>
+        <div class="egs-h"><span class="t">起点 · 看板上这条商品的输入</span><span class="l"></span><span class="r">后面 8 步只用这几样东西</span></div>
+        <div class="startcard">
+            <div><div class="k">我方零售价</div><div class="v">¥19.90<small>好特卖门店</small></div></div>
+            <div><div class="k">采购价</div><div class="v">¥7.65<small>RK 入库 10-24</small></div></div>
+            <div><div class="k">1P 询价</div><div class="v">¥23.99<small>DK 底库 10-20</small></div></div>
+            <div><div class="k">划线价</div><div class="v">¥44.50<small>天猫旗舰店</small></div></div>
+            <div><div class="k">查价记录</div><div class="v">20 条<small>7 个渠道</small></div></div>
         </div>
 
         <div class="fx">
-            <span class="cm">// 这条商品的三个结论，各管一件事</span><br>
-            平均折扣率 <b>53.3%</b> <span class="cm">→ 全景看便宜</span><br>
-            参考折扣率 <b>47.5%</b> <span class="cm">→ 对标杆便宜（唯一锚）</span><br>
-            毛利率 <b>61.6%</b> · 议价水平 <b>0.319</b> <span class="cm">→ 还有多少降价本钱</span>
+          <span class="cm">// 一条商品从名字到颜色，只有这一条线</span><br>
+          商品名 <b>→</b> 2500ml <b>→</b> 0.80 元/100ml <b>→</b> 20 条查价记录 <b>→</b> 7 个渠道代表价<br>
+          &nbsp;&nbsp;├─ <b>→</b> 7 个等权均值 <b>37.36</b> <b>→</b> 平均折扣 <b>53.3%</b> <span class="cm">（只展示，不定级）</span><br>
+          &nbsp;&nbsp;└─ <b>→</b> 只取水饮 5 级：O2O 38.10 + 零食店 45.70 <b>→</b> 参考价 <b>41.90</b> <b>→</b> 参考折扣 <b>47.5%</b> <b>→</b> 六道闸门 <b>→</b> 绿<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>→</b> 毛利 61.6% · 议价 0.319 <span class="cm">（颜色之后再问：这个价能不能动）</span>
+        </div>
+
+        <div class="walk">
+
+            <div class="wstep">
+                <div class="wno"><b>1</b><small>STEP</small></div>
+                <div class="wt">规格 <span class="wf">125ml × 20 = 2500ml</span></div>
+                <div class="wd">名字里的“×N”必须乘开：一箱 20 罐、每罐 125ml，总净含量 2500ml。这个数是后面所有比价的<strong>统一分母</strong>——竞品不管是 250ml×24 的整箱还是 200ml×12 的礼盒装，都要先折算成 2500ml 再比。如果不乘开、只按 125ml 算，单位价会算成 15.9 元/100ml，整条链从第一步就歪。</div>
+                <div class="wio"><span class="in"><b>输入</b>商品名“旺仔高钙纯牛奶125ml*20”</span><span class="out"><b>交给下一步</b>规格 2500ml（第 2 步算单位价；第 3 步折算竞品）</span></div>
+            </div>
+            <div class="wlink">往下传：<em>2500ml</em></div>
+
+            <div class="wstep">
+                <div class="wno"><b>2</b><small>STEP</small></div>
+                <div class="wt">单位价 <span class="wf">19.9 ÷ 2500 × 100 = 0.80 元/100ml</span></div>
+                <div class="wd">把“一箱多少钱”翻译成“每 100ml 多少钱”，不同包装才能放在同一把尺子上。注意：<strong>单位价本身不进定级</strong>，它是翻译器——第 3 步每条查价记录的“折算价”，都是用竞品的单位价 × 2500ml 算出来的。例：永辉的蒙牛 250ml×24 挂 58 元 → 58 ÷ 6000 × 2500 = 24.1，这才是能和我们 19.9 直接比的数。</div>
+                <div class="wio"><span class="in"><b>输入</b>零售价 19.9（商品卡）+ 规格 2500ml（第 1 步）</span><span class="out"><b>交给下一步</b>我方 0.80 元/100ml；折算规则</span></div>
+            </div>
+            <div class="wlink">往下传：<em>折算规则：竞品价 ÷ 竞品规格 × 2500</em></div>
+
+            <div class="wstep">
+                <div class="wno"><b>3</b><small>STEP</small></div>
+                <div class="wt">查价记录 <span class="wf">7 个渠道 · 20 条</span> <small>（原来写作“收价”）</small></div>
+                <div class="wd">这一步不是算出来的，是<strong>收来的</strong>：每个渠道下面若干个来源，各自报了一个“可比品”的价格。一条记录 = 来源（如永辉）+ 竞品品名 + 渠道原价 + 折算到 2500ml 的价 + 对标方式 + 日期。<strong>KA</strong> 是 Key Account 的缩写，指大型连锁商超 / 大卖场——这条商品下有 7 条：永辉、盒马鲜生、物美、七鲜、联华、大润发、清美。其余：O2O 3 条（小象、叮咚买菜、朴朴）、CVS 便利店 3 条（罗森、全家、711）、硬折扣 3 条、线上 2 条、零食店 1 条、拼多多 1 条。<strong>这是竞品价，不是我们的采购价</strong>——采购价 7.65 要到判定结束后算毛利才用。20 条里 3 条是同品（拼多多 1、线上 2），17 条是相似品。完整明细见下方 2.1。</div>
+                <div class="wio"><span class="in"><b>输入</b>30 个标准查价来源的日常采集（看板已内嵌）+ 第 2 步的折算规则</span><span class="out"><b>交给下一步</b>20 条带渠道标签的记录</span></div>
+            </div>
+            <div class="wlink">往下传：<em>20 条记录，按渠道分成 7 组</em></div>
+
+            <div class="wstep">
+                <div class="wno"><b>4</b><small>STEP</small></div>
+                <div class="wt">渠道代表价 <span class="wf">7 个渠道各压成 1 个价</span></div>
+                <div class="wd">同一渠道下多条记录要压成一个数，取法分两种：<strong>线下渠道（KA、O2O、CVS、硬折扣、零食店）取均值</strong>，代表这个渠道的常态价；<strong>线上渠道和拼多多取最低</strong>，因为这两个业态价格带极宽，最低价才是它的价格标签。于是 KA 7 条 → 均值 28.86（(24.1 + 24.9 + 25.5 + 26.6 + 29.9 + 31.1 + 39.9) ÷ 7）；线上 2 条（50.0、60.0）→ 取最低 50.0；拼多多只有 1 条 → 21.8。完整推导见 2.2。</div>
+                <div class="wio"><span class="in"><b>输入</b>20 条记录（第 3 步）</span><span class="out"><b>交给下一步</b>KA 28.86 · 硬折扣 31.86 · O2O 38.10 · CVS 45.17 · 零食店 45.70 · 拼多多 21.80 · 线上 50.00</span></div>
+            </div>
+            <div class="wlink">往下传两条线：<em>7 个代表价 → 第 5 步（全景）</em>&nbsp;&nbsp;<em>其中 5 级的 → 第 6 步（标杆）</em></div>
+
+            <div class="wstep">
+                <div class="wno"><b>5</b><small>STEP</small></div>
+                <div class="wt">平均折扣率 <span class="wf">19.9 ÷ 37.36 = 53.3%</span></div>
+                <div class="wd"><strong>37.36 就是 7 个代表价的等权均值</strong>：28.86 + 31.86 + 38.10 + 45.17 + 45.70 + 21.80 + 50.00 = 261.49，再 ÷ 7 = 37.36。“等权”的意思是按渠道而不是按记录数平均——KA 有 7 条记录、零食店只有 1 条，各算一票。19.9 ÷ 37.36 = 53.3%，读作“比 7 个渠道的平均水平便宜 47%”。<strong>它只做全景展示，不定级</strong>：在这个均值里，CVS 的 45 元和拼多多的 21.8 元分量一样，而它们在水饮里一个 3 级、一个 1 级，本来就不该说了算。</div>
+                <div class="wio"><span class="in"><b>输入</b>7 个代表价（第 4 步）</span><span class="no"><b>不往下传</b>看板第一列、热力图用；定级看第 7 步</span></div>
+            </div>
+
+            <div class="wstep">
+                <div class="wno"><b>6</b><small>STEP</small></div>
+                <div class="wt">参考价 <span class="wf">(38.10 + 45.70) ÷ 2 = 41.90</span></div>
+                <div class="wd">从 7 个代表价里只挑“水饮”里等级为 5 级的渠道：O2O（5 级）和零食店（5 级）——即时零售和零食量贩店才是水饮的价格标杆。线上渠道和拼多多在水饮都是 1 级、CVS 是 3 级，一律不进，哪怕拼多多 21.8 是全场最低。两个 5 级渠道，取两者均值：(38.10 + 45.70) ÷ 2 = 41.90。等级从哪来看 L7 矩阵，本品的筛选过程见 2.3。</div>
+                <div class="wio"><span class="in"><b>输入</b>7 个代表价（第 4 步）+ 水饮的渠道等级（L7）</span><span class="out"><b>交给下一步</b>参考价 41.90（5 级 · 2 个渠道）</span></div>
+            </div>
+            <div class="wlink">往下传：<em>参考价 41.90</em></div>
+
+            <div class="wstep">
+                <div class="wno"><b>7</b><small>STEP</small></div>
+                <div class="wt">参考折扣率 <span class="wf">19.9 ÷ 41.90 = 47.5%</span></div>
+                <div class="wd">这是红黄绿唯一认的数：比价格标杆便宜 53%。它和第 5 步的 53.3% 看着接近，含义完全不同——一个是对“全市场均值”，一个是对“标杆”。两条线分开的价值在红牌上才显现：云南白药那条平均折扣 79.9% 看着便宜，参考折扣却是 111.2%，实际失守。</div>
+                <div class="wio"><span class="in"><b>输入</b>零售价 19.9 + 参考价 41.90</span><span class="out"><b>交给下一步</b>参考折扣率 47.5%</span></div>
+            </div>
+            <div class="wlink">往下传：<em>47.5% + 4/5 级各渠道代表价 + 20 条的对标方式</em></div>
+
+            <div class="wstep">
+                <div class="wno"><b>8</b><small>STEP</small></div>
+                <div class="wt">六道闸门 <span class="wf" style="background:var(--greenbg);color:var(--green)">绿牌</span></div>
+                <div class="wd">按顺序过，命中即停：① <strong>一票红</strong>——5 级渠道（O2O、零食店）的 4 条记录全是相似品，没有同品压价，不触发；②③④——47.5% 不在 ≥130%、105–130%、92–105% 任何一个区间；⑤ <strong>局部失守</strong>——4/5 级四个渠道里，我方相对最贵的是 KA（19.9 ÷ 28.86 = 68.9%），离 110% 还很远；⑥ 有锚。全部通过 → ⑦ 绿。旁证：覆盖率 5/5 = 100%（必填项 = KA、硬折扣、O2O、零食店各 1 项 + CVS 这个 3 级渠道 1 项）。逐条过法见 2.3。</div>
+                <div class="wio"><span class="in"><b>输入</b>参考折扣 47.5% + KA / O2O / 零食店 / 硬折扣代表价 + 20 条的对标方式</span><span class="out"><b>交给下一步</b>绿牌 · 理由“比参考价（5 级）便宜 53%”</span></div>
+            </div>
+            <div class="wlink">颜色定了，再问一句：<em>这个价能不能动？</em></div>
+
+            <div class="wstep grn">
+                <div class="wno" style="background:var(--green)"><b>+</b><small>校验</small></div>
+                <div class="wt">走出判定链：毛利与议价 <span class="wf">毛利 61.6% · 议价 0.319</span></div>
+                <div class="wd">颜色只回答“价格该不该动”；“能不能动”看另外两个数，它们<strong>不参与定级</strong>。采购价 7.65（RK 入库流水，2026-10-24），毛利率 =（19.9 − 7.65）÷ 19.9 = 61.6%；1P 询价 23.99（DK 底库），议价水平 = 7.65 ÷ 23.99 = 0.319，意思是拿货价只有市场询价的三成。这是最舒服的格子：对标杆便宜、有毛利、拿货还便宜——维持现价，甚至可以小幅试探提价（提到 21.9，参考折扣仍只有 52.3%）。划线价 44.5（天猫旗舰店）算出“打 4.5 折”，只做展示、不进定级。</div>
+                <div class="wio"><span class="in"><b>输入</b>商品卡上的采购价、1P 询价、划线价</span><span class="out"><b>动作</b>维持 / 可试探提价；盯住 5 级渠道——零食店若促销到 18 元，19.9 ÷ 18 = 110.6%，会触发局部失守变黄</span></div>
+            </div>
+        </div>
+
+        <h3><i>2.1</i>第 3 步展开：20 条查价记录长什么样</h3>
+        <p>先把 7 个渠道的名字说清楚——它们是整套口径里的“参照系”，每个渠道在水饮里有一个等级（完整矩阵见 L7）：</p>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th style="width:110px">渠道</th><th>是什么</th><th style="width:250px">本品的来源</th><th class="num" style="width:56px">条数</th><th style="width:84px">水饮等级</th></tr></thead>
+                <tbody>
+                <tr><td class="strong">KA 大卖场</td><td>Key Account，大型连锁商超 / 大卖场</td><td>永辉、盒马鲜生、物美、七鲜、联华、大润发、清美</td><td class="num">7</td><td><span class="tag">4 级</span></td></tr>
+                <tr><td class="strong">零食店</td><td>零食量贩店</td><td>好想来</td><td class="num">1</td><td><span class="tag">5 级</span></td></tr>
+                <tr><td class="strong">硬折扣</td><td>硬折扣业态门店（与我们同业态的对手）</td><td>超盒算NB、奥特乐、快乐猴</td><td class="num">3</td><td><span class="tag">4 级</span></td></tr>
+                <tr><td class="strong">O2O</td><td>即时零售 / 到家平台</td><td>小象、叮咚买菜、朴朴</td><td class="num">3</td><td><span class="tag">5 级</span></td></tr>
+                <tr><td class="strong">CVS</td><td>Convenience Store，便利店</td><td>罗森、全家、711</td><td class="num">3</td><td><span class="tag">3 级</span></td></tr>
+                <tr><td class="strong">拼多多</td><td>取 top5 销量链接的最低价</td><td>pdd（top5销量的最低价）</td><td class="num">1</td><td><span class="tag">1 级</span></td></tr>
+                <tr><td class="strong">线上渠道</td><td>淘宝 top20 最低价 + 淘宝/京东旗舰，两个来源合并成一个渠道</td><td>淘宝（top20销量的最低价）、淘宝/京东旗舰</td><td class="num">2</td><td><span class="tag">1 级</span></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>下面是 20 条记录的全文。<strong>渠道原价</strong>是竞品在货架上挂的价；<strong>折算价</strong>是按第 2 步的规则换算成我们这箱 2500ml 之后的价（原价 ÷ 竞品规格 × 2500，保留一位小数），竞品规格与我们相同的，折算价就是原价。<strong>对标方式</strong>：同品 = 同一个商品；相似品 = 别的品牌的同类纯牛奶，后面的档位表示像的程度（1-1 同包装、2-1 同产地、3-1 对标品较好）。</p>
+<div class="tbl-wrap">
+            <table style="min-width:760px">
+                <thead><tr><th style="width:104px">渠道</th><th style="width:118px">来源</th><th>竞品品名 · 竞品规格</th><th class="num" style="width:72px">渠道原价</th><th class="num" style="width:84px">折算到 2500ml</th><th style="width:92px">对标方式</th><th style="width:58px">日期</th></tr></thead>
+                <tbody>
+<tr><td class="strong" rowspan="7" style="vertical-align:top;white-space:nowrap">KA大卖场<br><small><span class="tag">4 级</span> · 7 条<br>→ 代表价 28.86</small></td><td>永辉</td><td>蒙牛纯牛奶250*24<br><small>250×24 = 6000ml</small></td><td class="num">58</td><td class="num">24.1</td><td style="white-space:nowrap"><span class="chip c-amb">相似品</span> <small title="同产地">2-1</small></td><td class="mono" style="text-align:center;white-space:nowrap">10-30</td></tr>
+                <tr><td>盒马鲜生</td><td>认养一头牛纯牛奶200*20<br><small>200×20 = 4000ml</small></td><td class="num">39.9</td><td class="num">24.9</td><td style="white-space:nowrap"><span class="chip c-amb">相似品</span> <small title="同产地">2-1</small></td><td class="mono" style="text-align:center;white-space:nowrap">10-28</td></tr>
+                <tr><td>物美</td><td>蒙牛纯牛奶200*24<br><small>200×24 = 4800ml</small></td><td class="num">49</td><td class="num">25.5</td><td style="white-space:nowrap"><span class="chip c-amb">相似品</span> <small title="同产地">2-1</small></td><td class="mono" style="text-align:center;white-space:nowrap">10-30</td></tr>
+                <tr><td>七鲜</td><td>京东限定  认养一头牛 3.3g蛋白全脂纯牛奶250*15<br><small>250×15 = 3750ml</small></td><td class="num">39.9</td><td class="num">26.6</td><td style="white-space:nowrap"><span class="chip c-amb">相似品</span> <small title="同产地">2-1</small></td><td class="mono" style="text-align:center;white-space:nowrap">10-30</td></tr>
+                <tr><td>联华</td><td>蒙牛精选牧场纯牛奶250*12<br><small>250×12 = 3000ml</small></td><td class="num">35.9</td><td class="num">29.9</td><td style="white-space:nowrap"><span class="chip c-amb">相似品</span> <small title="同产地">2-1</small></td><td class="mono" style="text-align:center;white-space:nowrap">10-28</td></tr>
+                <tr><td>大润发</td><td>认养一头牛纯牛奶200*12<br><small>200×12 = 2400ml</small></td><td class="num">29.9</td><td class="num">31.1</td><td style="white-space:nowrap"><span class="chip c-amb">相似品</span> <small title="同产地">2-1</small></td><td class="mono" style="text-align:center;white-space:nowrap">10-27</td></tr>
+                <tr><td>清美</td><td>伊利QQ星我爱喝牛奶125*20<br><small>125×20 = 2500ml</small></td><td class="num"><small>— 同规格</small></td><td class="num">39.9</td><td style="white-space:nowrap"><span class="chip c-amb">相似品</span> <small title="同产地">2-1</small></td><td class="mono" style="text-align:center;white-space:nowrap">10-30</td></tr>
+                <tr><td class="strong" rowspan="1" style="vertical-align:top;white-space:nowrap">零食店<br><small><span class="tag">5 级</span> · 1 条<br>→ 代表价 45.7</small></td><td>好想来</td><td>伊利经典纯牛奶200ml*12<br><small>200×12 = 2400ml</small></td><td class="num">43.9</td><td class="num">45.7</td><td style="white-space:nowrap"><span class="chip c-amb">相似品</span> <small title="对标品较好">3-1</small></td><td class="mono" style="text-align:center;white-space:nowrap">10-30</td></tr>
+                <tr><td class="strong" rowspan="3" style="vertical-align:top;white-space:nowrap">硬折扣<br><small><span class="tag">4 级</span> · 3 条<br>→ 代表价 31.86</small></td><td>超盒算NB</td><td>NB*认养一头牛 纯牛奶200*12<br><small>200×12 = 2400ml</small></td><td class="num">29.9</td><td class="num">31.14</td><td style="white-space:nowrap"><span class="chip c-amb">相似品</span> <small title="同产地">2-1</small></td><td class="mono" style="text-align:center;white-space:nowrap">10-30</td></tr>
+                <tr><td>奥特乐</td><td>认养一头牛纯牛奶200*12<br><small>200×12 = 2400ml</small></td><td class="num">29.9</td><td class="num">31.14</td><td style="white-space:nowrap"><span class="chip c-amb">相似品</span> <small title="同产地">2-1</small></td><td class="mono" style="text-align:center;white-space:nowrap">10-30</td></tr>
+                <tr><td>快乐猴</td><td>蒙牛特仑苏2.6g蛋白质高钙纯牛奶250*12<br><small>250×12 = 3000ml</small></td><td class="num">39.99</td><td class="num">33.3</td><td style="white-space:nowrap"><span class="chip c-amb">相似品</span> <small title="对标品较好">3-1</small></td><td class="mono" style="text-align:center;white-space:nowrap">10-28</td></tr>
+                <tr><td class="strong" rowspan="3" style="vertical-align:top;white-space:nowrap">O2O<br><small><span class="tag">5 级</span> · 3 条<br>→ 代表价 38.1</small></td><td>小象</td><td>认养一头牛4.0g乳蛋白纯牛奶200*12<br><small>200×12 = 2400ml</small></td><td class="num">29.9</td><td class="num">31.1</td><td style="white-space:nowrap"><span class="chip c-amb">相似品</span> <small title="同产地">2-1</small></td><td class="mono" style="text-align:center;white-space:nowrap">10-30</td></tr>
+                <tr><td>叮咚买菜</td><td>伊利经典纯牛奶200*12<br><small>200×12 = 2400ml</small></td><td class="num">35.9</td><td class="num">37.3</td><td style="white-space:nowrap"><span class="chip c-amb">相似品</span> <small title="对标品较好">3-1</small></td><td class="mono" style="text-align:center;white-space:nowrap">10-28</td></tr>
+                <tr><td>朴朴</td><td>旺旺特浓牛奶原味125ml*20<br><small>125×20 = 2500ml</small></td><td class="num"><small>— 同规格</small></td><td class="num">45.9</td><td style="white-space:nowrap"><span class="chip c-amb">相似品</span> <small title="同包装">1-1</small></td><td class="mono" style="text-align:center;white-space:nowrap">10-29</td></tr>
+                <tr><td class="strong" rowspan="3" style="vertical-align:top;white-space:nowrap">CVS<br><small><span class="tag">3 级</span> · 3 条<br>→ 代表价 45.17</small></td><td>罗森</td><td>伊利金典纯牛奶整箱250*12<br><small>250×12 = 3000ml</small></td><td class="num">49.9</td><td class="num">41.5</td><td style="white-space:nowrap"><span class="chip c-amb">相似品</span> <small title="对标品较好">3-1</small></td><td class="mono" style="text-align:center;white-space:nowrap">10-29</td></tr>
+                <tr><td>全家</td><td>特仑苏 纯牛奶全脂灭菌乳利乐苗条装200*12<br><small>200×12 = 2400ml</small></td><td class="num">39.9</td><td class="num">41.5</td><td style="white-space:nowrap"><span class="chip c-amb">相似品</span> <small title="对标品较好">3-1</small></td><td class="mono" style="text-align:center;white-space:nowrap">10-30</td></tr>
+                <tr><td>711</td><td>伊利经典纯牛奶200ml*12<br><small>200×12 = 2400ml</small></td><td class="num">50.4</td><td class="num">52.5</td><td style="white-space:nowrap"><span class="chip c-amb">相似品</span> <small title="对标品较好">3-1</small></td><td class="mono" style="text-align:center;white-space:nowrap">10-27</td></tr>
+                <tr><td class="strong" rowspan="1" style="vertical-align:top;white-space:nowrap">拼多多<br><small><span class="tag">1 级</span> · 1 条<br>→ 代表价 21.8</small></td><td>pdd（top5销量的最低价）</td><td>本品（同一商品）<br><small>125ml×20，同规格</small></td><td class="num"><small>—</small></td><td class="num"><b>21.8</b></td><td style="white-space:nowrap"><span class="chip c-nvy">同品</span></td><td class="mono" style="text-align:center;white-space:nowrap">11-02</td></tr>
+                <tr><td class="strong" rowspan="2" style="vertical-align:top;white-space:nowrap">线上渠道<br><small><span class="tag">1 级</span> · 2 条<br>→ 代表价 50</small></td><td>淘宝（top20销量的最低价）</td><td>本品（同一商品）<br><small>125ml×20，同规格</small></td><td class="num"><small>—</small></td><td class="num"><b>50</b></td><td style="white-space:nowrap"><span class="chip c-nvy">同品</span></td><td class="mono" style="text-align:center;white-space:nowrap">11-02</td></tr>
+                <tr><td>淘宝/京东旗舰</td><td>本品（同一商品）<br><small>125ml×20，同规格</small></td><td class="num"><small>—</small></td><td class="num"><b>60</b></td><td style="white-space:nowrap"><span class="chip c-nvy">同品</span></td><td class="mono" style="text-align:center;white-space:nowrap">11-02</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p><small>读法示例：永辉那行——竞品是蒙牛纯牛奶 250ml×24（6000ml），货架挂 58 元，按第 2 步规则折成我们这箱 2500ml 的价：58 ÷ 6000 × 2500 ≈ 24.1；它和本品不是同一个商品，所以标“相似品 · 2-1 同产地”。KA 7 条折算价 24.1 到 39.9 不等，第 4 步取均值 28.86。</small></p>
+
+        <h3><i>2.2</i>第 4–5 步展开：7 个代表价怎么压出来，37.36 怎么来</h3>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>渠道</th><th class="num" style="width:50px">条数</th><th style="width:70px">取法</th><th>算式</th><th class="num" style="width:90px">代表价</th></tr></thead>
+                <tbody>
+                <tr><td class="strong">KA 大卖场</td><td class="num">7</td><td>均值</td><td class="mono">(24.1 + 24.9 + 25.5 + 26.6 + 29.9 + 31.1 + 39.9) ÷ 7 = 202.0 ÷ 7</td><td class="num">28.86</td></tr>
+                <tr><td class="strong">零食店</td><td class="num">1</td><td>均值</td><td class="mono">45.7（只有 1 条）</td><td class="num">45.70</td></tr>
+                <tr><td class="strong">硬折扣</td><td class="num">3</td><td>均值</td><td class="mono">(31.14 + 31.14 + 33.3) ÷ 3 = 95.58 ÷ 3</td><td class="num">31.86</td></tr>
+                <tr><td class="strong">O2O</td><td class="num">3</td><td>均值</td><td class="mono">(31.1 + 37.3 + 45.9) ÷ 3 = 114.3 ÷ 3</td><td class="num">38.10</td></tr>
+                <tr><td class="strong">CVS</td><td class="num">3</td><td>均值</td><td class="mono">(41.5 + 41.5 + 52.5) ÷ 3 = 135.5 ÷ 3</td><td class="num">45.17</td></tr>
+                <tr><td class="strong">拼多多</td><td class="num">1</td><td>最低</td><td class="mono">21.8（只有 1 条，最低就是它自己）</td><td class="num">21.80</td></tr>
+                <tr><td class="strong">线上渠道</td><td class="num">2</td><td>最低</td><td class="mono">min(50.0, 60.0)</td><td class="num">50.00</td></tr>
+                <tr><td class="strong">合计</td><td class="num">20</td><td>—</td><td class="mono">7 个代表价之和</td><td class="num strong">261.49</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="fx">
+          avg_cmp = (28.86 + 31.86 + 38.10 + 45.17 + 45.70 + 21.80 + 50.00) ÷ 7<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= 261.49 ÷ 7 = <b>37.36</b> <span class="cm">// 7 个渠道等权：KA 7 条、零食店 1 条，各算一票</span><br>
+          disc&nbsp;&nbsp;&nbsp;&nbsp;= 19.90 ÷ 37.36 = <b>0.533</b> <span class="cm">// 平均折扣率 53.3%</span>
+        </div>
+        <p><small>为什么线上取最低而不是均值：淘宝店和旗舰店价差可以很大，取均值会把一个真实的低价抹平。这条商品线上两条是 50.0 和 60.0，取最低 50.0；如果改取均值 55.0，37.36 会变成 38.07、53.3% 变成 52.3%——差别不大，但在个护、彩妆这类线上价差大的品类里就会失真（L4 有展开）。</small></p>
+
+        <h3><i>2.3</i>第 6–8 步展开：为什么参考价是 41.90，为什么最后是绿</h3>
+        <p>第 4 步的 7 个代表价，按水饮的等级过一遍筛子，只有 5 级进参考价：</p>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>渠道</th><th class="num" style="width:90px">代表价</th><th style="width:90px">水饮等级</th><th style="width:110px">进参考价？</th><th>原因</th></tr></thead>
+                <tbody>
+                <tr><td class="strong">O2O</td><td class="num">38.10</td><td><span class="tag">5 级</span></td><td><span class="chip c-grn">进</span></td><td>水饮的价格标杆之一</td></tr>
+                <tr><td class="strong">零食店</td><td class="num">45.70</td><td><span class="tag">5 级</span></td><td><span class="chip c-grn">进</span></td><td>水饮的价格标杆之一</td></tr>
+                <tr><td class="strong">KA 大卖场</td><td class="num">28.86</td><td><span class="tag">4 级</span></td><td><span class="chip c-nvy">兜底</span></td><td>只有 5 级都没价时才用；现在 5 级有价，不进</td></tr>
+                <tr><td class="strong">硬折扣</td><td class="num">31.86</td><td><span class="tag">4 级</span></td><td><span class="chip c-nvy">兜底</span></td><td>同上；但它和 KA 仍参与第 8 步的“局部失守”检查</td></tr>
+                <tr><td class="strong">CVS</td><td class="num">45.17</td><td><span class="tag">3 级</span></td><td><span class="chip c-amb">不进</span></td><td>3 级只计入覆盖率的“2/3 级合计 1 项”</td></tr>
+                <tr><td class="strong">线上渠道</td><td class="num">50.00</td><td><span class="tag">1 级</span></td><td><span class="chip c-amb">不进</span></td><td>水饮里线上不是价格标杆</td></tr>
+                <tr><td class="strong">拼多多</td><td class="num">21.80</td><td><span class="tag">1 级</span></td><td><span class="chip c-amb">不进</span></td><td>恒 1 级，哪怕它是全场最低</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="fx">
+          ref_p&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= (38.10 + 45.70) ÷ 2 = <b>41.90</b> <span class="cm">// 两个 5 级渠道取均值；标注“5 级 · 2 个渠道”</span><br>
+          ref_disc = 19.90 ÷ 41.90 = <b>0.475</b> <span class="cm">// 参考折扣率 47.5%，比标杆便宜 53%</span>
+        </div>
+        <p>拿到 47.5% 之后，六道闸门按顺序过，命中即停：</p>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th style="width:120px">闸门</th><th style="width:300px">条件</th><th>本品的情况</th><th style="width:76px">结果</th></tr></thead>
+                <tbody>
+                <tr><td class="strong">① 一票红</td><td>5 级渠道有同品 / 同SPU / 连包换算 的价，比我方零售低 0.5% 以上</td><td>O2O 3 条 + 零食店 1 条全是<strong>相似品</strong>，没有同品口径；全场 3 条同品（拼多多 1、线上 2）都是 1 级，不算</td><td><span class="chip c-grn">不触发</span></td></tr>
+                <tr><td class="strong">② 极端溢价</td><td>参考折扣 ≥ 130%</td><td>47.5%</td><td><span class="chip c-grn">否</span></td></tr>
+                <tr><td class="strong">③ 超容差</td><td>105% ≤ 参考折扣 &lt; 130%</td><td>47.5%</td><td><span class="chip c-grn">否</span></td></tr>
+                <tr><td class="strong">④ 优势不足</td><td>92% ≤ 参考折扣 &lt; 105%</td><td>47.5%</td><td><span class="chip c-grn">否</span></td></tr>
+                <tr><td class="strong">⑤ 局部失守</td><td>某个 4/5 级渠道：零售 ÷ 该渠道代表价 ≥ 110%</td><td class="mono">KA 19.9 ÷ 28.86 = 68.9% · 硬折扣 62.5% · O2O 52.2% · 零食店 43.5%；最高 68.9%</td><td><span class="chip c-grn">否</span></td></tr>
+                <tr><td class="strong">⑥ 无锚可判</td><td>没有任何 4/5 级价格</td><td>有 2 个 5 级渠道</td><td><span class="chip c-grn">否</span></td></tr>
+                <tr><td class="strong">⑦ 其余</td><td>参考折扣 &lt; 92%，且无 4/5 级局部 ≥ 110%</td><td>47.5% &lt; 92% ✓，最高局部 68.9% &lt; 110% ✓</td><td><span class="chip c-grn">绿</span></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p><small>覆盖率顺带算一下：水饮必填项 = 4 级（KA、硬折扣）2 项 + 5 级（O2O、零食店）2 项 + 2/3 级合计 1 项（CVS）= 5 项；本品 5 项全有价 → 5/5 = 100%。1 级的线上、拼多多既不进分子也不进分母。</small></p>
+
+        <h3><i>2.4</i>收口：看板上这一行，每一列从哪一步来</h3>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th style="width:190px">看板上的列</th><th style="width:330px">本品的值</th><th>来自哪一步</th></tr></thead>
+                <tbody>
+                <tr><td class="strong">零售价</td><td class="num">19.90</td><td>起点 · 商品卡（好特卖门店价）</td></tr>
+                <tr><td class="strong">规格 / 单位价</td><td class="num">2500ml · 0.80 元/100ml</td><td>第 1 步乘开 ×20；第 2 步换算成每 100ml</td></tr>
+                <tr><td class="strong">有价记录</td><td class="num">20 条 · 7 渠道</td><td>第 3 步收来的竞品价（3 同品 + 17 相似品）</td></tr>
+                <tr><td class="strong">渠道代表价</td><td class="mono" style="font-size:11.5px;line-height:1.7">KA 28.86 · 零食店 45.70 · 硬折扣 31.86 · O2O 38.10 · CVS 45.17 · 拼多多 21.80 · 线上 50.00</td><td>第 4 步：线下取均值，线上 / 拼多多取最低</td></tr>
+                <tr><td class="strong">平均折扣率</td><td class="num">53.3%（均值 37.36）</td><td>第 5 步：7 个代表价等权均值；只展示</td></tr>
+                <tr><td class="strong">参考价</td><td class="num">41.90 · 5 级 · 2 个渠道</td><td>第 6 步：O2O 与零食店取均值</td></tr>
+                <tr><td class="strong">参考折扣率</td><td class="num">47.5%</td><td>第 7 步：19.9 ÷ 41.90；定级的唯一锚</td></tr>
+                <tr><td class="strong">局部最高</td><td class="num">68.9%（KA）</td><td>第 8 步 ⑤：4/5 级里我方相对最贵的渠道</td></tr>
+                <tr><td class="strong">比价覆盖率</td><td class="num">100%（5/5）</td><td>必填 5 项全有价；1 级渠道不计</td></tr>
+                <tr><td class="strong">判定 / 理由</td><td><span class="chip c-grn">绿</span> 比 5 级参考价便宜 53%</td><td>第 8 步：六道闸门全部通过</td></tr>
+                <tr><td class="strong">采购价 / 1P 询价</td><td class="num">7.65 / 23.99</td><td>校验层：RK 入库 10-24 / DK 底库 10-20</td></tr>
+                <tr><td class="strong">毛利率 / 议价水平</td><td class="num">61.6% / 0.319</td><td>校验层：能不能动价；不参与定级</td></tr>
+                <tr><td class="strong">划线价 / 划线折扣</td><td class="num">44.5 / 44.7%</td><td>天猫旗舰店；只展示，不进定级</td></tr>
+                </tbody>
+            </table>
         </div>
 
         <div class="note ok">
@@ -392,7 +615,7 @@
             拼多多 21.8 元只比我们贵 9.5%，线上渠道里还有 50 元的高价——<strong>两者都没能影响判定</strong>：拼多多是 1 级（永远不参与），线上在水饮也是 1 级（这个品类线上不是价格标杆）。所以这条绿牌的含义是“比 O2O / 零食店这两个水饮标杆便宜 53%”，<strong>不是“全网最低”</strong>。任何脱离层级去读颜色的结论都会走偏。
         </div>
 
-        <h3><i>2.1</i>三色各一条：把判定链看全</h3>
+        <h3><i>2.5</i>三色各一条：把判定链看全</h3>
         <div class="tbl-wrap">
             <table>
                 <thead>
