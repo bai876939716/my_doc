@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>尾货价格破坏力 · 口径解剖手册</title>
+    <style>
+        :root{
+          --ink:#17212b; --muted:#5b6773; --line:#e4e2da; --paper:#f6f5f0; --card:#ffffff;
+          --navy:#1d3557; --navy2:#2c4d75; --gold:#b8892b;
+          --red:#b3261e; --redbg:#fdeeec; --amber:#a8620a; --amberbg:#fdf3e3;
+          --green:#146b47; --greenbg:#e9f5ef;
+        }
+        *{box-sizing:border-box}
+        html,body{margin:0;padding:0}
+        body{background:var(--paper);color:var(--ink);
+          font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+          font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+        .wrap{max-width:1080px;margin:0 auto;padding:0 26px 90px}
+        a{color:var(--navy);text-decoration:none}
+
+        /* ---------- hero ---------- */
+        .hero{background:linear-gradient(160deg,#1b3252 0%,#152840 100%);color:#fff;padding:54px 26px 46px}
+        .hero-in{max-width:1080px;margin:0 auto}
+        .hero .eyebrow{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:#c9b27e;margin-bottom:16px}
+        .hero h1{margin:0;font-size:36px;line-height:1.28;font-weight:600;letter-spacing:.01em}
+        .hero h1 em{font-style:normal;color:#e8cf95}
+        .hero p.sub{margin:16px 0 0;max-width:760px;color:#cfdae7;font-size:14.5px}
+        .hero .meta{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px 10px}
+        .hero .meta span{font-size:12px;color:#dbe5f0;border:1px solid rgba(255,255,255,.22);
+          border-radius:999px;padding:4px 11px;background:rgba(255,255,255,.05)}
+
+        /* ---------- nav ---------- */
+        .nav{max-width:1080px;margin:-24px auto 0;background:var(--card);border:1px solid var(--line);
+          border-radius:14px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:8px;
+          box-shadow:0 2px 10px rgba(23,33,43,.05);position:relative;z-index:2}
+        .nav a{font-size:12.5px;padding:5px 10px;border-radius:8px;background:#f3f2ec;color:#3d4a58;border:1px solid transparent}
+        .nav a:hover{background:#eaeef4;color:var(--navy)}
+        .nav a b{color:var(--gold);font-weight:600;margin-right:4px}
+
+        /* ---------- section ---------- */
+        section{margin-top:52px}
+        .sec-head{display:flex;align-items:flex-start;gap:14px;border-bottom:1px solid var(--line);padding-bottom:12px}
+        .no{flex:0 0 auto;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12px;letter-spacing:.06em;
+          color:#fff;background:var(--navy);border-radius:6px;padding:3px 8px;margin-top:4px}
+        .sec-head h2{margin:0;font-size:22px;font-weight:600;letter-spacing:.01em}
+        .sec-head p{margin:6px 0 0;font-size:13px;color:var(--muted)}
+        .sec-head>div{flex:1 1 auto;min-width:0}
+        h3{margin:30px 0 10px;font-size:16px;font-weight:600;color:var(--navy)}
+        h3 i{font-style:normal;color:var(--gold);margin-right:6px;font-family:"SF Mono",Menlo,monospace;font-size:12px}
+        p{margin:10px 0}
+        .lead{font-size:15.5px;color:#2a3746}
+        ul,ol{margin:10px 0;padding-left:22px}
+        li{margin:5px 0}
+        small{color:var(--muted)}
+        .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:4px;background:#eef1f5;color:#42526b;margin-right:4px}
+
+        /* ---------- callout ---------- */
+        .note{border-left:3px solid var(--navy);background:#fff;padding:12px 16px;margin:18px 0;border-radius:0 8px 8px 0;
+          box-shadow:0 1px 4px rgba(23,33,43,.04)}
+        .note .lab{font-size:11px;letter-spacing:.14em;color:var(--gold);font-weight:600;display:block;margin-bottom:4px}
+        .note.warn{border-left-color:var(--red);background:var(--redbg)}
+        .note.warn .lab{color:var(--red)}
+        .note.ok{border-left-color:var(--green);background:var(--greenbg)}
+        .note.ok .lab{color:var(--green)}
+
+        /* ---------- tables ---------- */
+        .tbl-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:10px;background:#fff}
+        table{border-collapse:collapse;width:100%;font-size:12.8px;line-height:1.6;min-width:640px}
+        thead th{background:#eeece5;color:#2b3a4a;font-weight:600;text-align:left;padding:9px 11px;border-bottom:1px solid #dfdcd2;
+          white-space:nowrap;position:relative}
+        tbody td{padding:9px 11px;border-bottom:1px solid #f0eee7;vertical-align:top}
+        tbody tr:last-child td{border-bottom:none}
+        tbody tr:hover{background:#faf9f5}
+        td.mono,th.mono{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12px}
+        .grp{background:#f7f5ee;color:var(--gold);font-weight:600;font-size:11px;letter-spacing:.1em;white-space:nowrap}
+        .num{text-align:right;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12px}
+        .strong{font-weight:600;color:var(--ink)}
+
+        /* ---------- color chips ---------- */
+        .chip{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;font-weight:600;white-space:nowrap}
+        .c-red{background:var(--redbg);color:var(--red)}
+        .c-amb{background:var(--amberbg);color:var(--amber)}
+        .c-grn{background:var(--greenbg);color:var(--green)}
+        .c-nvy{background:#e9eef5;color:var(--navy)}
+
+        /* ---------- bars ---------- */
+        .bars{margin:14px 0;border:1px solid var(--line);border-radius:10px;background:#fff;padding:14px 16px}
+        .brow{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:12.5px}
+        .brow .bl{flex:0 0 130px;color:#3c4a59;white-space:nowrap}
+        .track{flex:1 1 auto;height:9px;background:#f1efe8;border-radius:5px;overflow:hidden;min-width:60px}
+        .fill{height:100%;border-radius:5px;background:var(--navy2)}
+        .fill.red{background:var(--red)} .fill.amb{background:#c98a1e} .fill.grn{background:var(--green)}
+        .fill.gry{background:#9aa5b1}
+        .brow .bv{flex:0 0 96px;text-align:right;color:var(--muted);font-family:"SF Mono",Menlo,monospace;font-size:11.5px}
+
+        /* ---------- stat strip ---------- */
+        .stats{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}
+        .stat{flex:1 1 170px;min-width:150px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:13px 15px}
+        .stat .k{font-size:11px;color:var(--muted);letter-spacing:.06em}
+        .stat .v{font-size:24px;font-weight:600;margin-top:3px;font-family:"SF Mono",Menlo,monospace;line-height:1.3}
+        .stat .d{font-size:11.5px;color:var(--muted);margin-top:2px}
+
+        /* ---------- flow ---------- */
+        .flow{display:flex;flex-wrap:wrap;gap:0;margin:18px 0;align-items:stretch}
+        .step{flex:1 1 178px;min-width:160px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 13px;position:relative}
+        .step .sn{font-family:"SF Mono",Menlo,monospace;font-size:10.5px;color:var(--gold);letter-spacing:.08em}
+        .step .st{font-size:13.5px;font-weight:600;margin:2px 0 5px;color:var(--navy)}
+        .step .sd{font-size:11.5px;color:var(--muted);line-height:1.6}
+        .arrow{align-self:center;flex:0 0 18px;text-align:center;color:#a9b3bf;font-size:14px}
+
+        /* ---------- gate ladder ---------- */
+        .gates{margin:18px 0;display:flex;flex-direction:column;gap:8px}
+        .gate{display:flex;gap:12px;align-items:stretch;background:#fff;border:1px solid var(--line);
+          border-radius:10px;overflow:hidden}
+        .gate .gno{flex:0 0 42px;display:flex;align-items:center;justify-content:center;font-family:"SF Mono",Menlo,monospace;
+          font-size:13px;font-weight:600;color:#fff;background:var(--navy)}
+        .gate .gbody{flex:1 1 auto;padding:10px 12px;min-width:0}
+        .gate .gcond{font-size:13px}
+        .gate .gmeta{font-size:11.5px;color:var(--muted);margin-top:3px}
+        .gate .gres{flex:0 0 116px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;
+          padding:8px 12px;border-left:1px dashed #e6e3d9;font-size:11.5px;color:var(--muted);text-align:right}
+        .gate.red .gno{background:var(--red)} .gate.amb .gno{background:#b9821f} .gate.grn .gno{background:var(--green)}
+        .gate .gres b{font-family:"SF Mono",Menlo,monospace;font-size:15px;color:var(--ink)}
+        .gate .gres .gn{white-space:nowrap;line-height:1.35}
+
+        /* ---------- matrix ---------- */
+        .mx{border:1px solid var(--line);border-radius:10px;background:#fff;padding:4px;overflow-x:auto}
+        .mx table{min-width:700px;font-size:12px}
+        .mx th{padding:8px 6px;text-align:center;background:#f3f1ea;border-bottom:1px solid var(--line);white-space:nowrap;font-weight:600;color:#2b3a4a}
+        .mx th:first-child{text-align:left}
+        .mx td{padding:6px;text-align:center;border-bottom:1px solid #f2f0e9;font-family:"SF Mono",Menlo,monospace;font-size:12px}
+        .mx td:first-child{text-align:left;font-family:inherit;font-size:12.5px;white-space:nowrap;color:#2a3746}
+        .lv5{background:var(--navy);color:#fff;font-weight:600}
+        .lv4{background:#9db2cb;color:#12243a}
+        .lv3{background:#dfe7f0;color:#2a3c52}
+        .lv2{background:#f1efe7;color:#5d6773}
+        .lv1{background:#faf9f5;color:#9aa3ad}
+        .lg{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 2px;font-size:11.5px;color:var(--muted);align-items:center}
+        .lg span{display:inline-flex;align-items:center;gap:5px}
+        .lg i{width:14px;height:14px;border-radius:3px;display:inline-block;font-style:normal}
+
+        /* ---------- formula ---------- */
+        .fx{background:#1b2a3d;color:#f0efe8;border-radius:10px;padding:14px 16px;margin:14px 0;
+          font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;line-height:2;overflow-x:auto}
+        .fx b{color:#e8cf95;font-weight:500}
+        .fx .cm{color:#8fa2b8}
+
+        /* ---------- quiz ---------- */
+        details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:10px 0}
+        details[open]{background:#fcfbf7}
+        details summary{cursor:pointer;font-size:13.5px;font-weight:600;color:#2a3746;list-style:none}
+        details summary::-webkit-details-marker{display:none}
+        details summary:before{content:"Q";display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;
+          background:var(--navy);color:#fff;border-radius:4px;font-size:11px;margin-right:8px;vertical-align:2px}
+        details .ans{margin-top:10px;font-size:13px;color:#3a4756;border-top:1px dashed var(--line);padding-top:10px}
+        details .ans b{color:var(--navy)}
+
+        /* ---------- two col ---------- */
+        .two{display:flex;flex-wrap:wrap;gap:16px}
+        .two>div{flex:1 1 320px;min-width:0}
+        .panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+        .panel h4{margin:0 0 8px;font-size:13.5px;color:var(--navy)}
+
+        /* ---------- 口径例子 ---------- */
+        .egs-h{display:flex;align-items:baseline;gap:12px;margin:26px 0 12px}
+        .egs-h .t{font-size:13.5px;font-weight:600;color:var(--navy);letter-spacing:.04em;white-space:nowrap}
+        .egs-h .l{flex:1 1 auto;height:1px;background:var(--line);margin-top:2px}
+        .egs-h .r{font-size:11px;color:var(--muted);white-space:nowrap}
+        .eg{border:1px solid var(--line);border-left:3px solid #c9d3de;border-radius:0 8px 8px 0;background:#fff;
+          padding:10px 13px;margin:8px 0}
+        .eg.a{border-left-color:#3E8CB8}
+        .eg.b{border-left-color:#4472C4}
+        .eg.c{border-left-color:#2E9E7E}
+        .eg.d{border-left-color:#C9743F}
+        td.egt{font-size:12px;line-height:1.72;color:#33414f}
+        td.egt .cs{color:#1d3557;font-weight:600}
+        td.egt code{font-family:"SF Mono",Menlo,monospace;font-size:11px;background:#f4f2ec;padding:0 4px;border-radius:3px;white-space:nowrap}
+        .eg .eh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+        .eg .eh b{color:var(--ink)}
+        .eg .en{font-family:"SF Mono",Menlo,monospace;font-size:10.5px;color:#fff;background:#5b6773;
+          border-radius:4px;padding:1px 5px;line-height:1.5}
+        .eg .et{font-size:10.5px;color:#5b6773;background:#f2f0e9;border-radius:4px;padding:1px 6px}
+        .eg .eb{margin-top:5px;font-size:12.5px;color:#2f3d4c;line-height:1.8}
+        .eg .eb .case{font-weight:600;color:#1d3557}
+        .eg .eb code{font-family:"SF Mono",Menlo,monospace;font-size:11.5px;background:#f4f2ec;padding:1px 5px;
+          border-radius:4px;color:#1d3557;white-space:nowrap}
+        .eg .why{display:block;margin-top:4px;color:var(--muted);font-size:12px;line-height:1.7;
+          border-left:2px solid #e8e5da;padding-left:9px}
+        .eg .why b{color:#7a4b12;font-weight:600}
+        .gcase{margin-top:6px;padding-top:6px;border-top:1px dashed #e6e3d9;font-size:11.5px;color:#4a5765;line-height:1.65}
+        .gcase i{font-style:normal;color:var(--gold);font-weight:600;margin-right:3px}
+        footer{margin-top:64px;border-top:1px solid var(--line);padding-top:18px;font-size:12px;color:var(--muted);line-height:1.8}
+        @media(max-width:640px){
+          .hero{padding:40px 20px 36px}.hero h1{font-size:26px}
+          .wrap{padding:0 16px 60px}.nav{margin:-18px 16px 0}
+          .brow .bl{flex-basis:74px}.brow .bv{flex-basis:84px}
+          .gate .gres{flex-basis:92px}
+        }
+        @media print{
+          body{background:#fff}.hero{background:#fff;color:#111;border-bottom:2px solid #1d3557}
+          .hero p.sub,.hero .eyebrow{color:#333}.nav{display:none}
+        }
+    </style>
+</head>
+<body>
+
+<header class="hero">
+    <div class="hero-in">
+        <div class="eyebrow">PRICING CALIBER · FIELD MANUAL</div>
+        <h1>尾货价格破坏力<br><em>从“一个颜色”到“一条决策链”</em></h1>
+        <p class="sub">这套口径不是一份比价表，而是一台判定机器：它把 724 个尾货 SKU 的 9578 条查价记录，压缩成一句话——<strong style="color:#fff">这个商品的价格武器还灵不灵，该不该动价</strong>。下面按 L0→L8 由浅入深拆开，每一层只回答一个问题。</p>
+        <div class="meta">
+            <span>看板 v3.1.7</span><span>724 SKU · 15 类目</span><span>9578 条有价记录</span>
+            <span>30 个标准查价来源</span><span>数据日 2026-11-19</span><span>红 133 / 黄 128 / 绿 463</span>
+        </div>
+    </div>
+</header>
+
+<nav class="nav">
+    <a href="#l0"><b>L0</b>业务直觉</a>
+    <a href="#l1"><b>L1</b>口径全表</a>
+    <a href="#l2"><b>L2</b>算例</a>
+    <a href="#l3"><b>L3</b>定级闸门</a>
+    <a href="#l4"><b>L4</b>设计动机</a>
+    <a href="#l5"><b>L5</b>数据画像</a>
+    <a href="#l6"><b>L6</b>口径软肋</a>
+    <a href="#l7"><b>L7</b>等级矩阵</a>
+    <a href="#l8"><b>L8</b>动作映射</a>
+    <a href="#l9"><b>L9</b>自测</a>
+</nav>
+
+<main class="wrap">
+
+    <!-- ============ L0 ============ -->
+    <section id="l0">
+        <div class="sec-head">
+            <span class="no">L0</span>
+            <div><h2>先建立业务直觉：我们在管什么</h2>
+                <p>这一层回答：尾货生意靠什么赚钱，为什么“价格破坏力”是一个需要被管理的指标，而不是一句营销口号。</p></div>
+        </div>
+
+        <p class="lead">尾货折扣零售的商业模型很短：<strong>低价拿到品牌卖不掉的货 → 以折扣价在自己门店卖出 → 赚采购价与零售价之间的差，以及周转速度</strong>。它能成立，靠的是三方各取所需：品牌清库存、我们拿货源、消费者拿低价。</p>
+
+        <div class="two" style="margin-top:16px">
+            <div class="panel">
+                <h4>三方各自在意什么</h4>
+                <p style="font-size:13px;margin:6px 0"><strong>消费者</strong>：只在意“比别处便宜多少”，价格锚是印象里的原价或隔壁货架价。</p>
+                <p style="font-size:13px;margin:6px 0"><strong>我们</strong>：既要便宜（引流），又要毛利（活下来），还要品牌持续供货（有下一批）。</p>
+                <p style="font-size:13px;margin:6px 0"><strong>品牌</strong>：最怕折扣店把自己的价格体系打穿——旗舰店卖 45，折扣店卖 30，渠道价格秩序就崩了，轻则限制货量，重则断供。</p>
+            </div>
+            <div class="panel">
+                <h4>“价格破坏力”的准确含义</h4>
+                <p style="font-size:13px;margin:6px 0">不是“我们比所有渠道都便宜”，而是：<strong>我们的零售价，相对于“有定价话语权的渠道”的下压幅度</strong>。</p>
+                <p style="font-size:13px;margin:6px 0">比拼多多便宜不算本事（它天生最低）；比线上旗舰、KA、O2O 便宜，才叫真的把品牌价格体系打出了缺口。</p>
+                <p style="font-size:13px;margin:6px 0">所以这套口径里，“跟谁比”比“便宜多少”更关键——参照系本身就是业务定义。</p>
+            </div>
+        </div>
+
+        <div class="note warn">
+            <span class="lab">最容易搞反的一点</span>
+            <strong>红牌 ≠ 破坏力强。</strong>红牌的真实含义是<strong>价格失守</strong>：我们比参照渠道还贵（或优势已经不够），这台“价格武器”在他们身上失效了，需要降价或回头谈采购价。绿牌才是“破坏力还在”。看板的红黄绿是一张<em>风险表</em>，不是一张<em>战绩表</em>。
+        </div>
+
+        <h3><i>0.1</i>四档价格状态：先记住这张方向表</h3>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>参考折扣率</th><th>读法</th><th>价格状态</th><th>业务上意味着</th></tr></thead>
+                <tbody>
+                <tr><td class="mono">&lt; 92.00%</td><td>比标杆便宜 8% 以上</td><td><span class="chip c-grn">绿 · 有余量</span></td><td>价格武器有效；可维持，甚至试探提价</td></tr>
+                <tr><td class="mono">92.00% – 105.00%</td><td>优势不到 8%，或最多贵 5%</td><td><span class="chip c-amb">黄 · 临界</span></td><td>随时被追上；先补证据、周度观测，别急着动价</td></tr>
+                <tr><td class="mono">105.00% – 130.00%</td><td>比标杆贵 5%–30%</td><td><span class="chip c-red">红 · 失守</span></td><td>已被压价；以标杆价做对齐测算，或谈采购价</td></tr>
+                <tr><td class="mono">&ge; 130.00%</td><td>比标杆贵 30% 以上</td><td><span class="chip c-red">红 · 异常</span></td><td>先复核数据（规格、连包、错品），再谈价格</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p><small>折扣率 = 我方零售价 ÷ 竞品价。小于 100% 表示我们更便宜。全站 722 个可算商品里，参考折扣率中位数 82.2%——也就是说，典型商品只比“价格标杆”便宜约 18%，并不像划线价暗示的那样打对折。</small></p>
+
+        <h3><i>0.2</i>这张表在组织里的四个用法</h3>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th style="width:130px">场景</th><th>看什么</th><th>产出什么动作</th></tr></thead>
+                <tbody>
+                <tr><td class="strong">周会调价</td><td>红牌清单 + 触发原因</td><td>本周哪些 SKU 降、降到哪个价（通常对齐 5 级渠道最低同品价）</td></tr>
+                <tr><td class="strong">采购谈判</td><td>毛利率 × 议价水平（采购价 ÷ 1P 询价）</td><td>红牌但毛利够 → 先谈供应商；议价水平偏高 → 换货源或停补</td></tr>
+                <tr><td class="strong">选品准入</td><td>类目红牌率 + 渠道等级矩阵</td><td>个护/彩妆这类“线上旗舰说话”的品类要更严的进价门槛</td></tr>
+                <tr><td class="strong">供应商问责</td><td>同品被压价的证据（来源、渠道、日期）</td><td>拿着 5 级渠道同品低价的记录，要求补差或退换</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="note">
+            <span class="lab">一句话总结 L0</span>
+            我们卖的是“比标杆便宜”这件事本身。价格破坏力 = 这个便宜还剩多少；红黄绿 = 余量够不够；调价动作 = 把余量补回来。
+        </div>
+    </section>
+
+    <!-- ============ L1 ============ -->
+    <section id="l1">
+        <div class="sec-head">
+            <span class="no">L1</span>
+            <div><h2>一张表装下全部口径</h2>
+                <p>这一层回答：每个字段从哪来、算什么、在判定链里扮演什么角色、最容易读错在哪。<b>每行的“举例”列都是一个真实商品的实际数字</b>，卡住就看那一列。</p></div>
+        </div>
+
+        <div class="tbl-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th style="width:38px">#</th><th style="width:100px">口径</th><th style="width:176px">定义 / 公式</th><th style="width:300px">举例（真实商品 · 数字）</th>
+                    <th style="width:88px">数据来源</th><th>它在判定里真正的作用</th><th style="width:150px">最容易读错</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr><td colspan="7" class="grp">A · 输入层：把货变成可比的数</td></tr>
+                <tr><td>1</td><td class="strong">规格 spec</td><td>从商品名解析；<code>A g × N</code> 按 A×N 算总净含量</td><td class="egt"><span class="cs">云南白药 125g×2 支</span>：算 <code>250g</code>，单位价 11.96 元/100g；误按 125g 得 23.9 元/100g，贵贱直接对调</td><td>商品名 / 尾货表</td><td>比价的分母，决定“同一单位下谁贵”</td><td>“125g×2支”当成 125g，价差瞬间翻倍</td></tr>
+                <tr><td>2</td><td class="strong">单位价</td><td>零售价 ÷ 规格 × 100（克/毫升类）<br>或 零售价 ÷ 件数（计数类）</td><td class="egt"><span class="cs">旺仔 125ml×20</span>：<code>19.9÷2500×100=0.80</code> 元/100ml，才能和单罐 8 元/250ml 比</td><td>计算</td><td>跨规格可比；只用于同类目内比较</td><td>克、毫升、件三套单位混在同一列，跨类目比会失真</td></tr>
+                <tr><td>3</td><td class="strong">零售价</td><td>我方门店实际售价</td><td class="egt"><span class="cs">云南白药 29.9</span>：÷线上 26.9 = <code>111.2%</code>（红）；÷划线价 47.7 = <code>62.7%</code>（看着便宜）</td><td>尾货表</td><td>所有折扣率的分子</td><td>促销价 / 会员价是否已计入，口径要固定</td></tr>
+                <tr><td>4</td><td class="strong">划线价</td><td>market_price；划线价折扣率 = 零售 ÷ 划线价</td><td class="egt"><span class="cs">云南白药划线价 47.7</span>（天猫旗舰店）：<code>29.9÷47.7=62.7%</code>，像打六三折，实际比市场贵 11%</td><td>划线价取值 1116</td><td><span class="chip c-nvy">只做展示，不参与定级</span></td><td>它是“品牌希望你认为的价值”，不是市场成交价</td></tr>
+                <tr><td>5</td><td class="strong">渠道等级</td><td>品类 × 渠道 的 1–5 级矩阵</td><td class="egt"><span class="cs">同一个淘宝价 26.9</span>：在个护是 5 级、直接成为参考价；在水饮是 1 级、连池子都进不去</td><td>渠道矩阵</td><td>决定“谁有定价发言权”，只有 4/5 级能进参考价</td><td>等级不是渠道固有属性：线上在水饮是 1 级，在个护是 5 级</td></tr>
+                <tr><td>6</td><td class="strong">渠道代表价</td><td>线上渠道取淘宝/天猫京东旗舰最低有效价；拼多多取本渠道最低；其余取渠道均值</td><td class="egt"><span class="cs">云南白药线上 2 条</span>（淘宝 26.9、旗舰 29.0）取最低 26.9；KA 9 条取均值 <code>35.68</code></td><td>查价明细</td><td>单渠道的价格指纹，是参考价与局部风险的原料</td><td>“线上渠道”是两个来源合并后取最低，不是一个店的价格</td></tr>
+
+                <tr><td colspan="7" class="grp">B · 计算层：三个折扣率，三种用途</td></tr>
+                <tr><td>7</td><td class="strong">平均折扣率</td><td>零售 ÷ 各渠道代表价的<b>等权均值</b></td><td class="egt"><span class="cs">云南白药 6 个代表价</span>：<code>35.68/29.83/23.90/26.90/31.27/77.10</code>，均值 <code>37.45</code> → 79.9%；CVS 的 77.1 在抬均值</td><td>计算</td><td>全景便宜程度，用于看板第一列与热力图</td><td>会被 CVS 高价和拼多多低价两头拉扯，不能单独定级</td></tr>
+                <tr><td>8</td><td class="strong">参考价</td><td>5 级有价→用 5 级；无→用 4 级；同级多渠道取均值（标注层级）</td><td class="egt"><span class="cs">旺仔</span>：5 级只剩 O2O 38.10 与零食店 45.70 → 参考价 <code>(38.10+45.70)/2=41.90</code></td><td>计算</td><td>定级的唯一锚点</td><td>3/2/1 级一律不参与，哪怕它最低</td></tr>
+                <tr><td>9</td><td class="strong">参考折扣率</td><td>零售 ÷ 参考价</td><td class="egt"><span class="cs">旺仔 19.9÷41.90=47.5%</span>（绿）；<span class="cs">云南白药 29.9÷26.9=111.2%</span>（红）</td><td>计算</td><td><span class="chip c-nvy">红黄绿的唯一锚</span></td><td>它衡量“对标杆的便宜”，不是“对全市场的便宜”</td></tr>
+                <tr><td>10</td><td class="strong">一票红</td><td>5 级渠道 ∩ 同品/同SPU/连包换算 的最低价，低于我方零售 0.5% 以上</td><td class="egt"><span class="cs">云南白药线上同品 26.9</span> 比我方 29.9 低 10% → 一票红；同渠道 29.0 属“同品牌规格推算”，<b>不触发</b></td><td>计算</td><td>绕过均值、直接定性</td><td>只认同品口径，相似品再像也不能触发</td></tr>
+                <tr><td>11</td><td class="strong">比价覆盖率</td><td>已完成必填项 ÷ 必填项总数；必填项 = 每个 4/5 级渠道各 1 项 + 2/3 级合计 1 项</td><td class="egt"><span class="cs">优色林只查到线上</span>：<code>1/4=25%</code>，仍判绿——但这个绿不可信</td><td>渠道矩阵</td><td>结论的置信度，不参与定级</td><td>1 级渠道不计分子也不计分母；覆盖率低仍可能出绿牌</td></tr>
+
+                <tr><td colspan="7" class="grp">C · 校验层：价格之外的两个维度</td></tr>
+                <tr><td>12</td><td class="strong">采购价</td><td>RK 入库流水，只取 2026 年；同品多次入库取最新单价；剔除 74 条 0 元/0.01 元赠品价</td><td class="egt"><span class="cs">云南白药 2026 年入库 9 次</span>，取最新 9 月 8 日的 <code>18.2</code> 元（不是最低价）</td><td>RK 入库流水</td><td>算毛利，判断“能不能降”</td><td>取最新而不是最低；占位价必须剔</td></tr>
+                <tr><td>13</td><td class="strong">毛利率</td><td>（零售 − 采购）÷ 零售</td><td class="egt"><span class="cs">云南白药</span>：<code>(29.9−18.2)/29.9=39.1%</code>；降到 26.9 只剩 <code>32.3%</code></td><td>计算</td><td>降价空间的物理上限</td><td><span class="chip c-nvy">不参与定级</span>，定级只看价格，不看赚不赚钱</td></tr>
+                <tr><td>14</td><td class="strong">1P 询价 / 生产成本</td><td>DK 1P 底库，同品取时间最新一条；空值保留空值，不回填历史</td><td class="egt"><span class="cs">云南白药 1P 23.68</span>；<span class="cs">优色林</span>该行为空就留空，不拿历史回填</td><td>DK 1P 底库</td><td>校验采购价好坏的“市场影子价”</td><td>两者都不是实际采购价，不能拿去算毛利</td></tr>
+                <tr><td>15</td><td class="strong">议价水平</td><td>采购价 ÷ 1P，&lt;100% 表示拿货低于市场</td><td class="egt"><span class="cs">云南白药 18.2÷23.68=76.9%</span>（买贵）；<span class="cs">旺仔 7.65÷23.99=31.9%</span>（拿货便宜）</td><td>计算</td><td>判断红牌是“卖贵了”还是“买贵了”</td><td>只有 606/724 条有 1P 价，其余为空</td></tr>
+
+                <tr><td colspan="7" class="grp">D · 证据层：谁的价格算数</td></tr>
+                <tr><td>16</td><td class="strong">对标方式</td><td>同品 / 同SPU / 连包换算 / 同品牌规格推算 / 相似品</td><td class="egt"><span class="cs">云南白药线上</span>：26.9 走“同品”、29.0 走“同品牌规格推算”；勾掉后者，29.0 出池，<b>结论不变</b></td><td>尾货表「优先级（匹配方式）」</td><td>决定一条查价记录是否进入比价池</td><td>它不改公式，只改“证据池”；勾选一变，结论可能全变</td></tr>
+                <tr><td>17</td><td class="strong">相似品分类</td><td>7 档标签 1-1/1-2/2-1/2-2/3-1/3-2/4（2-1、4 归 2-1）</td><td class="egt"><span class="cs">2-1 档 1792 条</span>、<span class="cs">4 档仅 25 条</span>；取消 2-1 等于一次剔掉一半以上模糊证据</td><td>查价表</td><td>把“像”分级，控制模糊证据的粒度</td><td>带着标签的记录必须档位命中才纳入</td></tr>
+                <tr><td>18</td><td class="strong">层级热力图</td><td>类目 × 对标方式；单品取该列最低折算价，类目等权平均</td><td class="egt"><span class="cs">水饮 × 精准列</span>：106 个商品均值 <code>89.5%</code>；<span class="cs">个护 × 精准列</span>：84 个 <code>110.6%</code></td><td>同一份查价明细</td><td>找“哪个对标层最危险”</td><td>格内 n/总数是覆盖率，不是样本量</td></tr>
+
+                <tr><td colspan="7" class="grp">E · 边界</td></tr>
+                <tr><td>19</td><td class="strong">已知局限</td><td>已剔除库存件数、库存金额、在售门店、单店日均、周转、效期</td><td class="egt">一个<span class="cs">绿牌商品</span>可能库存 300 件、效期 20 天，看板仍给绿——它不管清仓</td><td>—</td><td>只回答“价格该不该动”</td><td>回答不了“这批货该不该清”；不受动销/滞销信息影响</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="note">
+            <span class="lab">读表诀窍</span>
+            把 19 行分成三层看：<strong>A 层把货变成可比的数</strong>（规格、单位价），<strong>B 层生成结论</strong>（参考价 → 参考折扣 → 六道闸门），<strong>C/D 层决定你敢不敢信这个结论</strong>（毛利、议价、覆盖率、证据构成）。多数误读发生在把 C/D 层当成“附加信息”而不是“结论的一部分”。
+        </div>
+    </section>
+
+    <!-- ============ L2 ============ -->
+    <section id="l2">
+        <div class="sec-head">
+            <span class="no">L2</span>
+            <div><h2>走一条真实商品的完整算例</h2>
+                <p>这一层回答：数字是怎么一步步变成颜色的。用 724 个 SKU 里的一条真数据，把 8 步全走一遍。</p></div>
+        </div>
+
+        <p><strong>案例：旺仔高钙纯牛奶 125ml×20</strong>（水饮，零售价 ¥19.9，绿牌）。选它是因为它同时演示了“规格换算”“多层级渠道”“拼多多为什么不参与”三件事。</p>
+
+        <div class="flow">
+            <div class="step"><span class="sn">STEP 1 · 规格</span><div class="st">125ml × 20 = 2500ml</div><div class="sd">名称里的“×N”必须乘开，否则分母只有 125ml。</div></div>
+            <div class="arrow">→</div>
+            <div class="step"><span class="sn">STEP 2 · 单位价</span><div class="st">19.9 ÷ 2500 × 100 = 0.80</div><div class="sd">元 / 100ml。用于同类目横向看，不跨类目。</div></div>
+            <div class="arrow">→</div>
+            <div class="step"><span class="sn">STEP 3 · 收价</span><div class="st">7 个渠道 · 20 条</div><div class="sd">KA 7 条、O2O 3、CVS 3、硬折扣 3、线上 2、零食店 1、拼多多 1。</div></div>
+            <div class="arrow">→</div>
+            <div class="step"><span class="sn">STEP 4 · 代表价</span><div class="st">7 个渠道各 1 个价</div><div class="sd">线上取最低 50.0；拼多多取最低 21.8；其余取均值（KA 28.86 / 硬折扣 31.86 / O2O 38.10 / CVS 45.17 / 零食店 45.70）。</div></div>
+        </div>
+
+        <div class="flow">
+            <div class="step"><span class="sn">STEP 5 · 平均折扣</span><div class="st">19.9 ÷ 37.36 = 53.3%</div><div class="sd">七个代表价等权均值 37.36。看起来比全市场便宜 46.7%。</div></div>
+            <div class="arrow">→</div>
+            <div class="step"><span class="sn">STEP 6 · 参考价</span><div class="st">(38.10 + 45.70) ÷ 2 = 41.90</div><div class="sd">水饮的 5 级渠道是 O2O 与零食店；线上渠道在水饮只有 1 级，拼多多恒 1 级，都不进参考价。</div></div>
+            <div class="arrow">→</div>
+            <div class="step"><span class="sn">STEP 7 · 参考折扣</span><div class="st">19.9 ÷ 41.90 = 47.5%</div><div class="sd">比价格标杆便宜 53%。这是定级真正看的那个数。</div></div>
+            <div class="arrow">→</div>
+            <div class="step"><span class="sn">STEP 8 · 六道闸门</span><div class="st">绿牌</div><div class="sd">无 5 级同品压价（无同品口径记录）→ 47.5% &lt; 92% → 4/5 级局部最高 68.9%（KA）&lt; 110% → 绿。</div></div>
+        </div>
+
+        <div class="fx">
+            <span class="cm">// 这条商品的三个结论，各管一件事</span><br>
+            平均折扣率 <b>53.3%</b> <span class="cm">→ 全景看便宜</span><br>
+            参考折扣率 <b>47.5%</b> <span class="cm">→ 对标杆便宜（唯一锚）</span><br>
+            毛利率 <b>61.6%</b> · 议价水平 <b>0.319</b> <span class="cm">→ 还有多少降价本钱</span>
+        </div>
+
+        <div class="note ok">
+            <span class="lab">这个算例真正教会你的事</span>
+            拼多多 21.8 元只比我们贵 9.5%，线上渠道里还有 50 元的高价——<strong>两者都没能影响判定</strong>：拼多多是 1 级（永远不参与），线上在水饮也是 1 级（这个品类线上不是价格标杆）。所以这条绿牌的含义是“比 O2O / 零食店这两个水饮标杆便宜 53%”，<strong>不是“全网最低”</strong>。任何脱离层级去读颜色的结论都会走偏。
+        </div>
+
+        <h3><i>2.1</i>三色各一条：把判定链看全</h3>
+        <div class="tbl-wrap">
+            <table>
+                <thead>
+                <tr><th>商品</th><th class="num">零售价</th><th class="num">参考价（层级 · 渠道）</th><th class="num">参考折扣</th>
+                    <th class="num">平均折扣</th><th>决定性证据</th><th>判定</th></tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td class="strong">旺仔牛奶 125ml×20<br><small>水饮</small></td>
+                    <td class="num">19.90</td><td class="num">41.90<br><small>5级 · O2O+零食店</small></td>
+                    <td class="num">47.5%</td><td class="num">53.3%</td>
+                    <td>无同品压价；局部最高 68.9%</td>
+                    <td><span class="chip c-grn">绿</span></td>
+                </tr>
+                <tr>
+                    <td class="strong">莫小仙自热火锅 461g<br><small>方便食品</small></td>
+                    <td class="num">12.80</td><td class="num">17.43<br><small>5级 · 零食店+硬折扣</small></td>
+                    <td class="num">73.5%</td><td class="num">77.4%</td>
+                    <td>整体便宜 27%，但 <strong>4 级「线上渠道」只卖 10.9</strong>，我方贵 17.4%</td>
+                    <td><span class="chip c-amb">黄</span></td>
+                </tr>
+                <tr>
+                    <td class="strong">云南白药牙膏 125g×2<br><small>个护</small></td>
+                    <td class="num">29.90</td><td class="num">26.90<br><small>5级 · 线上渠道</small></td>
+                    <td class="num">111.2%</td><td class="num">79.9%</td>
+                    <td><strong>5 级线上有同品 26.9，比我方低 10.0%</strong> → 一票红，不等折扣率</td>
+                    <td><span class="chip c-red">红</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p><small>注意第三条：平均折扣 79.9% 意味着“比所有渠道的均值便宜 20%”，但它仍是红牌。原因很具体——CVS 卖 77.1 元、KA 卖 35.68 元，把均值抬高了；真正说话的是 5 级线上旗舰 26.9 元。均值便宜，锚点贵，结论就是红。</small></p>
+
+        <div class="note warn">
+            <span class="lab">记住这个反差</span>
+            <strong>133 个红牌里，有 103 个的“平均折扣率”仍然显示比市场便宜。</strong>如果你只看第一列折扣率，会漏掉七成以上的价格失守——这是这套口径最容易被误用的地方。
+        </div>
+    </section>
+
+    <!-- ============ L3 ============ -->
+    <section id="l3">
+        <div class="sec-head">
+            <span class="no">L3</span>
+            <div><h2>六道闸门：判定是顺序执行的，不是打分的</h2>
+                <p>这一层回答：为什么同样的折扣率会得出不同颜色。规则有优先级，命中即停。</p></div>
+        </div>
+
+        <p>很多人把它当成“加权评分”，其实是<strong>一条从上到下的判定链</strong>：先看最硬的证据（同品压价），再看锚点折扣，最后看局部风险；任何一闸命中就直接定性，后面的闸门不再看。顺序就是权力的顺序。</p>
+
+        <div class="gates">
+            <div class="gate red">
+                <div class="gno">①</div>
+                <div class="gbody"><div class="gcond"><strong>一票红：</strong>5 级渠道存在同品 / 同SPU / 连包换算的更低价，且比我方零售价低 0.5% 以上</div>
+                    <div class="gmeta">这是唯一“不看折扣率”的规则：同款在一个有话语权的渠道被明码压价，就是硬事实。</div>
+                    <div class="gcase"><i>实例</i>云南白药牙膏 125g×2：个护的线上渠道是 5 级，淘宝同品挂 <strong>¥26.9</strong>，我方 ¥29.9 → 低 10.0%，直接红，不看它 79.9% 的平均折扣。</div></div>
+                <div class="gres"><span class="chip c-red">红</span><span class="gn"><b>101</b> 个</span></div>
+            </div>
+            <div class="gate red">
+                <div class="gno">②</div>
+                <div class="gbody"><div class="gcond"><strong>极端溢价：</strong>参考折扣率 ≥ 130.00%</div>
+                    <div class="gmeta">比标杆贵 30% 以上。先怀疑数据（规格、单位、错品），再怀疑定价。</div>
+                    <div class="gcase"><i>实例</i>CHAGEE 霸王茶姬茶礼 90g：我方 ¥169，5 级参考价 ¥127.5 → 132.5%，贵 33%。先复核是不是礼盒装 vs 散装的口径差。</div></div>
+                <div class="gres"><span class="chip c-red">红</span><span class="gn"><b>9</b> 个</span></div>
+            </div>
+            <div class="gate red">
+                <div class="gno">③</div>
+                <div class="gbody"><div class="gcond"><strong>超容差：</strong>105.00% ≤ 参考折扣率 &lt; 130.00%</div>
+                    <div class="gmeta">留 5% 容差吸收规格换算误差；越过就说明确实比标杆贵。</div>
+                    <div class="gcase"><i>实例</i>莱家威化 37.5g×3：我方 ¥13.9，5 级参考价 ¥12.59 → 110.4%，贵 10%，刚过容差线。</div></div>
+                <div class="gres"><span class="chip c-red">红</span><span class="gn"><b>23</b> 个</span></div>
+            </div>
+            <div class="gate amb">
+                <div class="gno">④</div>
+                <div class="gbody"><div class="gcond"><strong>优势不足：</strong>92.00% ≤ 参考折扣率 &lt; 105.00%</div>
+                    <div class="gmeta">便宜不到 8%，或只是略贵。价格优势随时会被一次促销抹平。</div>
+                    <div class="gcase"><i>实例</i>M&amp;Ms 牛奶巧克力豆 135g：我方 ¥13.9，5 级参考价 ¥14.19 → 98.0%，只便宜 2%，落在“随时被追上”区间。</div></div>
+                <div class="gres"><span class="chip c-amb">黄</span><span class="gn"><b>109</b> 个</span></div>
+            </div>
+            <div class="gate amb">
+                <div class="gno">⑤</div>
+                <div class="gbody"><div class="gcond"><strong>局部失守：</strong>参考折扣率 &lt; 92%，但某个 4/5 级渠道的“零售 ÷ 该渠道代表价” ≥ 110.00%</div>
+                    <div class="gmeta">整体便宜，但主力渠道里有一个明显贵——这是最容易被均值掩盖的风险。</div>
+                    <div class="gcase"><i>实例</i>莫小仙自热火锅 461g：整体参考折扣 73.5%（便宜 27%），但 4 级线上渠道只卖 ¥10.9，我方 ¥12.8 → 贵 17.4%，判黄。</div></div>
+                <div class="gres"><span class="chip c-amb">黄</span><span class="gn"><b>10</b> 个</span></div>
+            </div>
+            <div class="gate amb">
+                <div class="gno">⑥</div>
+                <div class="gbody"><div class="gcond"><strong>无锚可判：</strong>没有任何竞品价（2 个），或只有 1/2/3 级渠道价、凑不出 4/5 级参考价（7 个）</div>
+                    <div class="gmeta">不是“没问题”，而是“没法判断”。先补一条主/次渠道查价，再定级。</div>
+                    <div class="gcase"><i>实例</i>VIKRILL 南极磷虾油 0.75g×30：有价记录 0 条、覆盖率 0%，判黄纯粹因为“没证据”，不是因为它便宜。</div></div>
+                <div class="gres"><span class="chip c-amb">黄</span><span class="gn"><b>9</b> 个</span></div>
+            </div>
+            <div class="gate grn">
+                <div class="gno">⑦</div>
+                <div class="gbody"><div class="gcond"><strong>其余：</strong>参考折扣率 &lt; 92%，且无任何 4/5 级渠道局部 ≥ 110%</div>
+                    <div class="gmeta">比标杆便宜 8% 以上，且各主力渠道都没失守。</div>
+                    <div class="gcase"><i>实例</i>旺仔牛奶 125ml×20：参考折扣 47.5%，最贵的 4/5 级渠道也只有 68.9%（KA），两道检查都过 → 绿。</div></div>
+                <div class="gres"><span class="chip c-grn">绿</span><span class="gn"><b>463</b> 个</span></div>
+            </div>
+        </div>
+
+        <div class="note">
+            <span class="lab">合计校验</span>
+            101 + 9 + 23 + 109 + 10 + 9 + 463 = <strong>724</strong>。红 133（18.4%）、黄 128（17.7%）、绿 463（64.0%）。
+        </div>
+
+        <h3><i>3.1</i>四个数字为什么要留容差</h3>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th class="mono" style="width:90px">阈值</th><th style="width:170px">字面含义</th><th>设计意图</th></tr></thead>
+                <tbody>
+                <tr><td class="mono">105%</td><td>贵出 5%</td><td>规格换算、连包取整、日期差都会带来几个百分点误差。卡 100% 会天天误伤，逼着业务瞎改价。</td></tr>
+                <tr><td class="mono">92%</td><td>便宜不到 8%</td><td>8% 大致是一次常规促销的力度。优势小于它，等于“没有护城河”。</td></tr>
+                <tr><td class="mono">110%</td><td>某渠道贵 10%</td><td>整体便宜但单渠道失守，说明该渠道的顾客已经在别处买到更低价——局部风险要单独盯。</td></tr>
+                <tr><td class="mono">130%</td><td>贵 30%</td><td>超出正常定价失误的范围，优先当数据错误处理，避免用错误结论去调价。</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ============ L4 ============ -->
+    <section id="l4">
+        <div class="sec-head">
+            <span class="no">L4</span>
+            <div><h2>七个设计选择：为什么不是别的做法</h2>
+                <p>这一层回答：口径背后的商业判断。看懂这一层，你才能在看板之外自己判断“这个结论靠不靠谱”。</p></div>
+        </div>
+
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th style="width:150px">设计</th><th style="width:230px">如果按“常识做法”会怎样</th><th>真正的业务理由</th></tr></thead>
+                <tbody>
+                <tr>
+                    <td class="strong">参考价只认 4/5 级</td>
+                    <td>跟所有渠道的最低价比，越便宜越好</td>
+                    <td><strong>“破坏力”是对价格秩序的破坏，不是对地板价的追逐。</strong>零食店、硬折扣、拼多多本身就是低价业态，比它们便宜不构成任何竞争优势，也不会影响品牌价格体系；线上旗舰/KA/O2O 才是品牌守价的地方。拼多多在 20 个类目里恒为 1 级，就是这个逻辑的极端表达——它是价格黑洞，纳进来只会让所有商品永远“绿”或永远“红”，没有信息量。</td>
+                </tr>
+                <tr>
+                    <td class="strong">等级按品类 × 渠道</td>
+                    <td>给每个渠道一个固定权重</td>
+                    <td><strong>同一个渠道在不同品类的价格话语权完全不同。</strong>水饮的线上渠道只有 1 级（线上不是水饮主战场，价格乱且不可比），O2O/零食店才是 5 级；个护、彩妆、玩具、保健、冲饮则相反，线上旗舰是 5 级。用固定权重，会把“水饮该跟便利店比”错判成“跟淘宝比”。</td>
+                </tr>
+                <tr>
+                    <td class="strong">线上取最低、拼多多取最低、其余取均值</td>
+                    <td>所有渠道都取均值，或都取最低</td>
+                    <td>线上渠道是“淘宝 + 天猫/京东旗舰”两个来源合并，旗舰店与淘宝店铺价格差异极大，取均值会把一个真实的低价抹平；拼多多同理，头部链接的最低价才是它的价格标签。线下渠道（KA、O2O、CVS）价格带窄，取均值更能代表“这个渠道的常态价”。</td>
+                </tr>
+                <tr>
+                    <td class="strong">一票红独立存在</td>
+                    <td>只看参考折扣率就够了</td>
+                    <td><strong>均值会摊薄扎眼的证据。</strong>同层级多个渠道取均值时，一条明显更低的同品价会被其他高价渠道平均掉。所以对“5 级 + 同品口径”这种最硬的证据单独设否决权——它不参与折扣率计算，直接定性。</td>
+                </tr>
+                <tr>
+                    <td class="strong">毛利率不参与定级</td>
+                    <td>毛利高就不该降价，毛利低才降</td>
+                    <td><strong>这是两个正交问题：价格“该不该动”和“能不能动”。</strong>毛利高说明有降价空间（该动就动），毛利低说明降不起（那就去谈采购）。混在一起会导致“因为舍不得毛利，就假装价格没问题”。实际数据也印证了正交性：红牌毛利率中位 46.0%，绿牌 46.5%，几乎无差。</td>
+                </tr>
+                <tr>
+                    <td class="strong">划线价单列、不进定级</td>
+                    <td>用“打几折”直接当价格优势</td>
+                    <td><strong>划线价是品牌设定的“期望价值”，不是市场成交价。</strong>全站划线价折扣中位数 53.3%（看起来打对折），真实参考折扣中位数 82.2%（实际只便宜 18%）；有 76 个商品划线价显示五折以内，实际却比市场贵 5% 以上。用它定级，等于用对手的宣传单给自己打分。</td>
+                </tr>
+                <tr>
+                    <td class="strong">定级不含库存与动销</td>
+                    <td>把滞销、临期一起打分</td>
+                    <td><strong>这张表只回答“价格该不该动”。</strong>是否清货、清多快，需要库存、效期、动销数据，混进来会让两个决策互相打架（比如“快过期所以降价”会掩盖“价格本来没问题”）。边界清晰，才能让调价动作可归因。</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="egs-h"><span class="t">两个反事实：如果换一种口径会怎样</span><span class="l"></span><span class="r">我用行级数据重算过</span></div>
+
+        <div class="eg b">
+            <div class="eh"><span class="en">反 1</span><b>如果让拼多多进参考价</b><span class="et">把地板价当标杆</span></div>
+            <div class="eb">
+                案例：<span class="case">旺仔牛奶</span>。拼多多 21.8，我方 19.9 → <code>91.3%</code>，从“绿（47.5%）”立刻变“黄”。
+                <br>全量重算：342 个有拼多多价的商品里，红牌从 <code>81</code> 涨到 <code>137</code>（+69%），绿牌从 <code>197</code> 掉到 <code>153</code>。
+                <span class="why"><b>多出来的 56 个红牌几乎全是假的</b>——它们只是“没拼多多便宜”。这就是为什么拼多多在 15 个类目里恒为 1 级：把它放进锚点，等于用价格黑洞去评判所有商品，结论会失去区分度。</span>
+            </div>
+        </div>
+
+        <div class="eg d">
+            <div class="eh"><span class="en">反 2</span><b>如果按划线价定级</b><span class="et">用对手的宣传单给自己打分</span></div>
+            <div class="eb">
+                案例：<span class="case">云南白药</span> 划线价 47.7 → <code>62.7%</code>，会被判“深绿、便宜 37%”。
+                <br>全量重算：724 个商品会变成 <code>绿 712 / 黄 12 / 红 0</code>——<b>红牌清零</b>。
+                <span class="why">原口径下的 133 个红牌里，有 <b>127 个</b>在划线价视角下会“洗白”成便宜 8% 以上。<b>一个把所有商品都判绿的指标，不是指标，是安慰剂。</b>这就是划线价只展示、不进定级的全部理由。</span>
+            </div>
+        </div>
+
+        <div class="note">
+            <span class="lab">这一层的核心</span>
+            口径不是技术细节，<strong>口径就是战略</strong>。“只跟 4/5 级比”“拼多多永不参与”“毛利率不进判定”——每一条都在回答“我们到底要争什么”。看懂这些选择，你就不会再问“为什么我们比拼多多贵还是绿牌”这种问题。
+        </div>
+    </section>
+
+    <!-- ============ L5 ============ -->
+    <section id="l5">
+        <div class="sec-head">
+            <span class="no">L5</span>
+            <div><h2>724 个商品告诉了我们什么</h2>
+                <p>这一层回答：把口径跑完一遍，业务长什么样。全部数字由看板内嵌行级数据复算得出。</p></div>
+        </div>
+
+        <div class="stats">
+            <div class="stat"><div class="k">红牌 · 价格失守</div><div class="v" style="color:var(--red)">133</div><div class="d">占 18.4%，其中 76% 由一票红触发</div></div>
+            <div class="stat"><div class="k">黄牌 · 临界观测</div><div class="v" style="color:var(--amber)">128</div><div class="d">占 17.7%，85% 是“优势不足 8%”</div></div>
+            <div class="stat"><div class="k">绿牌 · 余量充足</div><div class="v" style="color:var(--green)">463</div><div class="d">占 64.0%，比标杆便宜 8% 以上</div></div>
+            <div class="stat"><div class="k">平均有价记录</div><div class="v">13.2</div><div class="d">条 / 商品，最高 26 条</div></div>
+        </div>
+
+        <h3><i>5.1</i>红牌是被“精准打击”，不是全面价格战</h3>
+        <div class="bars">
+            <div class="brow"><span class="bl">① 一票红</span><div class="track"><div class="fill red" style="width:92.7%"></div></div><span class="bv">101</span></div>
+            <div class="brow"><span class="bl">③ 超容差 105–130%</span><div class="track"><div class="fill red" style="width:21.1%"></div></div><span class="bv">23</span></div>
+            <div class="brow"><span class="bl">② 极端溢价 ≥130%</span><div class="track"><div class="fill red" style="width:8.3%"></div></div><span class="bv">9</span></div>
+            <div class="brow"><span class="bl">④ 优势不足 92–105%</span><div class="track"><div class="fill amb" style="width:100%"></div></div><span class="bv">109</span></div>
+            <div class="brow"><span class="bl">⑤ 局部失守 ≥110%</span><div class="track"><div class="fill amb" style="width:9.2%"></div></div><span class="bv">10</span></div>
+            <div class="brow"><span class="bl">⑥ 无锚可判</span><div class="track"><div class="fill amb" style="width:8.3%"></div></div><span class="bv">9</span></div>
+            <div class="brow"><span class="bl">⑦ 绿牌</span><div class="track"><div class="fill grn" style="width:64%"></div></div><span class="bv">463</span></div>
+        </div>
+        <p>133 个红牌里，101 个（76%）来自“5 级渠道同品更低价”，只有 32 个来自“整体比标杆贵”。<strong>说明竞品不是在打价格战，而是在同款上做定点压价</strong>——最典型的就是线上旗舰店用促销价、百亿补贴把同款打到我们之下。这类失守靠“整体折扣”看不出来，必须靠一票红。</p>
+
+        <h3><i>5.2</i>类目差异：破坏力在“线上强势品类”最弱</h3>
+        <div class="bars">
+            <div class="brow"><span class="bl">彩妆护肤</span><div class="track"><div class="fill red" style="width:95.5%"></div></div><span class="bv">21/55 · 38.2%</span></div>
+            <div class="brow"><span class="bl">个护</span><div class="track"><div class="fill red" style="width:86.3%"></div></div><span class="bv">29/84 · 34.5%</span></div>
+            <div class="brow"><span class="bl">冷饮冻食</span><div class="track"><div class="fill red" style="width:70%"></div></div><span class="bv">14/50 · 28.0%</span></div>
+            <div class="brow"><span class="bl">冲饮</span><div class="track"><div class="fill red" style="width:62.5%"></div></div><span class="bv">5/20 · 25.0%</span></div>
+            <div class="brow"><span class="bl">保健医疗</span><div class="track"><div class="fill red" style="width:48%"></div></div><span class="bv">5/26 · 19.2%</span></div>
+            <div class="brow"><span class="bl">糕点饼干</span><div class="track"><div class="fill red" style="width:44%"></div></div><span class="bv">12/68 · 17.6%</span></div>
+            <div class="brow"><span class="bl">糖巧果冻</span><div class="track"><div class="fill red" style="width:42.5%"></div></div><span class="bv">15/88 · 17.0%</span></div>
+            <div class="brow"><span class="bl">方便食品</span><div class="track"><div class="fill red" style="width:25%"></div></div><span class="bv">4/40 · 10.0%</span></div>
+            <div class="brow"><span class="bl">玩具盲盒</span><div class="track"><div class="fill red" style="width:23.3%"></div></div><span class="bv">4/43 · 9.3%</span></div>
+            <div class="brow"><span class="bl">水饮</span><div class="track"><div class="fill red" style="width:18.5%"></div></div><span class="bv">10/136 · 7.4%</span></div>
+        </div>
+        <p>彩妆护肤、个护的红牌率是水饮的 4–5 倍。原因不在“我们卖得贵”，而在<strong>锚点的性质不同</strong>：个护/彩妆的 5 级渠道是线上旗舰——品牌控价最严、大促最频繁、百亿补贴最凶，尾货商再便宜也难稳定压过旗舰促销价；水饮的 5 级渠道是 O2O 与零食店——便利店和即时零售天然高价，尾货的优势就非常稳。</p>
+        <div class="note ok">
+            <span class="lab">选品启示</span>
+            进个护/彩妆尾货，必须用更低的采购价换安全垫（红牌毛利率中位仍有 46%，说明空间是有的，但会被一次大促吃掉）；水饮、膨化、玩具这类“线下标杆定价”的品类，尾货模式的价格破坏力最稳。
+        </div>
+
+        <h3><i>5.3</i>谁在为定级提供价格：三类渠道贡献九成证据</h3>
+        <div class="bars">
+            <div class="brow"><span class="bl">零食店</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="bv">348</span></div>
+            <div class="brow"><span class="bl">线上渠道</span><div class="track"><div class="fill" style="width:66.4%"></div></div><span class="bv">231</span></div>
+            <div class="brow"><span class="bl">O2O</span><div class="track"><div class="fill" style="width:64.4%"></div></div><span class="bv">224</span></div>
+            <div class="brow"><span class="bl">硬折扣</span><div class="track"><div class="fill" style="width:14.7%"></div></div><span class="bv">51</span></div>
+            <div class="brow"><span class="bl">KA 大卖场</span><div class="track"><div class="fill" style="width:7.5%"></div></div><span class="bv">26</span></div>
+            <div class="brow"><span class="bl">CVS</span><div class="track"><div class="fill" style="width:0.3%"></div></div><span class="bv">1</span></div>
+        </div>
+        <p><small>口径：统计每个商品「实际参与参考价计算」的渠道次数，共 881 次。零食店 + 线上 + O2O 占 91.1%。KA 只贡献 26 次——它在许多品类里是 4 级，一旦该品类有 5 级价就不参与。这说明<strong>定级主要由“零食店、线上旗舰、O2O”三家决定</strong>，其中任何一家的价格抓取出问题，结论就会偏。</small></p>
+
+        <h3><i>5.4</i>划线价与真实竞争力：两套完全不同的折扣</h3>
+        <div class="stats">
+            <div class="stat"><div class="k">划线价折扣率 · 中位</div><div class="v" style="color:var(--red)">53.3%</div><div class="d">看起来“打对折”，87.5% 的商品低于 80%</div></div>
+            <div class="stat"><div class="k">参考折扣率 · 中位</div><div class="v">82.2%</div><div class="d">真实只比标杆便宜约 18%</div></div>
+            <div class="stat"><div class="k">“假五折”商品</div><div class="v" style="color:var(--red)">76</div><div class="d">划线价显示五折以内，实际比市场贵 5%+</div></div>
+        </div>
+        <p>这是整套口径里最有“商业味”的一组对比：<strong>划线价是品牌给的叙事，参考价是市场给的事实。</strong>两者中位相差近 29 个百分点。用划线价做决策，会把 76 个“看起来很便宜、实际已经贵过市场”的商品当成安全牌。</p>
+
+        <h3><i>5.5</i>颜色之外的三个体检指标</h3>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>指标</th><th class="num">红牌</th><th class="num">黄牌</th><th class="num">绿牌</th><th>怎么读</th></tr></thead>
+                <tbody>
+                <tr><td class="strong">毛利率（中位）</td><td class="num">46.0%</td><td class="num">46.0%</td><td class="num">46.5%</td><td>三组几乎相同 → <strong>红牌不是成本问题</strong>，46% 的毛利说明有降价本钱</td></tr>
+                <tr><td class="strong">议价水平（中位）</td><td class="num">0.682</td><td class="num">0.658</td><td class="num">0.556</td><td>红牌拿货价更接近市场询价 → <strong>红牌也是“买贵了”</strong>，不只“卖贵了”</td></tr>
+                <tr><td class="strong">比价覆盖率（均值）</td><td class="num">90.9%</td><td class="num">84.3%</td><td class="num">82.9%</td><td>红牌查价最充分（有 5 级同品价才触发）→ 红牌结论置信度反而最高</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="note">
+            <span class="lab">最值得记住的一组</span>
+            红牌的议价水平 0.682，比绿牌 0.556 高出 23%。翻译成业务语言：<strong>卖不出破坏力的商品，往往进价也没谈狠。</strong>所以红牌的第一动作不一定是降零售价（那会直接吃掉 46% 的毛利），而是先回溯采购价、找供应商补差，或者干脆停补。
+        </div>
+    </section>
+
+    <!-- ============ L6 ============ -->
+    <section id="l6">
+        <div class="sec-head">
+            <span class="no">L6</span>
+            <div><h2>口径的软肋：三次敏感性实验</h2>
+                <p>这一层回答：哪些结论是硬的，哪些只是“证据刚好这么摆”。这是从“会看板”到“会用板”的分水岭。</p></div>
+        </div>
+
+        <p>看板工具栏里六个对标方式、七个相似品档位都是多选，勾选一变就全量重算。这不是交互设计，而是<strong>在提醒你：结论依赖证据池</strong>。我用行级明细重跑了两次，结果如下。</p>
+
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th style="width:190px">实验</th><th style="width:190px">保留的证据</th><th style="width:150px">红 / 黄 / 绿</th><th>发生了什么</th></tr></thead>
+                <tbody>
+                <tr><td class="strong">基准（默认全选）</td><td>全部 9578 条</td><td class="mono">133 / 128 / 463</td><td>—</td></tr>
+                <tr><td class="strong">剔除全部相似品</td><td>同品、同SPU、连包换算、同品牌规格推算（6145 条）</td><td class="mono">120 / 213 / 391</td><td><strong>104 个商品变级（14.4%）</strong>：83 个绿→黄，13 个红→黄/绿，8 个黄→绿</td></tr>
+                <tr><td class="strong">只信同品口径</td><td>同品、同SPU、连包换算（3347 条）</td><td class="mono">—</td><td><strong>220 个商品变级（30.4%）</strong>：174 个绿→黄（失去参考价）</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p>第一组实验最值得警惕：<strong>83 个绿牌是“靠相似品证据撑起来的”</strong>。相似品价格通常高于同品（不同品牌/系列的定价差），把它们放进池子会抬高参考价，让我们的价格显得更有优势；一旦剔除，很多商品 4/5 级渠道就没有价了，直接掉成“无锚可判”的黄牌。这不是说相似品不该用——模糊对标本来就是尾货比价的现实——而是说：<strong>看到绿牌，要先看它的证据构成，再看颜色</strong>。</p>
+
+        <div class="two">
+            <div class="panel">
+                <h4>四个结构性脆弱点</h4>
+                <ul style="font-size:12.8px;margin:0;padding-left:18px">
+                    <li><strong>单点依赖：</strong>77.1% 的商品参考价只由 1 个渠道的均值构成（558 个），20.4% 由 2 个渠道构成。一个渠道抓错价，结论直接翻。</li>
+                    <li><strong>低覆盖绿牌：</strong>40 个商品覆盖率低于 50%，其中 <strong>30 个仍是绿牌</strong>。例：优色林身体乳只有线上 1 个渠道有价（覆盖率 25%）就判绿。</li>
+                    <li><strong>单位混排：</strong>430 个按克、224 个按毫升、67 个按件计价，还有 3 个规格解析失败（名称写成“420mI”）。跨类目比较会失真。</li>
+                    <li><strong>无锚可判：</strong>9 个黄牌里，2 个是彻底没查到价，7 个是“只查到 1/2/3 级渠道”，按口径不能进参考折扣——它们不是安全，是待办。</li>
+                </ul>
+            </div>
+            <div class="panel">
+                <h4>使用时的三条硬规矩</h4>
+                <ul style="font-size:12.8px;margin:0;padding-left:18px">
+                    <li><strong>颜色 + 覆盖率一起读。</strong>绿牌且覆盖率 &lt; 50%，只能当“待验证”，不能进 “可提价” 名单。</li>
+                    <li><strong>红牌先看触发方式。</strong>一票红 → 有硬证据，直接对齐价；超容差 → 先复核规格/连包；极端溢价 → 先查数据。</li>
+                    <li><strong>改勾选前先想清楚业务问题。</strong>问“同款有没有被压价”就只留同品口径；问“有没有任何可比参照”才放相似品。</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="note warn">
+            <span class="lab">一句反直觉的话</span>
+            这套看板最不需要担心的不是“算错”，而是“<strong>算对了一个不该信的结论</strong>”。724 个商品里只有 434 个（60%）是满覆盖，其余 40% 的颜色都带着条件。
+        </div>
+    </section>
+
+    <!-- ============ L7 ============ -->
+    <section id="l7">
+        <div class="sec-head">
+            <span class="no">L7</span>
+            <div><h2>渠道等级矩阵：这张表决定了“跟谁比”</h2>
+                <p>这一层回答：为什么同一渠道在不同品类分量不同，以及覆盖率是怎么从这张表算出来的。</p></div>
+        </div>
+
+        <div class="mx">
+            <table>
+                <thead>
+                <tr><th>类目</th><th>KA 大卖场</th><th>O2O</th><th>零食店</th><th>硬折扣</th><th>线上渠道</th><th>拼多多</th><th>CVS</th></tr>
+                </thead>
+                <tbody>
+                <tr><td>水饮</td><td class="lv4">4</td><td class="lv5">5</td><td class="lv5">5</td><td class="lv4">4</td><td class="lv1">1</td><td class="lv1">1</td><td class="lv3">3</td></tr>
+                <tr><td>糖巧果冻</td><td class="lv3">3</td><td class="lv4">4</td><td class="lv5">5</td><td class="lv4">4</td><td class="lv3">3</td><td class="lv1">1</td><td class="lv3">3</td></tr>
+                <tr><td>个护</td><td class="lv4">4</td><td class="lv3">3</td><td class="lv1">1</td><td class="lv4">4</td><td class="lv5">5</td><td class="lv1">1</td><td class="lv2">2</td></tr>
+                <tr><td>膨化</td><td class="lv4">4</td><td class="lv4">4</td><td class="lv5">5</td><td class="lv4">4</td><td class="lv3">3</td><td class="lv1">1</td><td class="lv3">3</td></tr>
+                <tr><td>糕点饼干</td><td class="lv4">4</td><td class="lv3">3</td><td class="lv5">5</td><td class="lv4">4</td><td class="lv4">4</td><td class="lv1">1</td><td class="lv3">3</td></tr>
+                <tr><td>彩妆护肤</td><td class="lv3">3</td><td class="lv3">3</td><td class="lv1">1</td><td class="lv3">3</td><td class="lv5">5</td><td class="lv1">1</td><td class="lv2">2</td></tr>
+                <tr><td>冷饮冻食</td><td class="lv4">4</td><td class="lv5">5</td><td class="lv3">3</td><td class="lv3">3</td><td class="lv2">2</td><td class="lv1">1</td><td class="lv4">4</td></tr>
+                <tr><td>玩具盲盒</td><td class="lv4">4</td><td class="lv1">1</td><td class="lv1">1</td><td class="lv1">1</td><td class="lv5">5</td><td class="lv1">1</td><td class="lv1">1</td></tr>
+                <tr><td>方便食品</td><td class="lv3">3</td><td class="lv4">4</td><td class="lv5">5</td><td class="lv5">5</td><td class="lv4">4</td><td class="lv1">1</td><td class="lv3">3</td></tr>
+                <tr><td>即饮酒</td><td class="lv3">3</td><td class="lv5">5</td><td class="lv4">4</td><td class="lv4">4</td><td class="lv2">2</td><td class="lv1">1</td><td class="lv3">3</td></tr>
+                <tr><td>保健医疗</td><td class="lv3">3</td><td class="lv3">3</td><td class="lv1">1</td><td class="lv2">2</td><td class="lv5">5</td><td class="lv1">1</td><td class="lv2">2</td></tr>
+                <tr><td>冲饮</td><td class="lv2">2</td><td class="lv2">2</td><td class="lv3">3</td><td class="lv3">3</td><td class="lv5">5</td><td class="lv1">1</td><td class="lv3">3</td></tr>
+                <tr><td>粮油调味</td><td class="lv2">2</td><td class="lv5">5</td><td class="lv1">1</td><td class="lv3">3</td><td class="lv4">4</td><td class="lv1">1</td><td class="lv1">1</td></tr>
+                <tr><td>肉脯卤味</td><td class="lv3">3</td><td class="lv4">4</td><td class="lv5">5</td><td class="lv4">4</td><td class="lv3">3</td><td class="lv1">1</td><td class="lv3">3</td></tr>
+                <tr><td>坚果果干蜜饯</td><td class="lv3">3</td><td class="lv3">3</td><td class="lv5">5</td><td class="lv5">5</td><td class="lv4">4</td><td class="lv1">1</td><td class="lv3">3</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="lg">
+            <span><i class="lv5" style="color:#fff;text-align:center;line-height:14px;font-size:10px">5</i>5 级 · 价格标杆（唯一可做参考价）</span>
+            <span><i class="lv4"></i>4 级 · 次级标杆（5 级无价时兜底）</span>
+            <span><i class="lv3"></i>3 级</span>
+            <span><i class="lv2"></i>2 级</span>
+            <span><i class="lv1"></i>1 级 · 不参与</span>
+        </div>
+
+        <p style="margin-top:14px">看这张表最该看出三件事：</p>
+        <ul>
+            <li><strong>拼多多在 15 个类目里全是 1 级</strong>——它不是“不重要”，而是“永远最低，纳入就失去区分度”。这是把“价格黑洞”从参照系里剔除的典型手法。</li>
+            <li><strong>线上渠道的分量从 1 级到 5 级跨越最大</strong>：水饮 1 级（不认），个护/彩妆/玩具/保健/冲饮 5 级（最高锚）。所以“我们比淘宝旗舰便宜”在水饮里毫无意义，在个护里却是决定性的。</li>
+            <li><strong>零食店/硬折扣/O2O 在食品类普遍是 4–5 级</strong>：这才是尾货食品真正的对手。跟它们比，才叫在同一个战场上比。</li>
+        </ul>
+
+        <h3><i>7.1</i>覆盖率公式：从矩阵直接推出来</h3>
+        <div class="fx">
+            必填项总数 = <b>(4 级渠道个数)</b> + <b>(5 级渠道个数)</b> + <b>1</b> <span class="cm">// 最后这个 1 是 2/3 级渠道合计一项</span><br>
+            已完成 = 对应渠道下存在 ≥1 条有价记录即算 1 项<br>
+            覆盖率 = 已完成 / 必填项总数 <span class="cm">// 1 级渠道既不进分子也不进分母</span>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>类目</th><th class="num">4 级渠道</th><th class="num">5 级渠道</th><th class="num">必填项总数</th><th>满覆盖长什么样</th></tr></thead>
+                <tbody>
+                <tr><td>水饮</td><td class="num">KA、硬折扣（2）</td><td class="num">O2O、零食店（2）</td><td class="num">5</td><td>5 项全有价；旺仔牛奶 5/5</td></tr>
+                <tr><td>个护</td><td class="num">KA、硬折扣（2）</td><td class="num">线上（1）</td><td class="num">4</td><td>优色林只查到线上 → 1/4（25%）</td></tr>
+                <tr><td>彩妆护肤</td><td class="num">无</td><td class="num">线上（1）</td><td class="num">2</td><td>薇诺娜 2/2，覆盖率 100%</td></tr>
+                <tr><td>方便食品</td><td class="num">O2O、线上（2）</td><td class="num">零食店、硬折扣（2）</td><td class="num">5</td><td>莫小仙 5/5</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="note">
+            <span class="lab">覆盖率不是“完成度”，是“你敢不敢用”</span>
+            它不进定级公式，所以会出现“覆盖率 25% 的绿牌”。这不是 bug，而是设计：定级回答“现在价格有没有问题”，覆盖率回答“这个判断有多少证据”。两者必须同时读，才是一句完整的话。
+        </div>
+    </section>
+
+    <!-- ============ L8 ============ -->
+    <section id="l8">
+        <div class="sec-head">
+            <span class="no">L8</span>
+            <div><h2>从颜色到动作：把看板接回业务</h2>
+                <p>这一层回答：拿到一个颜色之后，下一步做什么、谁做、多久做。</p></div>
+        </div>
+
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th style="width:80px">颜色</th><th style="width:200px">先看什么</th><th>动作</th><th style="width:150px">责任 / 时效</th></tr></thead>
+                <tbody>
+                <tr>
+                    <td><span class="chip c-red">红</span></td>
+                    <td>触发方式：一票红 / 超容差 / 极端溢价</td>
+                    <td>一票红 → 按 5 级同品价做对齐测算，必要时降到不高于该价位；超容差 → 先复核规格与连包再动价；极端溢价 → 先查数据；同时回溯采购价与议价水平</td>
+                    <td>品类采购 + 定价，当周</td>
+                </tr>
+                <tr>
+                    <td><span class="chip c-amb">黄</span></td>
+                    <td>是“优势不足”还是“局部失守”还是“无锚”</td>
+                    <td>优势不足 → 周度观测，等一次促销后再判；局部失守 → 单独盯那个渠道；无锚 → 补一条 4/5 级渠道查价</td>
+                    <td>查价专员，两周内</td>
+                </tr>
+                <tr>
+                    <td><span class="chip c-grn">绿</span></td>
+                    <td>覆盖率是否 ≥ 50%，证据是否靠相似品</td>
+                    <td>覆盖充分 → 维持现价，可评估提价；覆盖不足 → 先补证据，不进“可提价”名单</td>
+                    <td>定价，月度</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3><i>8.1</i>三角决策：价格 × 毛利 × 议价</h3>
+        <p>光看颜色会做出错误动作。把三个维度放在一起，才有四种真正不同的处理方式：</p>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th style="width:180px">组合</th><th>业务含义</th><th>该做什么</th></tr></thead>
+                <tbody>
+                <tr><td class="strong">红 + 毛利够（≈46%）</td><td>价格失守，但有降价本钱</td><td>直接对齐 5 级同品价；这是最干净的一类红牌</td></tr>
+                <tr><td class="strong">红 + 议价水平高（≈0.68）</td><td>买贵了，卖也没优势</td><td>先谈采购价或换货源，别用降价替供应商买单</td></tr>
+                <tr><td class="strong">绿 + 覆盖低（30 个）</td><td>看起来安全，证据不足</td><td>补查价；在此之前不进提价名单</td></tr>
+                <tr><td class="strong">绿 + 毛利高</td><td>有破坏力，且赚钱</td><td>维持；可小幅提价试探，但要盯住 5 级渠道促销</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="egs-h"><span class="t">四种组合，四个真实商品</span><span class="l"></span><span class="r">毛利中位 46.2%，议价中位 0.60</span></div>
+
+        <div class="eg a">
+            <div class="eh"><span class="en">1</span><b>红 + 买贵了</b><span class="et">云南白药 125g×2</span></div>
+            <div class="eb">
+                案例：零售 <code>29.9</code>，采购 <code>18.2</code> → 毛利 <code>39.1%</code>（低于中位 46.2%，<b>没有降价本钱</b>）；1P 询价 23.68，议价 <code>76.9%</code>（拿货价是市场的 7.7 折）。
+                <br>算式：要降到 5 级同品价 26.9，毛利只剩 <code>(26.9−18.2)/26.9 = 32.3%</code>；要把毛利守回 40%，采购价必须压到 <code>26.9×0.6 ≈ 16.1</code>。
+                <span class="why"><b>动作顺序反了就是亏钱</b>：先降价 → 毛利被吃掉，供应商毫发无伤；先谈价 → 两边都活。红牌里有一半是这种“该谈不该降”的。</span>
+            </div>
+        </div>
+
+        <div class="eg b">
+            <div class="eh"><span class="en">2</span><b>绿 + 毛利高</b><span class="et">旺仔高钙纯牛奶 125ml×20</span></div>
+            <div class="eb">
+                案例：零售 <code>19.9</code>，采购 <code>7.65</code> → 毛利 <code>61.6%</code>；参考折扣 <code>47.5%</code>（比 5 级渠道便宜 53%）；议价 <code>31.9%</code>。
+                <br>算式：提到 21.9，参考折扣仍是 <code>21.9/41.9 = 52.3%</code>，安全垫还剩一大截。
+                <span class="why">这是唯一可以“主动提价”的格子——便宜、赚钱、拿货还便宜。但提价的前提是 5 级渠道不动：零食店一旦促销到 18，<code>21.9/18 = 121.7%</code>，直接从绿跳红。</span>
+            </div>
+        </div>
+
+        <div class="eg c">
+            <div class="eh"><span class="en">3</span><b>绿 + 覆盖低</b><span class="et">优色林舒润保湿身体乳 350ml</span></div>
+            <div class="eb">
+                案例：绿牌，参考折扣 <code>80.4%</code>，但覆盖率只有 <code>1/4 = 25%</code>——个护必填 4 项（KA、硬折扣、线上 ×2），只查到了线上。
+                <span class="why">它绿，是因为<b>没找到能推翻它的证据</b>，不是因为确认过。这种绿不能进提价名单，先补 KA 与硬折扣的价——补完这 3 项之前，它的“安全”只是一句推测。</span>
+            </div>
+        </div>
+
+        <div class="eg d">
+            <div class="eh"><span class="en">4</span><b>黄 + 局部失守</b><span class="et">莫小仙黑鸭煲自热火锅 461g</span></div>
+            <div class="eb">
+                案例：整体参考折扣 <code>73.5%</code>（比标杆便宜 27%，看起来很好），但 4 级线上渠道只卖 <code>10.9</code>，我方 12.8 → 贵 <code>17.4%</code>。
+                <span class="why">整体便宜<strong>掩盖</strong>了单渠道失守。动作不是全线降价（那会白送 27% 的余量），而是单独处理线上：做规格/组合装区隔，或承认这个价位段让给线上。</span>
+            </div>
+        </div>
+
+        <div class="note warn">
+            <span class="lab">边界必须说清</span>
+            这张看板回答的是<strong>“价格该不该动”</strong>。它不回答<strong>“这批货该不该清、清多快”</strong>——库存、效期、动销、门店日均都被剔除了。拿它去定清仓节奏，会得到一个漂亮但错误的答案。
+        </div>
+
+        <p>还有一层现实约束：折扣率受对标品规格差异影响。尾货样本里相似品对标占 35.8%（3433 条），个别商品可能因为计价单位不同（大包装折成小包装、赠品装、礼盒装）而偏离。看到“贵 30% 以上”的红牌，第一个动作永远是复核规格，而不是调价。</p>
+    </section>
+
+    <!-- ============ L9 ============ -->
+    <section id="l9">
+        <div class="sec-head">
+            <span class="no">L9</span>
+            <div><h2>八道自测：确认你真的学会了</h2>
+                <p>这一层回答：能不能在看板之外独立判断。先自己答，再展开对照。</p></div>
+        </div>
+
+        <details>
+            <summary>某商品平均折扣率 79%，为什么可能是红牌？</summary>
+            <div class="ans"><b>因为平均折扣率跟“所有渠道代表价的等权均值”比，参考折扣率只跟 4/5 级标杆比。</b>CVS、KA 这类高价渠道会把均值抬高，让“平均”看起来便宜；而 5 级线上旗舰如果只卖 26.9，我们卖 29.9，就是贵 11%。昆明云南白药那条就是 79.9% 的平均折扣 + 111.2% 的参考折扣。</div>
+        </details>
+
+        <details>
+            <summary>拼多多永远是 1 级，那它的价格是不是白查了？</summary>
+            <div class="ans"><b>不是白查，是不进“参考价”这条线。</b>它仍然会出现在清单的“最低价”字段里，用来识别价格底线和异常；也仍然参与一票红之外的展示。只是它不参与定级，因为它天生最低，纳入会让所有商品失去区分度。</div>
+        </details>
+
+        <details>
+            <summary>同一个商品，水饮判绿、放到个护里可能判红，为什么？</summary>
+            <div class="ans"><b>因为渠道等级是“品类×渠道”矩阵。</b>水饮的线上渠道是 1 级（不认），个护的线上渠道是 5 级（最高锚）。同一组淘宝价格，在水饮里毫无权重，在个护里就是定级依据。品类决定了“谁说话算数”。</div>
+        </details>
+
+        <details>
+            <summary>“无竞品价判黄牌”，为什么不能判绿牌？</summary>
+            <div class="ans"><b>因为黄牌的含义是“不知道”，不是“有问题”。</b>724 个里有 9 个属于这类：2 个彻底没查到，7 个只查到 1/2/3 级渠道（按口径不能进参考折扣）。判绿等于把“没证据”当成“没问题”，会系统性高估安全区。</div>
+        </details>
+
+        <details>
+            <summary>为什么一票红只认“同品/同SPU/连包换算”，不认“同品牌规格推算/相似品”？</summary>
+            <div class="ans"><b>因为“压价”这个词只对同款成立。</b>相似品再像也不是同一件商品，它的低价可能来自品牌定位差异（比如 PB 品、低线品牌），不能证明“同款被压价”。但相似品仍可进参考价池，只是不能触发一票否决——这是“证据强度”的分层。</div>
+        </details>
+
+        <details>
+            <summary>覆盖率 100% 就一定可信吗？</summary>
+            <div class="ans"><b>不一定。</b>覆盖率只说明“必填渠道都查到了”，不说明“查到的价对不对”。还要看：参考价是否只由 1 个渠道构成（77.1% 是）、是否主要靠相似品（3433 条）、规格是否解析正确（3 个失败）。覆盖率是必要条件，不是充分条件。</div>
+        </details>
+
+        <details>
+            <summary>红牌商品毛利率 46%，该不该降？</summary>
+            <div class="ans"><b>先看触发方式和议价水平，再决定降不降。</b>一票红 + 议价 0.55（拿货便宜）→ 降价空间实在，直接对齐；一票红 + 议价 0.75（买贵了）→ 先谈供应商，降价等于替采购失误买单。46% 只是“降得起”的物理上限，不是“应该降”的理由。</div>
+        </details>
+
+        <details>
+            <summary>领导问“我们的价格破坏力怎么样”，一句话怎么答？</summary>
+            <div class="ans"><b>“64% 的商品比价格标杆便宜 8% 以上（463 个）；18% 已经失守（133 个），其中四分之三是被 5 级渠道同款定点压价，不是全线价格战；失守集中在个护和彩妆（红牌率 34.5% / 38.2%），水饮最稳（7.4%）。”</b>再加一句边界：“这个结论对相似品证据敏感，剔除后会有 104 个商品变级，所以我们同时在推覆盖率补查。”</div>
+        </details>
+    </section>
+
+    <!-- ============ 附录 ============ -->
+    <section id="apx">
+        <div class="sec-head">
+            <span class="no">APX</span>
+            <div><h2>附录：术语速查与数据边界</h2>
+                <p>带走用的一页纸。</p></div>
+        </div>
+
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th style="width:130px">术语</th><th>一句话</th></tr></thead>
+                <tbody>
+                <tr><td class="strong">价格破坏力</td><td>我方零售价相对“有定价话语权渠道价”的下压幅度；衡量价格武器还灵不灵</td></tr>
+                <tr><td class="strong">单位价</td><td>零售 ÷ 规格 × 100（克/毫升）或 ÷ 件数；跨规格可比的中间量</td></tr>
+                <tr><td class="strong">渠道代表价</td><td>一个渠道的价格指纹：线上取最低、拼多多取最低、其余取均值</td></tr>
+                <tr><td class="strong">平均折扣率</td><td>零售 ÷ 各渠道代表价等权均值；全景视角，不定级</td></tr>
+                <tr><td class="strong">参考价</td><td>5 级有价用 5 级，无则 4 级，同级多渠道取均值；定级唯一锚</td></tr>
+                <tr><td class="strong">参考折扣率</td><td>零售 ÷ 参考价；红黄绿的唯一依据</td></tr>
+                <tr><td class="strong">一票红</td><td>5 级渠道同品口径更低价（低于我方 0.5% 以上）→ 直接红牌</td></tr>
+                <tr><td class="strong">局部失守</td><td>整体便宜但某个 4/5 级渠道我方贵 10% 以上 → 黄牌</td></tr>
+                <tr><td class="strong">无锚可判</td><td>没有 4/5 级价格可做参考 → 黄牌 + 补查价待办</td></tr>
+                <tr><td class="strong">比价覆盖率</td><td>已完成必填项 ÷ 必填项总数；结论置信度，不参与定级</td></tr>
+                <tr><td class="strong">对标方式</td><td>同品 / 同SPU / 连包换算 / 同品牌规格推算 / 相似品；决定证据是否入池</td></tr>
+                <tr><td class="strong">相似品分类</td><td>7 档模糊证据标签，档位命中才纳入</td></tr>
+                <tr><td class="strong">议价水平</td><td>采购价 ÷ 1P 询价；&lt;100% 表示拿货低于市场</td></tr>
+                <tr><td class="strong">毛利率</td><td>（零售 − 采购）÷ 零售；只决定“降不降得起”，不参与定级</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="note">
+            <span class="lab">数据与复算说明</span>
+            本页所有数字取自你上传的看板 v3.1.7 内嵌行级数据（724 行、9578 条查价明细），由我按口径独立复算：定级结果与页面一致 <strong>722 / 724</strong>，2 条差异来自四位小数取整的边界（参考折扣 1.0498 vs 阈值 1.05；0.9184 vs 0.92），不涉及口径分歧。敏感性实验只在明细层重算参考价与闸门，未改任何参数。<br>
+            原始样本 1117 批，本版按 724 SKU、30 个标准查价来源取数；划线价 724 行全部命中。看板已剔除库存与动销指标，因此本手册只讨论“价格是否该动”，不涉及清货节奏。
+        </div>
+    </section>
+
+    <footer>
+        <div>尾货价格破坏力 · 口径解剖手册 ｜ 依据看板 v3.1.7（数据日 2026-11-19）｜ 724 SKU / 15 类目 / 9578 条有价记录</div>
+        <div>阅读顺序建议：L0 建立直觉 → L1 查表 → L2 走算例 → L3 记规则 → L4 懂动机 → L5 看画像 → L6 识边界 → L7 用矩阵 → L8 做动作 → L9 自测。</div>
+    </footer>
+
+</main>
+</body>
+</html>
