@@ -1,0 +1,76 @@
+@startuml 转发层鉴权时序图
+!theme plain
+skinparam backgroundColor #FAFAFA
+skinparam defaultFontName "PingFang SC,Microsoft YaHei,Arial"
+skinparam sequence {
+  ArrowColor #607D8B
+  LifeLineBorderColor #90A4AE
+  ParticipantBorderColor #607D8B
+  ParticipantBackgroundColor #ECEFF1
+  ActorBorderColor #607D8B
+}
+skinparam NoteBackgroundColor #FFFDE7
+skinparam NoteBorderColor #E0C96B
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 280
+
+title 报修 AI 填报 · 转发层（provider-biz-ai-middle）身份与报修人链路 — 哪个头可信、谁产生、在哪一步用
+
+legend left
+  <back:#FFFDE7>　　　　</back> 鉴权点 ①~④（只在这些地方做判断）
+  <back:#E8F5E9>　　　　</back> 组头 / 回包规则
+  <back:#E3F2FD>　　　　</back> 客户端发来的请求
+endlegend
+
+autonumber
+
+actor "HotShop App / 前端" as App
+participant "网关\n(token 验签)" as GW
+participant "ai-middle\nRepairAgentController" as C
+participant "ai-middle\nRepairAgentService" as S
+participant "Agent (FastAPI)\n/agent/repair/v1/*" as A
+database "base-shop\n员工档案" as B
+
+== ① 身份从哪来 ==
+App -> GW #E3F2FD: POST /agent/repair/v1/sessions\n头：token、X-PlatformId\n（客户端自带 X-Uid ✗ 不认）
+note over GW #FFFDE7
+  ① 唯一验签点：校验 token → 解出用户
+  覆盖写入 X-HeaderUid（用户 ID）+ HTM-HEADER
+  客户端伪造的同名头到不了后面
+end note
+GW -> C: 路由 /agent/**\n头：X-HeaderUid、HTM-HEADER、token
+C -> C: uid = getHeader("X-HeaderUid")\n空 → 只记 WARNING，照常转发\n（40101 文案由 Agent 一处出）
+
+== ② 报修人从 token 里带出 ==
+C -> C: extractReporter(token)\n只解码 JWT 第二段，不验签\n取 real_name / phone，姓名 URLEncoder\n失败 → null（不带头）
+C -> S: forward(uri, method, body, uid, reporter)
+
+== ③ 组头转发：Agent 看到的身份头全部由转发层生成 ==
+S -> S: resolveBaseUrl()\nAGENT_BASE_URL 配置优先\n否则按 ACTIVE_ENV 拼 svc：\npro* → prod-…-svc:80，其他 → dev-…-svc:8000
+note over S #E8F5E9
+  组头：Content-Type、X-Uid=uid（有才带）、
+  X-Reporter-Name / Phone（解出才带）
+  客户端其他头一律不透传
+end note
+S -> A: RestTemplate 转发（Sleuth 带 X-B3-TraceId）\nGET / POST，body 原样
+
+== ④ Agent 侧闸门与报修人取值 ==
+A -> A: _uid 闸门：缺 X-Uid → HTTP 401 / 40101
+alt 建会话且带 X-Reporter-*
+  A -> A: 报修人 = 头里的姓名 / 手机\n（头优先，unquote_plus）
+else 没带
+  A -> B: queryByEmployeeId(uid) 查档案
+  B --> A: 姓名 / 手机（查无 → 退空，开口要号）
+end
+A -> A: 业务处理\n带出门店 / LLM 抽取槽位 /\n明道云建单 / 报修记录入库
+
+== 回包：统一 ApiResult 信封 ==
+A --> S: JSON：成功体 或 {detail:{code,message}}
+note over S #E8F5E9
+  成功 → code 200 + data
+  Agent 非 2xx → detail 的 code/msg 原样透传
+  校验数组 → 42201；连不上 / 不认识 → 50301
+end note
+S --> C: ApiResult<Object>
+C --> App: HTTP 恒 200：{code, msg, data, success, reqId}\ncode 40001 → 登出；其他非 200 → toast msg
+@enduml

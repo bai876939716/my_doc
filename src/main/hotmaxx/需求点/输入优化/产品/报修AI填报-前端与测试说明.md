@@ -175,6 +175,7 @@ B 路径**固定免描述**（纯文本槽无手势可填，fallback 必须免�
 | 确认单缺必填 | 42201；确认单高亮 missing 字段，缺项服务端已塞回议程 |
 | 连点 / 网络重试 | 幂等（order_key = 会话 ID）：只建一单，重复请求返回**同一单号**（上线必测红线） |
 | 明道云提交失败 | 50201 + 人话提示，让用户稍后再试；不产生半单 |
+| 明道云已建成、App 报修记录入库失败 | **不影响提交**：仍回单号 + 结果卡；服务端记 WARNING。这张单在「历史报修记录」里暂时看不到（运维按日志补录），用户无需任何操作 |
 | 提交后再进 | 已出单的会话不复用，重进自动开新会话 |
 
 ### 6.7 网络与服务异常
@@ -235,6 +236,7 @@ B 路径**固定免描述**（纯文本槽无手势可填，fallback 必须免�
 | 20 | 无手机号档案 | 用无手机号的员工账号走到电话步 | 收到要号文案（无卡）；回复 11 位号码落值 |
 | 21 | 手机号掩码 | 全程各出参位置检查 | 无一处完整号码 |
 | 22 | 门店自修 | 新会话打字「灭火器过期了」；走到确认单后再打字「灭火器也过期了」 | 首屏高频卡和类别卡里都没有冷柜/灭火器；两次都回「需要门店自修」告知；第一次不弹类别卡、回到「说说故障情况」，类别和描述都为空，第二次确认单不变、仍能提交 |
+| 23 | AI 单进报修记录 | 出单后点结果卡【查看报修记录】，用同一门店账号进「历史报修记录」 | 列表里有这单，「单据编号」= 结果卡单号（BX-…）；搜索框按单号能搜到；点进详情有照片、报修类别、描述 |
 
 > 与内部测试的分工：本清单为用户级行为验收（UAT）；后端自动化场景（测试方案）在 CI 里跑，二者互补不重复。
 
@@ -289,3 +291,8 @@ HotShop App → 公共网关 → Java 转发层(provider-biz-ai-middle) → Pyth
 
 - 门店 `GET /shop/infoByCode`、员工 `POST /employee/queryByEmployeeId`、大区 `POST /shop/queryShopOrgRegionList`，地址由 Nacos `BASE_SHOP_URL` 下发（dev/prod 各自内网域名）。
 - 会话上下文的门店、报修人、手机号均来自这三条接口；员工档案无手机号时电话步退化为要号文案（见三、phone_confirm）。
+
+### 9.7 App 报修记录入库（base-shop-manager）
+
+- 「历史报修记录」页读的是 base-shop-manager 的 `hotmaxx_shop_report` 表（按门店编号过滤），不查明道云。Agent 在明道云建成后调 `POST /app/workOrder/submitShopReportWorkOrder`（与 App 表单入库同一接口），AI 单才会出现在列表里。
+- 地址由 Nacos `BASE_SHOP_MANAGER_URL` 下发（dev `http://dev-java-provider-base-shop-manager-svc.dev`，prod `http://prod-java-provider-base-shop-manage-svc.pos`）；未配置 = 跳过入库，AI 单在 App 报修记录里看不到（启动日志 WARNING）。

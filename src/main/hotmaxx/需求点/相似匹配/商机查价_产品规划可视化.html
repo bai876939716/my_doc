@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商机查价 · 产品规划可视化介绍</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+    background:#f4f6f9;color:#1e293b;line-height:1.6;
+    padding:36px 20px 60px;
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+  section{break-inside:avoid;margin-bottom:28px}
+
+  /* ===== 页眉 ===== */
+  .hero{
+    background:linear-gradient(135deg,#0f2a52 0%,#1d4ed8 70%,#2563eb 100%);
+    border-radius:16px;color:#fff;padding:34px 40px 30px;position:relative;overflow:hidden;
+  }
+  .hero::after{content:'';position:absolute;right:-60px;top:-60px;width:240px;height:240px;
+    border-radius:50%;background:rgba(255,255,255,.07)}
+  .hero::before{content:'';position:absolute;right:60px;bottom:-90px;width:180px;height:180px;
+    border-radius:50%;background:rgba(255,255,255,.05)}
+  .hero .tag{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);
+    border-radius:20px;padding:2px 14px;font-size:12px;margin-bottom:12px;letter-spacing:1px}
+  .hero h1{font-size:30px;font-weight:700;letter-spacing:1px}
+  .hero .goal{margin-top:10px;font-size:15px;color:#dbeafe}
+  .hero .goal b{color:#fbbf24}
+  .meta{display:flex;gap:26px;margin-top:18px;font-size:12.5px;color:#bfdbfe;flex-wrap:wrap}
+  .meta span b{color:#fff;font-weight:500}
+
+  /* ===== 节标题 ===== */
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:14px}
+  .sec-head .no{font-size:13px;font-weight:700;color:#2563eb;background:#dbeafe;
+    border-radius:6px;padding:1px 9px}
+  .sec-head h2{font-size:19px;font-weight:700;color:#0f172a}
+  .sec-head .sub{font-size:12.5px;color:#64748b}
+
+  .card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);padding:20px 22px}
+
+  /* ===== 痛点卡 ===== */
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .pain{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px 18px;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);border-top:3px solid #dc2626}
+  .pain .pid{font-size:11px;font-weight:700;color:#dc2626;background:#fee2e2;
+    border-radius:5px;padding:1px 8px;display:inline-block;margin-bottom:8px}
+  .pain h3{font-size:15px;color:#0f172a;margin-bottom:6px}
+  .pain p{font-size:12.5px;color:#64748b}
+
+  /* ===== 目标卡 ===== */
+  .goal-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px 18px;
+    border-top:3px solid #059669;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+  .goal-card h3{font-size:14.5px;color:#065f46;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .goal-card h3 .ic{width:22px;height:22px;border-radius:6px;background:#d1fae5;color:#059669;
+    display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+  .goal-card .kpi{font-size:12px;color:#475569;background:#f0fdf4;border:1px dashed #86efac;
+    border-radius:8px;padding:8px 10px}
+
+  /* ===== 架构链路 ===== */
+  .arch{display:flex;align-items:stretch;gap:0;margin-top:4px}
+  .arch-node{flex:1;background:#fff;border:1px solid #e2e8f0;border-radius:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);padding:0 0 14px;position:relative;overflow:hidden}
+  .arch-node .bar{height:34px;display:flex;align-items:center;gap:8px;padding:0 16px;
+    font-size:14px;font-weight:700;color:#fff}
+  .arch-node .bar .role{margin-left:auto;font-size:10.5px;font-weight:500;background:rgba(255,255,255,.22);
+    border-radius:10px;padding:1px 9px}
+  .arch-node .pos{font-size:11px;font-weight:600;padding:0 16px;margin-top:10px}
+  .arch-node ul{list-style:none;padding:4px 16px 0;font-size:12.5px;color:#475569}
+  .arch-node ul li{padding-left:14px;position:relative;margin-top:5px}
+  .arch-node ul li::before{content:'';position:absolute;left:0;top:9px;width:6px;height:6px;
+    border-radius:50%;background:#94a3b8}
+  .n1 .bar{background:#2563eb}.n1 .pos{color:#2563eb}
+  .n2 .bar{background:#0d9488}.n2 .pos{color:#0d9488}
+  .n3 .bar{background:#b45309}.n3 .pos{color:#b45309}
+  .arch-arrow{display:flex;align-items:center;padding:0 6px;color:#94a3b8;font-size:20px;flex:none}
+
+  /* ===== 流程图 ===== */
+  .flow{display:flex;flex-direction:column;align-items:center}
+  .fnode{background:#fff;border:1.5px solid #2563eb;border-radius:10px;padding:10px 26px;
+    text-align:center;min-width:340px}
+  .fnode .t{font-size:14.5px;font-weight:700;color:#0c447c}
+  .fnode .d{font-size:12px;color:#64748b;margin-top:2px}
+  .farrow{width:2px;height:26px;background:#94a3b8;position:relative}
+  .farrow::after{content:'';position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);
+    border:5px solid transparent;border-top-color:#94a3b8}
+  .branch{display:flex;gap:18px;width:100%;margin-top:2px}
+  .br{flex:1;border-radius:12px;padding:14px 16px;border:1px solid #e2e8f0;position:relative}
+  .br .lbl{position:absolute;top:-11px;left:16px;font-size:11.5px;font-weight:700;
+    border-radius:10px;padding:1px 12px}
+  .br-yes{background:#f0fdf4;border-color:#86efac}
+  .br-yes .lbl{background:#16a34a;color:#fff}
+  .br-no{background:#fffbeb;border-color:#fcd34d}
+  .br-no .lbl{background:#d97706;color:#fff}
+  .br .box{background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:8px 12px;
+    font-size:13px;font-weight:600;color:#0f172a;text-align:center}
+  .br .note{font-size:11.5px;color:#64748b;text-align:center;margin-top:6px}
+  .br .mini-arrow{width:2px;height:16px;background:#94a3b8;margin:6px auto;position:relative}
+  .br .mini-arrow::after{content:'';position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);
+    border:4px solid transparent;border-top-color:#94a3b8}
+
+  /* ===== 比价三标准 ===== */
+  .std-row{display:flex;gap:12px}
+  .std{flex:1;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:12px 14px}
+  .std .sn{font-size:11px;font-weight:700;color:#0d9488}
+  .std h4{font-size:13.5px;color:#134e4a;margin:4px 0 4px}
+  .std p{font-size:12px;color:#475569}
+  .std .pillrow{margin-top:6px}
+  .and-mark{display:flex;align-items:center;justify-content:center;color:#0d9488;
+    font-size:12px;font-weight:700;padding:0 2px;flex:none}
+
+  .pill{display:inline-block;font-size:11px;font-weight:600;border-radius:12px;
+    padding:1px 10px;margin:2px 3px 2px 0;white-space:nowrap}
+  .p-green{background:#dcfce7;color:#15803d}
+  .p-blue{background:#dbeafe;color:#1d4ed8}
+  .p-teal{background:#ccfbf1;color:#0f766e}
+  .p-amber{background:#fef3c7;color:#b45309}
+  .p-purple{background:#ede9fe;color:#6d28d9}
+  .p-gray{background:#f1f5f9;color:#475569}
+  .p-red{background:#fee2e2;color:#b91c1c}
+  .tier-badge{display:inline-block;font-size:12px;font-weight:700;color:#fff;
+    border-radius:6px;padding:2px 10px;white-space:nowrap}
+
+  /* ===== 商品匹配指引流程 ===== */
+  .match-flow{display:flex;align-items:stretch;gap:0}
+  .mf-step{flex:1;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px 18px;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);position:relative}
+  .mf-1{border-left:4px solid #2563eb}
+  .mf-2{border-left:4px solid #7c3aed}
+  .mf-num{position:absolute;top:-13px;left:16px;width:26px;height:26px;border-radius:50%;
+    color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .mf-step h4{font-size:15px;color:#0f172a;margin:4px 0 6px}
+  .mf-step p{font-size:12.5px;color:#475569;margin:0}
+  .mf-gate{flex:none;width:120px;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:6px;padding:0 8px}
+  .mf-cond{font-size:11px;font-weight:700;color:#92400e;background:#fffbeb;border:1px dashed #fcd34d;
+    border-radius:8px;padding:5px 10px;text-align:center;line-height:1.5}
+  .mf-gate-arrow{font-size:12px;font-weight:700;color:#d97706}
+  @media (max-width:900px){
+    .match-flow{flex-direction:column}
+    .mf-gate{flex-direction:row;width:100%;padding:8px 0}
+    .mf-gate-arrow{transform:none}
+  }
+
+  /* ===== 匹配等级 ===== */
+  .rank{display:flex;gap:14px;align-items:stretch;margin-top:4px}
+  .rank-item{flex:1;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px 14px 12px;
+    position:relative;border-left:4px solid #ccc;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+  .rank-item .num{position:absolute;top:-12px;left:14px;width:26px;height:26px;border-radius:50%;
+    color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .rank-item h4{font-size:14.5px;color:#0f172a;margin-top:8px}
+  .rank-item p{font-size:11.5px;color:#64748b;margin-top:4px;min-height:34px}
+  .cred{font-size:11px;font-weight:700;border-radius:6px;padding:1px 8px;display:inline-block;margin-top:6px}
+  .r1{border-left-color:#2563eb}.r1 .num{background:#2563eb}
+  .r2{border-left-color:#0d9488}.r2 .num{background:#0d9488}
+  .r3{border-left-color:#b45309}.r3 .num{background:#b45309}
+  .r4{border-left-color:#dc2626}.r4 .num{background:#dc2626}
+
+  /* ===== 指引规则 ===== */
+  .rule{display:flex;gap:0;background:#fff;border:1px solid #e2e8f0;border-radius:12px;
+    overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+  .rule .lhs{flex:1;padding:16px 20px;background:#f8fafc;border-right:1px dashed #cbd5e1}
+  .rule .gt{flex:none;width:44px;display:flex;align-items:center;justify-content:center;
+    font-size:18px;font-weight:800;color:#d97706}
+  .rule .rhs{flex:1;padding:16px 20px}
+  .rule h4{font-size:14px;color:#0f172a}
+  .rule p{font-size:12px;color:#64748b;margin-top:4px}
+  .rule .big{font-size:16px;font-weight:700}
+  .rule .lhs .big{color:#b45309}.rule .rhs .big{color:#475569}
+
+  /* ===== 指引清单字段 ===== */
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  thead th{background:#f8fafc;text-align:left;padding:9px 12px;color:#334155;font-weight:600;
+    border-bottom:1.5px solid #e2e8f0;font-size:12.5px}
+  tbody td{padding:9px 12px;border-bottom:1px solid #f1f5f9;color:#475569;vertical-align:top}
+  tbody td:first-child{font-weight:700;color:#0f172a;white-space:nowrap}
+
+  /* ===== 数据飞轮 ===== */
+  .flywheel{display:flex;align-items:center;gap:0;margin-top:6px}
+  .fw-step{flex:1;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;
+    text-align:center;border-top:3px solid #64748b;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+  .fw-step .n{font-size:10.5px;font-weight:700;color:#64748b;letter-spacing:1px}
+  .fw-step h4{font-size:13.5px;color:#0f172a;margin-top:2px}
+  .fw-step p{font-size:11px;color:#64748b;margin-top:3px}
+  .fw-step.hot{border-top-color:#059669;background:#f0fdf4}
+  .fw-arrow{flex:none;width:30px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:18px}
+  .loop-back{margin-top:14px;background:#ecfdf5;border:1px dashed #34d399;border-radius:10px;
+    padding:10px 16px;text-align:center;font-size:13px;color:#065f46}
+  .loop-back b{color:#059669}
+
+  /* ===== 红线/要点 ===== */
+  .tips{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .tip{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:14px 16px}
+  .tip .tt{font-size:11px;font-weight:700;color:#b45309;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+  .tip p{font-size:12.5px;color:#713f12}
+
+  footer{margin-top:34px;text-align:center;font-size:11.5px;color:#94a3b8}
+
+  /* ===== 产品原型设计 ===== */
+  .proto-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+  .proto-item{display:flex;flex-direction:column;gap:10px}
+  .proto-desc{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px 18px;
+    box-shadow:0 1px 3px rgba(15,23,42,.05)}
+  .proto-desc h3{font-size:15px;color:#0f172a;display:flex;align-items:center;gap:8px}
+  .proto-desc h3 .pnum{width:24px;height:24px;border-radius:50%;color:#fff;font-size:12px;
+    font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .proto-desc p{font-size:12.5px;color:#475569;margin-top:6px}
+  .proto-desc .link{font-size:12px;margin-top:8px;display:inline-block;color:#2563eb;
+    text-decoration:none;font-weight:600}
+  .proto-desc .link:hover{text-decoration:underline}
+  .phone-frame{background:#f4f6fa;border:1px solid #d7dce5;border-radius:24px;padding:10px;
+    box-shadow:0 4px 16px rgba(15,23,42,.10)}
+  .phone-frame .notch{height:18px;display:flex;justify-content:center;align-items:flex-end}
+  .phone-frame .notch i{display:block;width:90px;height:12px;background:#d7dce5;border-radius:8px 8px 0 0}
+  .phone-frame iframe{width:100%;height:660px;border:0;border-radius:0 0 14px 14px;
+    background:#f4f6fa;display:block}
+  .proto-hint{margin-top:10px;font-size:11.5px;color:#94a3b8}
+  .pc-frame{background:#fff;border:1px solid #cbd5e1;border-radius:12px;overflow:hidden;
+    box-shadow:0 4px 16px rgba(15,23,42,.08);margin-top:10px}
+  .pc-bar{height:34px;background:#f1f5f9;border-bottom:1px solid #e2e8f0;display:flex;
+    align-items:center;gap:7px;padding:0 12px}
+  .pc-bar i{width:10px;height:10px;border-radius:50%;display:block}
+  .pc-bar .url{margin-left:8px;flex:1;background:#fff;border:1px solid #e2e8f0;border-radius:6px;
+    font-size:11px;color:#94a3b8;padding:3px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pc-viewport{position:relative;width:100%;height:658px;overflow:hidden;background:#fff}
+  .pc-viewport iframe{position:absolute;top:0;left:0;width:1560px;height:900px;border:0;
+    transform:scale(.73);transform-origin:top left;background:#fff}
+
+  /* ---- 原型 Tab 切换（纯 CSS，无 JS） ---- */
+  .ptabs>input{position:absolute;opacity:0;pointer-events:none}
+  .ptab-bar{display:flex;gap:6px;border-bottom:1px solid #e2e8f0;margin-bottom:16px}
+  .ptab-bar label{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;cursor:pointer;
+    font-size:13.5px;font-weight:600;color:#64748b;border:1px solid transparent;border-bottom:2px solid transparent;
+    border-radius:8px 8px 0 0;margin-bottom:-1px;transition:color .12s,background .12s;white-space:nowrap}
+  .ptab-bar label:hover{color:#0f172a;background:#f8fafc}
+  .ptab-bar label .tn{width:19px;height:19px;border-radius:50%;background:#cbd5e1;color:#fff;
+    font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  #ptab-1:checked~.ptab-bar label[for="ptab-1"],
+  #ptab-2:checked~.ptab-bar label[for="ptab-2"]{color:#0f172a;background:#fff;
+    border-color:#e2e8f0;border-bottom-color:#2563eb}
+  #ptab-1:checked~.ptab-bar label[for="ptab-1"] .tn{background:#2563eb}
+  #ptab-2:checked~.ptab-bar label[for="ptab-2"] .tn{background:#d97706}
+  .ptab-panel{display:none;animation:pfade .18s ease-out}
+  #ptab-1:checked~.ptab-p1,#ptab-2:checked~.ptab-p2{display:block}
+  @keyframes pfade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  @media (max-width:900px){
+    .proto-grid{grid-template-columns:1fr}
+    .pc-viewport{height:460px;overflow-x:auto}
+    .pc-viewport iframe{transform:scale(.52)}
+    .ptab-bar{overflow-x:auto}
+    .ptab-bar label{padding:8px 12px;font-size:12.5px}
+  }
+  /* 打印时两个原型都展开，避免 Tab 隐藏内容丢失 */
+  @media print{.ptab-panel{display:block!important}.ptab-bar{display:none}}
+
+  /* ===== 价格分析视图 ===== */
+  .pa-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:16px}
+  .pa-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px 18px;
+    box-shadow:0 1px 3px rgba(15,23,42,.05)}
+  .pa-a{border-top:3px solid #059669}
+  .pa-b{border-top:3px solid #7c3aed}
+  .pa-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:14px;color:#0f172a}
+  .pa-card ul{list-style:none;font-size:12.5px;color:#475569}
+  .pa-card ul li{padding-left:14px;position:relative;margin-top:6px}
+  .pa-card ul li::before{content:'';position:absolute;left:0;top:8px;width:6px;height:6px;
+    border-radius:50%;background:#94a3b8}
+
+  /* 渠道比价条形图（参考样式） */
+  .cmp-chart{margin-top:4px;font-size:12px;font-family:-apple-system,'PingFang SC',sans-serif}
+  .cmp-row{display:flex;align-items:center;gap:8px;margin-top:9px}
+  .cmp-label{width:104px;flex-shrink:0;display:flex;align-items:center;gap:4px}
+  .cmp-type{font-size:11px;font-weight:700;color:#fff;border-radius:5px;padding:2px 7px;white-space:nowrap}
+  .cmp-lv{font-size:10px;font-weight:700;color:#334155;background:#e2e8f0;border-radius:8px;padding:1px 6px;white-space:nowrap}
+  .cmp-barwrap{flex:1;display:flex;align-items:center;min-width:0}
+  .cmp-bar{height:15px;border-radius:7.5px;background:#bfdbfe}
+  .cmp-bar.me{background:#1e3a5f}
+  .cmp-val{width:158px;flex-shrink:0;text-align:right;color:#475569;white-space:nowrap;font-size:11.5px}
+  .cmp-val b{color:#0f172a}
+  .cmp-note{display:flex;align-items:center;gap:6px;margin:4px 0 0 112px;font-size:11px;color:#b91c1c}
+  .cmp-note::before{content:'';width:6px;height:6px;border-radius:50%;background:#dc2626;flex-shrink:0}
+  .cmp-foot{margin-top:10px;font-size:11px;color:#94a3b8}
+
+  /* ===== 商品匹配等级判断标准 · A/B 分级链 ===== */
+  .grade-map{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;
+    font-size:11.5px;color:#64748b;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:9px 12px}
+  .grade-map b{color:#0f172a}
+  .grade-map .m{background:#fff;border:1px solid #e2e8f0;border-radius:6px;padding:2px 9px;white-space:nowrap;font-size:11px}
+  .grade-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  .grade-col{border:1px solid #e2e8f0;border-radius:12px;background:#fff;overflow:hidden}
+  .grade-hd{padding:12px 14px;border-bottom:1px solid #e2e8f0}
+  .grade-hd .gh-t{font-size:14px;font-weight:700}
+  .grade-hd .gh-s{font-size:11px;margin-top:5px;line-height:1.65}
+  .grade-col.ga .grade-hd{background:#eff6ff;border-color:#bfdbfe}
+  .grade-col.ga .gh-t{color:#1e3a8a}.grade-col.ga .gh-s{color:#1d4ed8}
+  .grade-col.gb .grade-hd{background:#fffbeb;border-color:#fde68a}
+  .grade-col.gb .gh-t{color:#92400e}.grade-col.gb .gh-s{color:#b45309}
+  .grade-body{padding:10px 13px 14px}
+  .grade-row{border:1px solid #e8edf3;border-radius:9px;padding:10px 12px}
+  .grade-row .gt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .grade-tag{font-size:11px;font-weight:800;color:#fff;border-radius:6px;padding:2px 8px;white-space:nowrap}
+  .ga .grade-tag{background:#1d4ed8}.gb .grade-tag{background:#c2410c}
+  .grade-name{font-size:12.5px;font-weight:700;color:#0f172a}
+  .grade-mapto{font-size:10px;font-weight:600;color:#64748b;background:#f1f5f9;border-radius:5px;padding:1px 7px}
+  .grade-def{font-size:11.5px;color:#475569;line-height:1.65;margin-top:6px}
+  .gd-subs{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;align-items:center}
+  .gd-sub{font-size:10.5px;font-weight:700;border-radius:5px;padding:2px 7px;white-space:nowrap;
+    background:#fff7ed;color:#9a3412;border:1px solid #fed7aa}
+  .gd-sub.none{background:#f8fafc;color:#94a3b8;border-color:#e2e8f0;font-weight:600}
+  .ga .gd-sub{background:#eff6ff;color:#1e3a8a;border-color:#bfdbfe}
+  .grade-meta{font-size:10.5px;color:#94a3b8;margin-top:7px;line-height:1.6}
+  .grade-meta b{color:#64748b}
+  .grade-arrow{text-align:center;color:#cbd5e1;font-size:13px;line-height:1;margin:5px 0}
+  .grade-out{margin-top:10px;border-radius:8px;padding:9px 12px;font-size:11.5px;font-weight:700;text-align:center}
+  .ga .grade-out{background:#dbeafe;color:#1e3a8a}
+  .gb .grade-out{background:#fde68a;color:#92400e}
+  .grade-fall{font-size:10.5px;color:#94a3b8;line-height:1.6;margin-top:8px}
+  .grade-fall b{color:#64748b}
+  .grade-note{margin-top:12px;font-size:11.5px;color:#475569;line-height:1.8;
+    background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 14px}
+  @media (max-width:900px){.grade-grid{grid-template-columns:1fr}}
+  @media print{.grade-col,.grade-row{box-shadow:none}}
+
+  /* ===== 可比价格配置（列表） ===== */
+  .cfg-panel{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:15px 17px}
+  .cfg-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:13px;
+    border-bottom:1px solid #e2e8f0;margin-bottom:13px}
+  .cfg-top .lbl{font-size:13px;font-weight:700;color:#0f172a}
+  .cfg-sel{display:inline-flex;align-items:center;justify-content:space-between;gap:16px;min-width:118px;
+    background:#fff;border:1px solid #cbd5e1;border-radius:7px;padding:5px 9px;font-size:12px;color:#0f172a;
+    box-shadow:0 1px 2px rgba(15,23,42,.05);white-space:nowrap}
+  .cfg-sel .arw{color:#94a3b8;font-size:10px}
+  .cfg-top .hint{font-size:11.5px;color:#94a3b8}
+  .cfg-note{margin-top:10px;font-size:11px;color:#94a3b8;line-height:1.75}
+  .cfg-cell-sub{display:block;font-size:10.5px;font-weight:400;color:#94a3b8;margin-top:1px}
+  .cfg-cell-more{font-size:10.5px;color:#94a3b8}
+  .cfg-optline{margin-top:10px;padding:9px 12px;background:#fff;border:1px solid #e2e8f0;border-radius:9px;
+    font-size:11.5px;color:#475569;line-height:1.9}
+  .cfg-optline b{color:#0f172a;font-size:12px}
+  .lv{display:inline-block;font-size:11px;font-weight:700;color:#fff;border-radius:6px;
+    padding:2px 10px;white-space:nowrap}
+  .lv5{background:#dc2626}
+  .lv4{background:#ea580c}
+  .lv3{background:#15803d}
+  .lv2{background:#86efac;color:#166534}
+  .lv1{background:#94a3b8}
+  .cfg-lvlegend{margin-top:8px;font-size:11px;color:#64748b;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .cfg-panel table{background:#fff}
+  @media print{.cfg-sel{box-shadow:none}}
+
+  @media (max-width:900px){
+    .pa-grid{grid-template-columns:1fr}
+  }
+
+  @media print{
+    body{background:#fff;padding:10px}
+    .card,.pain,.goal-card,.arch-node,.br,.std,.rank-item,.rule,.fw-step,.tip{box-shadow:none}
+    section{break-inside:avoid;page-break-inside:avoid}
+  }
+  @media (max-width:900px){
+    .grid3,.grid4,.tips{grid-template-columns:1fr 1fr}
+    .arch{flex-direction:column}
+    .arch-arrow{transform:rotate(90deg);padding:6px 0}
+    .branch{flex-direction:column}
+    .rank{flex-wrap:wrap}.rank-item{min-width:45%}
+    .flywheel{flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ 页眉 ============ -->
+  <div class="hero">
+    <span class="tag">产品规划 · V1.0 规划稿 · 待评审</span>
+    <h1>商机查价 · 产品规划介绍</h1>
+    <div class="goal">产品目标：<b>提升查价效率和查价准确率</b> —— 让每一次人工查价都沉淀为可复用的渠道价数据</div>
+    <div class="meta">
+      <span>撰写日期：<b>2026-11-16</b></span>
+      <span>涉及角色：<b>买手 · 查价专员 · 产品 · 研发 · 运营</b></span>
+      <span>产品形态：<b>应用中心 + 比价中心 + 查价中心</b></span>
+    </div>
+  </div>
+
+  <!-- ============ 1 背景与痛点 ============ -->
+  <section>
+    <div class="sec-head">
+      <span class="no">01</span><h2>背景与业务痛点</h2>
+      <span class="sub">商机提报后需核实商品价格，当前查价环节重复劳动多、效率低、准确率不稳定</span>
+    </div>
+    <div class="grid3">
+      <div class="pain">
+        <span class="pid">P1 重复查价</span>
+        <h3>已有数据仍从头查</h3>
+        <p>相同或相似商品被不同买手反复提报，每次都从头人工查价，已有渠道价数据没有被沉淀复用，浪费人力。</p>
+      </div>
+      <div class="pain">
+        <span class="pid">P2 缺少查价指引</span>
+        <h3>查什么、去哪查、先查哪个</h3>
+        <p>无渠道价或渠道价过期时，缺少标准化查价路径，查价专员靠经验摸索，效率和质量参差不齐。</p>
+      </div>
+      <div class="pain">
+        <span class="pid">P3 比价结果不可信</span>
+        <h3>缺乏统一可信度标准</h3>
+        <p>渠道价格新鲜度、商品匹配程度缺乏统一标准，比价结论的准确率难以保证。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2 产品目标 ============ -->
+  <section>
+    <div class="sec-head">
+      <span class="no">02</span><h2>产品目标与度量指标</h2>
+      <span class="sub">一个总目标，三条可度量的改善路径</span>
+    </div>
+    <div class="grid3">
+      <div class="goal-card">
+        <h3><span class="ic">减</span>减少重复查价</h3>
+        <div class="kpi">自动比价覆盖率（无需人工查价的商机比例）<br>单商机平均人工查价时长</div>
+      </div>
+      <div class="goal-card">
+        <h3><span class="ic">准</span>提升查价准确率</h3>
+        <div class="kpi">比价结果准确率 / 复核通过率<br>查价数据录入规范率</div>
+      </div>
+      <div class="goal-card">
+        <h3><span class="ic">引</span>提升指引有效性</h3>
+        <div class="kpi">按指引完成查价的比例<br>指引命中率（按指引查到的价格占比）</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3 产品架构 ============ -->
+  <section>
+    <div class="sec-head">
+      <span class="no">03</span><h2>产品架构：三大中心形成完整闭环</h2>
+      <span class="sub">提报 → 比价 → 查价，逐级承接、逐级递归</span>
+    </div>
+    <div class="arch">
+      <div class="arch-node n1">
+        <div class="bar">应用中心<span class="role">买手</span></div>
+        <div class="pos">入口</div>
+        <ul>
+          <li>买手提报商品商机</li>
+          <li>采集商品名称、规格、SPU、目标渠道等信息</li>
+          <li>必填校验 + 历史商品联想，减少"同品不同名"</li>
+        </ul>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node n2">
+        <div class="bar">比价中心<span class="role">系统自动</span></div>
+        <div class="pos">自动处理</div>
+        <ul>
+          <li>基于已有渠道价数据自动匹配商品</li>
+          <li>可比 → 直接给出比价结果，无需人工</li>
+          <li>不可比 → 流转至查价中心</li>
+        </ul>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node n3">
+        <div class="bar">查价中心<span class="role">查价专员 · 人机协同</span></div>
+        <div class="pos">人机协同</div>
+        <ul>
+          <li>生成结构化「商品查价指引」</li>
+          <li>专员按指引高效、准确地查价录入</li>
+          <li>录入数据回流渠道价库（数据飞轮）</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4 业务流程 ============ -->
+  <section>
+    <div class="sec-head">
+      <span class="no">04</span><h2>业务流程：判定 → 汇流 → 价格分析</h2>
+      <span class="sub">核心分叉点 = 系统自动比价后"是否可比"；无论哪条路，最终都汇入「价格分析」</span>
+    </div>
+    <div class="card">
+      <div class="flow">
+        <div class="fnode">
+          <div class="t">① 买手：提报商品商机</div>
+          <div class="d">商品名称、品牌、规格/SPU、目标渠道、预估价格</div>
+        </div>
+        <div class="farrow"></div>
+        <div class="fnode" style="border-color:#0d9488">
+          <div class="t" style="color:#085041">② 系统：自动比价</div>
+          <div class="d">基于已有渠道价数据进行商品匹配 &amp; 比价</div>
+        </div>
+        <div class="farrow"></div>
+        <div class="fnode" style="border-color:#d97706;border-style:dashed;background:#fffdf5">
+          <div class="t" style="color:#92400e">判定：是否有可比价格？</div>
+          <div class="d">三条标准需同时满足（见 05 节）</div>
+        </div>
+        <div class="branch">
+          <div class="br br-yes">
+            <span class="lbl">✓ 有可比价格</span>
+            <div class="box">③ 给出比价结果</div>
+            <div class="mini-arrow"></div>
+            <div class="note">透明展示对比目标价、渠道、匹配等级、价格时间<br><b style="color:#15803d">无需人工查价，直接进入价格分析</b></div>
+          </div>
+          <div class="br br-no">
+            <span class="lbl">✗ 无可比价格</span>
+            <div class="box">③ 系统生成「商品查价指引」</div>
+            <div class="mini-arrow"></div>
+            <div class="box">④ 查价专员按指引查价，录入渠道商品和价格</div>
+            <div class="mini-arrow"></div>
+            <div class="note">录入数据沉淀为渠道价数据（数据飞轮）<br>查价完成后<b style="color:#92400e">汇入价格分析</b>，与"有可比价格"路径合流</div>
+          </div>
+        </div>
+        <div class="farrow"></div>
+        <div class="fnode" style="border-color:#059669;background:#f0fdf4;min-width:520px">
+          <div class="t" style="color:#065f46">⑤ 价格分析（两路汇合后的公共环节）</div>
+          <div class="d">根据是否可比，展示两种分析视图（见下方）</div>
+        </div>
+      </div>
+
+      <div style="height:16px"></div>
+
+      <div class="pa-grid">
+        <div class="pa-card pa-a">
+          <div class="pa-head"><span class="pill p-green">有可比价格</span><b>直接分析视图</b> <span style="font-size:11.5px;color:#94a3b8">商品历史在各渠道中的比价结果</span></div>
+          <div class="cmp-chart">
+            <!-- 本品 -->
+            <div class="cmp-row">
+              <div class="cmp-label"><span class="cmp-type" style="background:#1e3a5f">本品</span></div>
+              <div class="cmp-barwrap"><div class="cmp-bar me" style="width:27%"></div></div>
+              <div class="cmp-val"><b>¥11.0</b> · 好特卖</div>
+            </div>
+            <div class="cmp-note">点击展开明细：注意折扣 = 渠道折扣（狂打7折 × 每满28-3）</div>
+            <!-- KA -->
+            <div class="cmp-row">
+              <div class="cmp-label"><span class="cmp-type" style="background:#15803d">KA</span><span class="cmp-lv">5级</span></div>
+              <div class="cmp-barwrap"><div class="cmp-bar" style="width:47%"></div></div>
+              <div class="cmp-val">均 <b>¥18.86</b> · 9 源</div>
+            </div>
+            <!-- 绿叶标 -->
+            <div class="cmp-row">
+              <div class="cmp-label"><span class="cmp-type" style="background:#b45309">绿叶标</span><span class="cmp-lv">4级</span></div>
+              <div class="cmp-barwrap"><div class="cmp-bar" style="width:47%"></div></div>
+              <div class="cmp-val">均 <b>¥18.75</b> · 2 源</div>
+            </div>
+            <!-- O2O -->
+            <div class="cmp-row">
+              <div class="cmp-label"><span class="cmp-type" style="background:#2563eb">O2O</span><span class="cmp-lv">3级</span></div>
+              <div class="cmp-barwrap"><div class="cmp-bar" style="width:40%"></div></div>
+              <div class="cmp-val">均 <b>¥16.07</b> · 3 源</div>
+            </div>
+            <!-- CVS -->
+            <div class="cmp-row">
+              <div class="cmp-label"><span class="cmp-type" style="background:#059669">CVS</span><span class="cmp-lv">2级</span></div>
+              <div class="cmp-barwrap"><div class="cmp-bar" style="width:100%"></div></div>
+              <div class="cmp-val">均 <b>¥40.25</b> · 2 源</div>
+            </div>
+            <!-- 线上 -->
+            <div class="cmp-row">
+              <div class="cmp-label"><span class="cmp-type" style="background:#dc2626">线上</span><span class="cmp-lv">5级</span></div>
+              <div class="cmp-barwrap"><div class="cmp-bar" style="width:21%"></div></div>
+              <div class="cmp-val">最低 <b>¥8.40</b> <span class="pill p-red" style="font-size:10px;padding:1px 6px">线上最低价</span> · 3 源</div>
+            </div>
+            <div class="cmp-foot">条长按价格等比绘制（最长 = ¥40.25）；「均」= 该渠道类型均价，「N 源」= 历史查价数据来源数；本品到手价可结合渠道折扣（如狂打7折 × 每满28-3）展开明细。示例数据。</div>
+          </div>
+        </div>
+        <div class="pa-card pa-b">
+          <div class="pa-head"><span class="pill p-purple">无可比价格</span><b>价格带对比视图</b></div>
+          <p style="font-size:12.5px;color:#475569;margin-bottom:8px">显示商品的<b>克重换算后的价格带</b>：取同品不同价格等级 <span class="pill p-green">S</span><span class="pill p-blue">A</span><span class="pill p-amber">B</span><span class="pill p-gray">C</span> 对应同品的<b>平均规格换算后的价格带</b>，与本品进行对比：</p>
+          <svg viewBox="0 0 680 268" width="100%" role="img" style="display:block">
+            <defs>
+              <marker id="pa-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M2 1L8 5L2 9" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round"/>
+              </marker>
+            </defs>
+            <text x="10" y="18" font-size="13" font-weight="600" fill="#0f172a">同品价格带（平均规格换算后 · 元）vs 本品</text>
+            <!-- 网格纵线：¥5/¥7/¥9/¥11 -->
+            <g stroke="#e2e8f0" stroke-width="1">
+              <line x1="154" y1="30" x2="154" y2="222"/><line x1="290" y1="30" x2="290" y2="222"/>
+              <line x1="426" y1="30" x2="426" y2="222"/><line x1="562" y1="30" x2="562" y2="222"/>
+            </g>
+            <g font-size="10" fill="#94a3b8" text-anchor="middle" font-family="-apple-system,'PingFang SC',sans-serif">
+              <text x="154" y="238">¥5</text><text x="290" y="238">¥7</text>
+              <text x="426" y="238">¥9</text><text x="562" y="238">¥11</text>
+            </g>
+            <!-- S 8.9–10.5 -->
+            <text x="128" y="55" font-size="12" text-anchor="end" fill="#15803d" font-weight="700" font-family="-apple-system,'PingFang SC',sans-serif">S级同品</text>
+            <rect x="419" y="38" width="110" height="26" rx="13" fill="#e8f7ee" stroke="#16a34a"/>
+            <text x="537" y="55" font-size="11" fill="#15803d" font-family="-apple-system,'PingFang SC',sans-serif">¥8.9–10.5 · 均 9.6</text>
+            <!-- A 7.5–8.8 -->
+            <text x="128" y="105" font-size="12" text-anchor="end" fill="#1d4ed8" font-weight="700" font-family="-apple-system,'PingFang SC',sans-serif">A级同品</text>
+            <rect x="324" y="88" width="88" height="26" rx="13" fill="#e8efff" stroke="#2563eb"/>
+            <text x="420" y="105" font-size="11" fill="#1d4ed8" font-family="-apple-system,'PingFang SC',sans-serif">¥7.5–8.8 · 均 8.1</text>
+            <!-- B 6.2–7.4 -->
+            <text x="128" y="155" font-size="12" text-anchor="end" fill="#b45309" font-weight="700" font-family="-apple-system,'PingFang SC',sans-serif">B级同品</text>
+            <rect x="236" y="138" width="82" height="26" rx="13" fill="#fef4e6" stroke="#d97706"/>
+            <text x="326" y="155" font-size="11" fill="#b45309" font-family="-apple-system,'PingFang SC',sans-serif">¥6.2–7.4 · 均 6.8</text>
+            <!-- C 4.8–6.1 -->
+            <text x="128" y="205" font-size="12" text-anchor="end" fill="#475569" font-weight="700" font-family="-apple-system,'PingFang SC',sans-serif">C级同品</text>
+            <rect x="140" y="188" width="89" height="26" rx="13" fill="#f1f5f9" stroke="#64748b"/>
+            <line x1="233" y1="201" x2="294" y2="201" stroke="#94a3b8" stroke-width="1"/>
+            <text x="300" y="205" font-size="11" fill="#475569" font-family="-apple-system,'PingFang SC',sans-serif">¥4.8–6.1 · 均 5.5</text>
+            <!-- 本品 7.0 -->
+            <line x1="290" y1="30" x2="290" y2="224" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="6 4"/>
+            <polygon points="290,224 286,216 294,216" fill="#dc2626"/>
+            <rect x="230" y="244" width="120" height="18" rx="9" fill="#fee2e2"/>
+            <text x="290" y="257" font-size="11" font-weight="700" text-anchor="middle" fill="#b91c1c" font-family="-apple-system,'PingFang SC',sans-serif">本品 ¥7.0（换算）</text>
+          </svg>
+          <p style="font-size:11.5px;color:#94a3b8;margin-top:6px">※ 示例数据。价格带 = 同品（平均规格克重换算后）的价格区间，等级 S＞A＞B＞C；将本品换算价落入的区间与各级均值对比，判断本品定价所处的价格档位。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5 自动比价规则 ============ -->
+  <section>
+    <div class="sec-head">
+      <span class="no">05</span><h2>自动比价规则与商品匹配等级</h2>
+      <span class="sub">三条标准同时满足才算"可比"；结果按匹配等级、渠道等级降序取最优</span>
+    </div>
+    <div class="std-row">
+      <div class="std">
+        <div class="sn">标准 ①</div>
+        <h4>渠道等级</h4>
+        <p>仅认可以下渠道的价格，1 级渠道不参与自动比价：</p>
+        <div class="pillrow"><span class="pill p-teal">5级</span><span class="pill p-teal">4级</span><span class="pill p-teal">3级</span><span class="pill p-teal">2级</span><span class="pill p-red">1级 ✗</span></div>
+      </div>
+      <div class="and-mark">且</div>
+      <div class="std">
+        <div class="sn">标准 ②</div>
+        <h4>查价时间</h4>
+        <p>渠道价数据的查价时间须在近一个月内，保证价格新鲜度：</p>
+        <div class="pillrow"><span class="pill p-blue">近 30 天内 ✓</span><span class="pill p-red">过期 ✗</span></div>
+      </div>
+      <div class="and-mark">且</div>
+      <div class="std">
+        <div class="sn">标准 ③</div>
+        <h4>商品匹配等级</h4>
+        <p>四档匹配均可参与，但比价结果必须标注匹配等级：</p>
+        <div class="pillrow"><span class="pill p-green">同品</span><span class="pill p-blue">同SPU</span><span class="pill p-amber">同品不同规格</span><span class="pill p-purple">相似品</span></div>
+      </div>
+    </div>
+
+    <div style="height:14px"></div>
+
+    <h3 style="font-size:15px;color:#0f172a;margin:0 0 10px">商品匹配等级判断标准 <span style="font-size:12px;font-weight:400;color:#64748b">精准查价 A1→A4 漏斗 + 模糊查价 B1→B4 链，命中即停</span></h3>
+
+    <div class="grade-map">
+      <b>原四级口径 → 新 A/B 分级：</b>
+      <span class="m">同品 = A1</span>
+      <span class="m">同SPU = A2</span>
+      <span class="m">同品不同规格 = A3 联包换算 + A4 规格折算</span>
+      <span class="m">相似品 = B1~B4 模糊查价链</span>
+    </div>
+
+    <div class="grade-grid">
+      <!-- A 组：精准查价漏斗 -->
+      <div class="grade-col ga">
+        <div class="grade-hd">
+          <div class="gh-t">精准查价 · 同品查价优先级漏斗（A1 → A4）</div>
+          <div class="gh-s"><b>同品定义：</b>同品牌、同产品形态、同包装、同规格、同口味（条码可不同）。适用品牌等级 S / A / B / C / L（全等级）。四级顺序固定 A1→A2→A3→A4，命中即停；A4 规格折算内按包装异同再分子级；S 级只做本漏斗，全未命中即数据为空。</div>
+        </div>
+        <div class="grade-body">
+          <div class="grade-row">
+            <div class="gt"><span class="grade-tag">A1</span><span class="grade-name">同品</span><span class="grade-mapto">原「同品」</span></div>
+            <div class="grade-def">同品牌 + 同产品形态 + 同包装 + 同规格 + 同口味，条码可不同。</div>
+            <div class="gd-subs"><span class="gd-sub none">子级：不适用</span></div>
+            <div class="grade-meta"><b>适用</b> S / A / B / C / L 全等级　·　<b>顺序固定</b> 同品 &gt; 同SPU &gt; 联包换算 &gt; 规格折算</div>
+          </div>
+          <div class="grade-arrow">↓</div>
+          <div class="grade-row">
+            <div class="gt"><span class="grade-tag">A2</span><span class="grade-name">同 SPU</span><span class="grade-mapto">原「同SPU」</span></div>
+            <div class="grade-def">同品牌 + 同产品形态 + 同包装 + 同规格，口味 / 系列不同。</div>
+            <div class="gd-subs"><span class="gd-sub none">子级：不适用</span></div>
+          </div>
+          <div class="grade-arrow">↓</div>
+          <div class="grade-row">
+            <div class="gt"><span class="grade-tag">A3</span><span class="grade-name">联包换算</span><span class="grade-mapto">原「同品不同规格」</span></div>
+            <div class="grade-def">整包 / 连包按包内件数折算单件价（A3 先于 A4，顺序固定）。</div>
+            <div class="gd-subs"><span class="gd-sub none">子级：不适用</span></div>
+          </div>
+          <div class="grade-arrow">↓</div>
+          <div class="grade-row">
+            <div class="gt"><span class="grade-tag">A4</span><span class="grade-name">规格折算</span><span class="grade-mapto">原「同品不同规格」</span></div>
+            <div class="grade-def">克重、容量不同，折算单位价（元/kg、元/100ml）。</div>
+            <div class="gd-subs"><span class="gd-sub">A4-1 同包装折算</span><span class="gd-sub">A4-2 不同包装折算</span></div>
+            <div class="grade-meta"><b>子级</b> 按包装异同二分</div>
+          </div>
+          <div class="grade-out">命中即停 → 输出单点可比价 + 命中级别 + 换算口径</div>
+          <div class="grade-fall"><b>四级全未命中：</b>S 级数据为空；A / B / C / L 统一从 <b>B1-1</b> 降级模糊查价。</div>
+        </div>
+      </div>
+
+      <!-- B 组：模糊查价链 -->
+      <div class="grade-col gb">
+        <div class="grade-hd">
+          <div class="gh-t">模糊查价 · 相似品查价优先级链（B1 → B4）</div>
+          <div class="gh-s">按 B1→B4 级依次尝试，级内再判子级。<b>命中即停</b>；匹配级别（主级）与子级编码<b>分两列</b>写入结果表，另附品牌等级与差异说明；S 级不进入本链。</div>
+        </div>
+        <div class="grade-body">
+          <div class="grade-row">
+            <div class="gt"><span class="grade-tag">B1</span><span class="grade-name">同品牌 · 不同系列 · 同 / 不同包装</span></div>
+            <div class="grade-def">品牌不变，系列不同；包装异同均需写清。</div>
+            <div class="gd-subs"><span class="gd-sub">B1-1 同包装</span><span class="gd-sub">B1-2 不同包装</span></div>
+            <div class="grade-meta"><b>适用</b> ABCL　·　<b>必填差异</b> 系列、包装异同</div>
+          </div>
+          <div class="grade-arrow">↓</div>
+          <div class="grade-row">
+            <div class="gt"><span class="grade-tag">B2</span><span class="grade-name">相似品牌 · 相似包装 · 相似规格</span></div>
+            <div class="grade-def">跨品牌但等级相近（差一档算相近）；包装与规格须近似。</div>
+            <div class="gd-subs"><span class="gd-sub">B2-1 同产地</span><span class="gd-sub">B2-2 不同产地</span></div>
+            <div class="grade-meta"><b>适用</b> ABCL　·　<b>必填差异</b> 等级差一档、产地、包装规格近似度　·　<b>备注</b> 产地仅分国产 / 进口</div>
+          </div>
+          <div class="grade-arrow">↓</div>
+          <div class="grade-row">
+            <div class="gt"><span class="grade-tag">B3</span><span class="grade-name">品牌差距过大 · 相似包装 · 相似规格</span></div>
+            <div class="grade-def">品牌层级差距明显；须明确区分对标品较好 / 较差（方向仅记录，不参与取值）。</div>
+            <div class="gd-subs"><span class="gd-sub">B3-1 对标品较好</span><span class="gd-sub">B3-2 对标品较差</span></div>
+            <div class="grade-meta"><b>适用</b> BCL　·　<b>必填差异</b> B3-1 / B3-2 明确区分、包装规格近似度</div>
+          </div>
+          <div class="grade-arrow">↓</div>
+          <div class="grade-row">
+            <div class="gt"><span class="grade-tag">B4</span><span class="grade-name">PB 品（自有品牌）</span></div>
+            <div class="grade-def">以渠道自有品牌作为价格低位参照。</div>
+            <div class="gd-subs"><span class="gd-sub none">不设子级</span></div>
+            <div class="grade-meta"><b>适用</b> BCL　·　<b>必填差异</b> PB 归属渠道</div>
+          </div>
+          <div class="grade-out">命中即停 → 输出参考价区间 + 置信度 + 匹配级别 + 子级编码</div>
+          <div class="grade-fall"><b>适用范围：</b>B1–B2 适用 ABCL · B3–B4 适用 BCL；S / A 级不适用 B3–B4，S 级不进入本链。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grade-note">
+      <b style="color:#0f172a">子级不是第五级：</b>它只是同一级内对差异方向的二选一，不改变 B1→B4 的尝试顺序。<b style="color:#0f172a">子级编码已升为结果表独立字段：</b>匹配级别只写主级 B1—B4（精准查价写 A1—A4），子级编码另填 <span class="gd-sub">A4-1</span><span class="gd-sub">A4-2</span><span class="gd-sub">B1-1</span><span class="gd-sub">B1-2</span><span class="gd-sub">B2-1</span><span class="gd-sub">B2-2</span><span class="gd-sub">B3-1</span><span class="gd-sub">B3-2</span>，不再合并成一个编码；B4 与精准查价 A1–A3 该列填「不适用」。每级均须记录<b>匹配级别、子级编码、品牌等级与差异说明</b>。
+    </div>
+
+    <div style="height:20px"></div>
+
+    <h3 style="font-size:15px;color:#0f172a;margin:0 0 4px">可比价格配置 <span style="font-size:12px;font-weight:400;color:#64748b">按类目分别配置各渠道类型，决定是否参与可比价格判定</span></h3>
+    <div style="font-size:11.5px;color:#94a3b8;margin-bottom:11px">配置清单：以「方便食品」类目为例，按渠道类型逐行列出配置项；切换类目加载对应配置，各渠道类型的<b>渠道等级 / 渠道名称</b>相互独立。</div>
+
+    <div class="cfg-panel">
+      <!-- 类目条 -->
+      <div class="cfg-top">
+        <span class="lbl">指定类目</span>
+        <span class="cfg-sel" style="min-width:160px">方便食品 <span class="arw">▾</span></span>
+        <span class="hint">下拉单选 · 按类目加载 / 保存该套配置</span>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:170px">渠道类型</th>
+              <th style="width:84px">渠道等级</th>
+              <th>渠道名称</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>① 零食店</td>
+              <td><span class="lv lv5">5级</span></td>
+              <td>好想来、零食很忙、零食有鸣、赵一鸣</td>
+            </tr>
+            <tr>
+              <td>② 硬折扣</td>
+              <td><span class="lv lv5">5级</span></td>
+              <td>奥乐齐、快乐猴、超盒算NB、奥特乐</td>
+            </tr>
+            <tr>
+              <td>③ KA 卖场</td>
+              <td><span class="lv lv3">3级</span></td>
+              <td>联华、清美、物美、永辉、大润发、盒马鲜生、七鲜、沃尔玛</td>
+            </tr>
+            <tr>
+              <td>④ O2O 即时零售</td>
+              <td><span class="lv lv4">4级</span></td>
+              <td>叮咚买菜、朴朴、小象超市</td>
+            </tr>
+            <tr>
+              <td>⑤ CVS 便利店</td>
+              <td><span class="lv lv3">3级</span></td>
+              <td>711、罗森、全家</td>
+            </tr>
+            <tr>
+              <td>⑥ 线上</td>
+              <td><span class="lv lv4">4级</span></td>
+              <td>天猫旗舰店、京东旗舰店、PDD、淘宝</td>
+            </tr>
+            <tr>
+              <td>⑦ 拼多多</td>
+              <td><span class="lv lv1">1级</span></td>
+              <td>拼多多（取 TOP5 销量最低价）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cfg-lvlegend">
+        渠道等级颜色： <span class="lv lv5">5级 · 红</span> <span class="lv lv4">4级 · 橙</span> <span class="lv lv3">3级 · 深绿</span> <span class="lv lv2">2级 · 浅绿</span> <span class="lv lv1">1级 · 灰</span>
+      </div>
+
+      <div class="cfg-optline">
+        <b>商品匹配类型 · 全部可选项</b>：精准类 <b>同品 / 同SPU / 连包换算 / 同品牌规格推算</b>；相似品等级 <b>B1-1 / B1-2 / B2-1 / B2-2 / B3-1 / B3-2 / B4</b>。各渠道类型的商品匹配类型在「渠道优先级配置」中按档位设定。
+      </div>
+    </div>
+
+    <div style="height:16px"></div>
+
+    <h3 style="font-size:15px;color:#0f172a;margin:0 0 8px">渠道优先级配置 <span style="font-size:12px;font-weight:400;color:#64748b">按渠道优先级档位配置必查商品数与可比价格 / 查价商品类型</span></h3>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:11px;padding:9px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px">
+      <span style="font-size:12.5px;font-weight:700;color:#0f172a">指定类目</span>
+      <span class="cfg-sel" style="min-width:150px">方便食品 <span class="arw">▾</span></span>
+      <span style="font-size:11.5px;color:#94a3b8">筛选条件 · 下拉单选，与上方「可比价格配置」联动，展示该类目下的渠道优先级配置</span>
+    </div>
+    <div style="font-size:11.5px;color:#94a3b8;margin-bottom:11px">同一类目下，按渠道优先级档位逐行配置；各档位的必查商品数与启用类型为示例值。</div>
+
+    <div class="card" style="padding:0;overflow:hidden">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:120px">渠道优先级</th>
+            <th style="width:130px">必查商品数</th>
+            <th style="width:190px">可比价格类型</th>
+            <th>查价商品类型</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="lv lv5">5级</span></td>
+            <td>3 个</td>
+            <td>同品、同SPU</td>
+            <td>同品、同SPU</td>
+          </tr>
+          <tr>
+            <td><span class="lv lv4">4级</span></td>
+            <td>2 个</td>
+            <td>同品、同SPU</td>
+            <td>同品、同SPU、联包换算</td>
+          </tr>
+          <tr>
+            <td><span class="pill p-gray">1~3级</span></td>
+            <td>1 个</td>
+            <td>同品、同SPU</td>
+            <td>同品、同SPU、联包换算、规格折算、相似品</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:8px;font-size:12px;color:#64748b">
+      配置逻辑：优先级越高的渠道，要求的必查商品数越多、允许的可比价格 / 查价商品类型越严格（仅高可信类型）；优先级越低的渠道放宽查价商品类型（含规格折算、相似品），用于兜底补价。<b style="color:#b91c1c">相似品命中不判定可比</b>，需人工复核。
+    </div>
+
+    <div class="cfg-note">
+      渠道类型与渠道名称预设来源「六大渠道与细分渠道」清单：矩阵只给到 6 个渠道层级，实际查价按细分渠道进场；<b>拼多多</b>为新增的独立渠道类型（1 级）。<b>取价数量</b>：每个主渠道至少 2 个价格、每个次渠道至少 1 个价格，参考渠道有同品必填；线上渠道附销量门槛（日化 ≥ 50、食品饮品 ≥ 100，不足则不填）。<br>
+      说明：配置以<b>类目</b>为维度独立保存，示意中的等级与渠道名称均为示例值；渠道等级「1 级」在此处为可配置项，是否参与自动比价仍受本节标准 ① 约束。
+    </div>
+
+    <div style="height:10px"></div>
+    <div class="card" style="padding:12px 18px;font-size:12.5px;color:#475569">
+      结果页必须<b style="color:#0f172a">透明展示</b>：比价依据的商品、匹配等级、渠道等级、价格查价时间，供买手自行判断可信度；<b style="color:#b91c1c">相似品比价结果需附"建议复核"提示</b>，降低误判风险。
+    </div>
+  </section>
+
+  <!-- ============ 6 查价指引 ============ -->
+  <section>
+    <div class="sec-head">
+      <span class="no">06</span><h2>查价指引：两条优先级规则 + 商品匹配指引流程</h2>
+      <span class="sub">每个待查商机生成一张指引清单，先保证"查对商品"，再看"渠道好坏"</span>
+    </div>
+    <div class="grid2">
+      <div class="rule">
+        <div class="lhs"><div class="big">商品匹配</div><p>按匹配等级排序：同品 &gt; 同SPU &gt; 同品不同规格 &gt; 相似品</p><p>展示对应示例商品及来源渠道</p></div>
+        <div class="gt">&gt;</div>
+        <div class="rhs"><div class="big">渠道优先级</div><p>先保证"查对商品"，再看渠道好坏</p><p>组内按渠道优先级排序，展示代表性渠道</p></div>
+      </div>
+      <div class="rule">
+        <div class="lhs"><div class="big">价格更新</div><p>优先引导对历史可比「商品 + 渠道」进行价格更新</p><p>展示最近一次价格及查价时间，便于对比</p></div>
+        <div class="gt">&gt;</div>
+        <div class="rhs"><div class="big">新增价格</div><p>确无历史可比项时，再引导新增渠道价格</p><p>给出建议渠道方向</p></div>
+      </div>
+    </div>
+    <div style="height:14px"></div>
+
+    <h3 style="font-size:15px;color:#0f172a;margin:0 0 10px">商品匹配指引流程 <span style="font-size:12px;font-weight:400;color:#64748b">优先用历史数据，历史缺失时才走系统推荐</span></h3>
+    <div class="match-flow">
+      <div class="mf-step mf-1">
+        <div class="mf-num" style="background:#2563eb">1</div>
+        <h4>历史记录 <span class="pill p-amber" style="vertical-align:2px">优先</span></h4>
+        <p>基于<b>品 + 渠道</b>，优先显示<b>已历史录入的查价数据</b>：直接展示历史可比「商品 + 渠道」组合，任务类型为「价格更新」，并带出最近一次价格与查价时间供对比。</p>
+      </div>
+      <div class="mf-gate">
+        <div class="mf-cond">无任何历史<br>商品匹配记录？</div>
+        <div class="mf-gate-arrow">↓ 是</div>
+      </div>
+      <div class="mf-step mf-2">
+        <div class="mf-num" style="background:#7c3aed">2</div>
+        <h4>系统推荐 <span class="pill p-gray" style="vertical-align:2px">兜底</span></h4>
+        <p>基于<b>外部渠道商品记录</b>，进行<b>商品模糊匹配</b>：给出候选商品及建议渠道方向，任务类型为「新增价格」；模糊匹配结果可信度较低，建议人工复核。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 7 数据飞轮 ============ -->
+  <section>
+    <div class="sec-head">
+      <span class="no">07</span><h2>数据闭环：数据飞轮</h2>
+      <span class="sub">每一次人工查价都让下一次更像"自动比价"</span>
+    </div>
+    <div class="card">
+      <div class="flywheel">
+        <div class="fw-step"><div class="n">STEP 1</div><h4>买手提报</h4><p>商机商品信息</p></div>
+        <div class="fw-arrow">→</div>
+        <div class="fw-step"><div class="n">STEP 2</div><h4>自动比价</h4><p>命中即可出结果</p></div>
+        <div class="fw-arrow">→</div>
+        <div class="fw-step"><div class="n">STEP 3</div><h4>查价指引</h4><p>未命中时生成</p></div>
+        <div class="fw-arrow">→</div>
+        <div class="fw-step"><div class="n">STEP 4</div><h4>专员查价录入</h4><p>更新 / 新增价格</p></div>
+        <div class="fw-arrow">→</div>
+        <div class="fw-step" style="border-top-color:#d97706"><div class="n" style="color:#b45309">STEP 5</div><h4>查价复核</h4><p>通过或驳回价格<br><span style="color:#b45309">通过 → 进入沉淀；驳回 → 重新查价</span></p></div>
+        <div class="fw-arrow">→</div>
+        <div class="fw-step hot"><div class="n" style="color:#059669">STEP 6</div><h4>渠道价数据沉淀</h4><p>刷新"最近查价时间"</p></div>
+      </div>
+      <div class="loop-back">↺ 复核<b>通过</b>的价格沉淀为渠道价数据，自动复用于<b>下一次商机提报</b> → 持续提高自动比价命中率 → 持续降低人工查价比例；<b style="color:#b45309">驳回</b>的价格退回专员重新查价</div>
+    </div>
+  </section>
+
+  <!-- ============ 8 保障要点 ============ -->
+  <section>
+    <div class="sec-head">
+      <span class="no">08</span><h2>关键保障设计</h2>
+      <span class="sub">从提报质量到录入质量的四道防线</span>
+    </div>
+    <div class="tips">
+      <div class="tip">
+        <div class="tt">▲ 提报端 · 商品联想</div>
+        <p>输入时实时推荐库内已存在商品（同品/同SPU/相似品），买手可直接关联，从源头减少"同品不同名"，提高匹配命中率。</p>
+      </div>
+      <div class="tip">
+        <div class="tt">▲ 比价端 · 结果透明</div>
+        <p>比价结果必须展示依据的商品、匹配等级、渠道等级与查价时间，相似品结论附"建议复核"提示，防止误判被直接采信。</p>
+      </div>
+      <div class="tip">
+        <div class="tt">▲ 录入端 · 异常校验</div>
+        <p>价格与历史偏差超阈值提醒、必填项校验、重复渠道去重提示；更新类任务自动带出历史价格对比，防止误录。</p>
+      </div>
+    </div>
+    <div style="height:14px"></div>
+    <div class="grid2">
+      <div class="card">
+        <h3 style="font-size:14.5px;color:#0f172a;margin-bottom:6px">商机状态全程可追溯</h3>
+        <div><span class="pill p-gray">待比价</span>→<span class="pill p-blue">比价完成</span> / <span class="pill p-amber">待查价</span>→<span class="pill p-amber">查价中</span>→<span class="pill p-green">已录入</span></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:14.5px;color:#0f172a;margin-bottom:6px">专员任务工作台</h3>
+        <p style="font-size:12.5px;color:#475569">按商机维度展示指引清单，支持逐项执行与批量处理；录入成功即写入渠道价库并自动刷新该商品+渠道的最近查价时间。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 9 产品原型设计 ============ -->
+  <section>
+    <div class="sec-head">
+      <span class="no">09</span><h2>产品原型设计 · 移动端查价 + PC 端价格复核</h2>
+      <span class="sub">查价中心「渠道查价」与复核端「人工查价复核」的交互原型（可交互演示，下方页面可直接点击操作）</span>
+    </div>
+
+    <div class="ptabs">
+      <input type="radio" name="proto-tab" id="ptab-1" checked>
+      <input type="radio" name="proto-tab" id="ptab-2">
+      <div class="ptab-bar">
+        <label for="ptab-1"><span class="tn">1</span>移动端查价</label>
+        <label for="ptab-2"><span class="tn">2</span>PC 端价格复核</label>
+      </div>
+
+      <!-- ① 移动端查价 -->
+      <div class="ptab-panel ptab-p1">
+        <div class="proto-desc">
+          <h3><span class="pnum" style="background:#2563eb">1</span>移动端查价 · HotMaxx 熔岩黑巧夏威夷果仁</h3>
+          <p>查价专员在移动端按<b>渠道优先级</b>逐级查价：顶部目标商品卡（含条码），「查价指引」按 <b>5级 / 4级 / 2~3级 / 1级</b> 分档切换，并提示<b>必查渠道商品数</b>与「查价渠道详情」；商品行标注<b>同品 / 相似品</b>匹配类型与渠道类型、渠道等级，点击行可展开编辑商品、匹配商品与价格；底部「新增商品」用于补录新渠道查价记录，建议上传价格截图留证。</p>
+          <a class="link" href="原型-移动端查价.html" target="_blank">单独打开原型 1 ↗</a>
+        </div>
+        <div style="display:flex;justify-content:center;margin-top:14px">
+          <div class="phone-frame" style="width:400px">
+            <div class="notch"><i></i></div>
+            <iframe src="原型-移动端查价.html" loading="lazy" title="移动端查价原型" style="height:610px"></iframe>
+          </div>
+        </div>
+      </div>
+
+      <!-- ② PC 端价格复核 -->
+      <div class="ptab-panel ptab-p2">
+        <div class="proto-desc">
+          <h3><span class="pnum" style="background:#d97706">2</span>PC 端价格复核 · 人工查价复核</h3>
+          <p>对应数据飞轮 <b>STEP 5 查价复核</b>：复核人员按「<b>待复核 / 已录入 / 已作废</b>」状态页签处理查价记录，支持按商品名称/条码、渠道名称、匹配类型筛选与导入；列表展示类目、商品信息（含编码）、<b>渠道名称与等级</b>、渠道价（原价）、<b>规格换算系数</b>、渠道价（单件）、查价日期与渠道商品信息，用于判断本条价格是否<b>通过</b>或<b>驳回</b>，通过后进入渠道价数据沉淀。</p>
+          <a class="link" href="原型-PC端价格复核.html" target="_blank">单独打开原型 2 ↗</a>
+        </div>
+        <div class="pc-frame">
+          <div class="pc-bar">
+            <i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i>
+            <span class="url">商机查价 · 查价复核 / 人工查价复核</span>
+          </div>
+          <div class="pc-viewport">
+            <iframe src="原型-PC端价格复核.html" loading="lazy" title="PC端价格复核原型"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="proto-hint">※ 点击上方页签可切换两个原型；原型为可交互演示（切换渠道优先级分档、展开商品行编辑、复核列表筛选与页签切换均可用）；打印时两个原型会同时展开，完整交互请点击链接在浏览器中打开。</div>
+  </section>
+
+  <footer>商机查价 · 产品规划可视化介绍 ｜ 基于《商机查价产品规划文档》V1.0（规划稿）生成 · 2026-11-16</footer>
+</div>
+</body>
+</html>

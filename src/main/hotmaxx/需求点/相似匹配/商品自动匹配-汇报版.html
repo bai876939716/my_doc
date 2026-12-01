@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商品自动匹配 · 产品规划汇报</title>
+<style>
+  :root{
+    --ink:#1f2430; --muted:#6b7280; --line:#e5e7eb;
+    --blue:#2563eb; --blue-bg:#eff6ff;
+    --purple:#7c3aed; --purple-bg:#f3f0ff;
+    --teal:#0d9488; --teal-bg:#effcf9;
+    --amber:#b45309; --amber-bg:#fff8eb;
+    --pink:#db2777; --pink-bg:#fdf2f8;
+    --green:#15803d; --green-bg:#f0fdf4;
+    --card:#ffffff; --page:#f7f8fa;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+       background:var(--page);color:var(--ink);line-height:1.65;font-size:14px;}
+  .wrap{max-width:860px;margin:0 auto;padding:32px 24px 64px;}
+
+  header{background:var(--card);border:1px solid var(--line);border-radius:16px;
+         padding:36px 40px;margin-bottom:24px;}
+  .tag{display:inline-block;font-size:12px;color:var(--blue);background:var(--blue-bg);
+       border:1px solid #bfdbfe;border-radius:999px;padding:3px 12px;margin-bottom:14px;}
+  h1{font-size:26px;font-weight:600;letter-spacing:.5px;}
+  .sub{color:var(--muted);margin-top:8px;font-size:13px;}
+
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;
+          padding:28px 32px;margin-bottom:24px;}
+  h2{font-size:17px;font-weight:600;margin-bottom:4px;}
+  h2 .num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;
+          border-radius:7px;background:var(--ink);color:#fff;font-size:13px;margin-right:10px;
+          vertical-align:-4px;}
+  .sec-sub{color:var(--muted);font-size:13px;margin-bottom:18px;}
+
+  .cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .pain{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fafbfc;}
+  .pain b{display:block;font-size:13.5px;margin-bottom:4px;}
+  .pain span{font-size:12.5px;color:var(--muted);}
+
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px;}
+  .kpi{border-radius:12px;padding:14px 16px;border:1px solid;}
+  .kpi .v{font-size:20px;font-weight:600;}
+  .kpi .l{font-size:12px;color:var(--muted);margin-top:2px;}
+  .kpi.b{background:var(--blue-bg);border-color:#bfdbfe;color:var(--blue);}
+  .kpi.p{background:var(--purple-bg);border-color:#ddd3fb;color:var(--purple);}
+  .kpi.g{background:var(--green-bg);border-color:#bbf7d0;color:var(--green);}
+
+  .flow{display:flex;align-items:stretch;gap:0;margin:8px 0 4px;}
+  .lvl{flex:1;border-radius:12px;padding:14px 12px;text-align:center;border:1.5px solid;position:relative;}
+  .lvl .no{font-size:11px;opacity:.75;}
+  .lvl .name{font-size:15px;font-weight:600;margin:2px 0 4px;}
+  .lvl .cond{font-size:11.5px;color:var(--muted);line-height:1.45;}
+  .lvl.l1{background:var(--blue-bg);border-color:var(--blue);}
+  .lvl.l1 .name{color:var(--blue);}
+  .lvl.l2{background:var(--teal-bg);border-color:var(--teal);}
+  .lvl.l2 .name{color:var(--teal);}
+  .lvl.l3{background:var(--amber-bg);border-color:var(--amber);}
+  .lvl.l3 .name{color:var(--amber);}
+  .lvl.l4{background:var(--pink-bg);border-color:var(--pink);}
+  .lvl.l4 .name{color:var(--pink);}
+  .chev{display:flex;align-items:center;padding:0 6px;color:#c3c8d1;font-size:18px;}
+  .flownote{font-size:12.5px;color:var(--muted);margin-top:12px;}
+  .flownote b{color:var(--ink);}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{background:#f3f4f6;text-align:left;padding:9px 12px;font-weight:600;
+     border-bottom:1px solid var(--line);white-space:nowrap;}
+  td{padding:9px 12px;border-bottom:1px solid #eef0f3;vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  .pill{display:inline-block;font-size:11.5px;border-radius:999px;padding:2px 10px;white-space:nowrap;}
+  .pill.strong{background:var(--blue-bg);color:var(--blue);border:1px solid #bfdbfe;}
+  .pill.aux{background:#f3f4f6;color:var(--muted);border:1px solid var(--line);}
+
+  .funcs{display:grid;grid-template-columns:1fr;gap:14px;}
+  .func{border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+  .func-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);}
+  .func-h .ico{width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;
+               justify-content:center;color:#fff;font-weight:600;font-size:13px;flex:none;}
+  .func-h b{font-size:14.5px;}
+  .func-h .who{margin-left:auto;font-size:12px;color:var(--muted);}
+  .func-b{padding:14px 16px;font-size:13px;color:#374151;}
+  .mini{background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:10px 12px;
+        margin-top:10px;font-size:12.5px;}
+  .mini .cap{font-size:11.5px;color:var(--muted);margin-bottom:6px;}
+  .chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;}
+  .node{border-radius:8px;padding:5px 12px;border:1px solid var(--line);background:#fff;}
+  .node.hl{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .arr2{color:#c3c8d1;}
+
+  .need{display:inline-block;font-size:11.5px;border-radius:6px;padding:1px 8px;}
+  .need.must{background:#fee2e2;color:#b91c1c;}
+  .need.rec{background:#fef3c7;color:#92400e;}
+  td code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12px;
+          background:#f3f4f6;border:1px solid var(--line);padding:2px 8px;
+          border-radius:6px;color:#374151;white-space:nowrap;}
+
+  /* ---- S1 手机界面示意 ---- */
+  .phone{max-width:392px;margin:16px auto 0;border:1px solid #dfe3e8;
+         border-radius:16px;overflow:hidden;background:#fff;}
+  .appbar{display:flex;align-items:center;justify-content:space-between;
+          padding:10px 14px;background:#f7f8fa;border-bottom:1px solid var(--line);font-size:13px;}
+  .appbar .ab-t{font-weight:600;}
+  .appbar .ab-side{font-size:12px;color:var(--muted);width:36px;}
+  .p-body{padding:12px 14px 14px;}
+  .prod{display:flex;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px;align-items:center;}
+  .thumb{width:36px;height:44px;border-radius:6px;background:#fff7ed;border:1px solid #fde3c4;
+         display:flex;align-items:center;justify-content:center;font-size:11px;color:#b45309;flex:none;}
+  .prod-t{font-size:12.5px;font-weight:500;line-height:1.45;}
+  .copy{display:inline-block;font-size:10px;color:var(--blue);border:1px solid #bfdbfe;
+        background:var(--blue-bg);border-radius:5px;padding:0 5px;margin-left:3px;font-weight:400;}
+  .prod-c{font-size:11px;color:var(--muted);margin-top:3px;}
+  .sec-t2{font-size:12px;color:var(--muted);margin:14px 0 8px;}
+  .sec-t2 b{color:var(--ink);}
+  .grp{display:flex;align-items:center;gap:6px;margin:10px 0 6px;}
+  .g-tag{font-size:10.5px;border-radius:4px;padding:1px 6px;font-weight:500;}
+  .g-tag.same{background:#e8f7ee;color:#15803d;}
+  .g-tag.spu{background:#eee9fe;color:#6d28d9;}
+  .g-tag.spec{background:#fff4e5;color:#b45309;}
+  .g-n{font-size:10.5px;color:var(--muted);}
+  .crow{display:flex;align-items:center;gap:8px;border:1px solid var(--line);
+        border-radius:9px;padding:8px 10px;margin-bottom:6px;background:#fff;}
+  .ch{display:flex;align-items:center;gap:5px;flex:none;}
+  .ch-logo{width:18px;height:18px;border-radius:5px;background:#eef7ee;color:#15803d;
+           font-size:10px;display:flex;align-items:center;justify-content:center;flex:none;}
+  .ch-n{font-size:12px;font-weight:500;}
+  .k{font-size:9.5px;border-radius:3px;padding:0 3px;background:#f3f4f6;color:#6b7280;}
+  .lv{font-size:9.5px;border-radius:3px;padding:0 3px;color:#fff;}
+  .lv5{background:#3b5bdb;}.lv4{background:#4d7cfe;}
+  .crow-p{font-size:11px;color:#4b5563;text-align:right;flex:1;
+          white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .addbtn{border:1px dashed #c3c8d1;border-radius:9px;padding:9px;text-align:center;
+          font-size:12px;color:var(--blue);margin-top:8px;}
+  .ph-note{font-size:10.5px;color:#9ca3af;line-height:1.6;margin-top:10px;}
+
+  /* ---- S2 属性拆分表单示意 ---- */
+  .fbox{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fcfcfd;margin-top:16px;}
+  .flabel{font-size:11.5px;color:#374151;margin-bottom:6px;}
+  .flabel .req{color:#dc2626;margin-right:2px;}
+  .flabel .hint{color:#9ca3af;font-size:10.5px;margin-left:5px;font-weight:400;}
+  .finput{border:1px solid #cbd5e1;border-radius:8px;background:#fff;padding:9px 11px;
+          font-size:12.5px;display:flex;justify-content:space-between;align-items:center;}
+  .fclr{color:#cbd5e1;font-size:11px;}
+  .frow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;}
+  .fnote{font-size:11px;color:#6b7280;margin-top:14px;}
+  .fcell{background:#fff;border:1px solid #dbe3ea;border-radius:8px;padding:7px 9px;
+         font-size:11.5px;color:#374151;display:flex;justify-content:space-between;
+         align-items:center;gap:6px;min-height:32px;}
+  .fcell.auto{border-color:#c4b5fd;background:#faf8ff;}
+  .fcell.muted{color:#b0b7c3;}
+  .caret{color:#9ca3af;font-size:9px;flex:none;}
+  .fgrp{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;
+        margin-top:18px;padding-top:16px;border-top:1px dashed #e5e7eb;}
+  .fg .gl{font-size:11.5px;color:#374151;margin-bottom:6px;}
+  .fg .gl .req{color:#dc2626;margin-right:2px;}
+  .fg .gh{font-size:10px;color:#9ca3af;margin-top:5px;line-height:1.5;}
+  .auto-badge{display:inline-block;font-size:10px;color:#7c3aed;background:var(--purple-bg);
+              border:1px solid #ddd3fb;border-radius:4px;padding:0 5px;margin-left:6px;font-weight:400;}
+
+  /* ---- S3 价格带示意图 ---- */
+  .pb{margin-top:16px;position:relative;padding:4px 0 46px;}
+  .pb-title{font-size:12px;color:#374151;font-weight:500;margin-bottom:10px;}
+  .pb-row{display:grid;grid-template-columns:74px 1fr 108px;align-items:center;height:38px;}
+  .pb-lab{font-size:11.5px;font-weight:500;}
+  .pb-track{position:relative;height:38px;}
+  .pb-bar{position:absolute;top:8px;height:22px;border-radius:11px;border:1.5px solid;}
+  .pb-bar.s{background:#e9f9ef;border-color:#34a853;}
+  .pb-bar.a{background:#eef2ff;border-color:#5b6ff0;}
+  .pb-bar.b{background:#fdf0e3;border-color:#e08a3c;}
+  .pb-bar.c{background:#f1f2f4;border-color:#9ca3af;}
+  .pb-val{font-size:10px;color:#4b5563;line-height:1.3;padding-left:8px;}
+  .pb-val b{font-weight:500;color:#374151;}
+  .pb-axis{position:absolute;left:74px;right:108px;bottom:26px;height:1px;background:#e5e7eb;}
+  .pb-tick{position:absolute;bottom:26px;width:1px;height:5px;background:#d1d5db;}
+  .pb-tlab{position:absolute;bottom:6px;font-size:10.5px;color:#9ca3af;transform:translateX(-50%);}
+  .pb-base{position:absolute;top:12px;bottom:48px;border-left:1.5px dashed #ef4444;}
+  .pb-own{position:absolute;bottom:2px;transform:translateX(-50%);background:#fdeaea;color:#b91c1c;
+          font-size:10.5px;padding:2px 9px;border-radius:999px;border:1px solid #fbcaca;white-space:nowrap;}
+  .pb-insight{margin-top:8px;font-size:11.5px;color:#374151;background:#fafbfc;
+              border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:0 8px 8px 0;padding:8px 12px;}
+  footer{color:var(--muted);font-size:12px;text-align:center;margin-top:8px;}
+
+  @media (max-width:640px){
+    .wrap{padding:16px 12px 48px;}
+    section,header{padding:20px 18px;}
+    .cards3,.kpis{grid-template-columns:1fr;}
+    .flow{flex-direction:column;}
+    .chev{transform:rotate(90deg);justify-content:center;}
+    .frow,.fgrp{grid-template-columns:repeat(2,1fr);gap:10px;}
+    .pb-row{grid-template-columns:52px 1fr 72px;height:36px;}
+    .pb-axis{left:52px;right:72px;}
+    .pb-base,.pb-own{left:calc(52px + (100% - 124px) * 0.375)!important;}
+    .pb-tick,.pb-tlab{display:none;}
+    .pb-insight{font-size:11px;}
+  }
+  @media print{
+    body{background:#fff;}
+    section,header{border-color:#ddd;page-break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="tag">产品规划 · 汇报版 V0.2</span>
+    <h1>商品自动匹配</h1>
+    <div class="sub">自动完成内部商品与外部渠道商品的匹配，替代人工逐条比对 —— 2026-11-19</div>
+  </header>
+
+  <section>
+    <h2><span class="num">1</span>背景与产品目标</h2>
+    <div class="sec-sub">人工匹配慢、标准不一、跟不上上新节奏</div>
+    <div class="cards3">
+      <div class="pain"><b>耗时长、成本高</b><span>商品量大，外部命名不规范，逐条人工比对费时费力</span></div>
+      <div class="pain"><b>标准不统一</b><span>不同录入员口径不一致，匹配质量参差</span></div>
+      <div class="pain"><b>跟不上上新</b><span>商品高频上新，人工匹配存在滞后</span></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi b"><div class="v">≤1 秒</div><div class="l">单商品匹配耗时（人工 X 分钟 → 秒级）</div></div>
+      <div class="kpi p"><div class="v">≥70% → 90%</div><div class="l">自动匹配成功率（MVP → 成熟期）</div></div>
+      <div class="kpi g"><div class="v">≥95%</div><div class="l">同品 / 同 SPU 级匹配准确率</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span>四级匹配规则与优先级</h2>
+    <div class="sec-sub">按优先级依次匹配，命中高级别后仍返回低级别结果，并携带级别标签</div>
+    <div class="flow">
+      <div class="lvl l1"><div class="no">优先级 ①</div><div class="name">同品</div>
+        <div class="cond">品牌、品名、规格、单位、包装、口味完全一致，产地与系列名不冲突</div></div>
+      <div class="chev">›</div>
+      <div class="lvl l2"><div class="no">优先级 ②</div><div class="name">同 SPU</div>
+        <div class="cond">同款商品，仅包装形式 / 规格组合不同（箱装 ↔ 提装）</div></div>
+      <div class="chev">›</div>
+      <div class="lvl l3"><div class="no">优先级 ③</div><div class="name">同品不同规格</div>
+        <div class="cond">品牌、品名、口味、系列一致，仅规格数值不同，需换算单位价格</div></div>
+      <div class="chev">›</div>
+      <div class="lvl l4"><div class="no">优先级 ④</div><div class="name">相似品</div>
+        <div class="cond">同品类可替代商品，品牌 / 口味 / 系列存在差异，输出相似度得分</div></div>
+    </div>
+    <div class="flownote"><b>辅助约束：</b>相似品匹配叠加价格带过滤（差异过大降权）；同级内按「属性一致项 > 语义相似度 > 价格接近度」排序；可配置仅返回竞品品牌。</div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span>商品基础属性体系</h2>
+    <div class="sec-sub">8 项基础属性，分为强匹配属性与辅助属性，均需归一化处理</div>
+    <table>
+      <tr><th>属性</th><th>类别</th><th>归一化要求</th></tr>
+      <tr><td>品牌</td><td><span class="pill strong">强匹配</span></td><td>品牌别名库（可口可乐 / Coca-Cola 归一）</td></tr>
+      <tr><td>品名</td><td><span class="pill strong">强匹配</span></td><td>去营销词、繁简大小写统一、别名映射</td></tr>
+      <tr><td>规格</td><td><span class="pill strong">强匹配</span></td><td>解析为「数值 + 标准单位」（330ml、24 罐）</td></tr>
+      <tr><td>单位</td><td><span class="pill strong">强匹配</span></td><td>量纲字典，支持跨单位换算</td></tr>
+      <tr><td>包装</td><td><span class="pill strong">强匹配</span></td><td>包装形态枚举（箱 / 瓶 / 袋 / 散装）</td></tr>
+      <tr><td>口味</td><td><span class="pill strong">强匹配</span></td><td>口味枚举 + 别名词典</td></tr>
+      <tr><td>产地</td><td><span class="pill aux">辅助</span></td><td>国家 / 地区标准化</td></tr>
+      <tr><td>系列名</td><td><span class="pill aux">辅助</span></td><td>系列别名词典（零度 / 无糖）</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span>三大功能与使用场景</h2>
+    <div class="sec-sub">输入指定商品，系统依次完成属性拆分、分级匹配与价格带判断</div>
+    <div class="funcs">
+
+      <div class="func">
+        <div class="func-h"><span class="ico" style="background:var(--blue)">S1</span><b>商品属性拆分：减少人工运营录入</b>
+          <span class="who">典型用户：商品录入、数据治理</span></div>
+        <div class="func-b">输入指定商品，系统自动拆分并回填 8 项核心属性（品牌、品名、口味、规格、单位、包装、产地、系列），运营只需核对修正，无需逐字段手工填写。
+          <div class="fbox">
+            <div class="flabel"><span class="req">*</span>商品名称<span class="hint">品牌名+商品名称+口味/香型等+含量+含量单位，不要带括号、空格，需写简体字</span></div>
+            <div class="finput"><span>上好佳田园薯片老干妈风味豆豉味40g</span><span class="fclr">✕</span></div>
+
+            <div class="fnote">系统拆分结果<span class="auto-badge">已自动回填 · 可下拉修正</span></div>
+            <div class="frow">
+              <div class="fcell auto"><span>oishi/上好佳</span><span class="caret">▼</span></div>
+              <div class="fcell auto"><span>田园薯片</span><span class="caret">▼</span></div>
+              <div class="fcell auto"><span>老干妈风味豆豉味</span><span class="caret">▼</span></div>
+              <div class="fcell muted"><span>功能</span><span class="caret">▼</span></div>
+              <div class="fcell muted"><span>加工工艺/系列/其他</span><span class="caret">▼</span></div>
+              <div class="fcell auto"><span>40</span></div>
+              <div class="fcell auto"><span>克</span><span class="caret">▼</span></div>
+            </div>
+
+            <div class="fgrp">
+              <div class="fg">
+                <div class="gl"><span class="req">*</span>品牌<span class="auto-badge">自动提取</span></div>
+                <div class="fcell"><span>oishi/上好佳</span><span class="caret">▼</span></div>
+                <div class="gh">需要与包装上的品牌完全一致</div>
+              </div>
+              <div class="fg">
+                <div class="gl"><span class="req">*</span>品牌等级</div>
+                <div class="fcell"><span>A</span><span class="caret">▼</span></div>
+                <div class="gh">决定渠道等级与价格带比较基准</div>
+              </div>
+              <div class="fg">
+                <div class="gl"><span class="req">*</span>含量</div>
+                <div class="fcell"><span>40</span></div>
+                <div class="gh">含赠品内的总含量，如 10*5 填 50，不含单位</div>
+              </div>
+              <div class="fg">
+                <div class="gl"><span class="req">*</span>含量单位</div>
+                <div class="fcell"><span>克</span><span class="caret">▼</span></div>
+                <div class="gh">与包装和商品名的单位保持一致</div>
+              </div>
+            </div>
+          </div></div>
+      </div>
+
+      <div class="func">
+        <div class="func-h"><span class="ico" style="background:var(--purple)">S2</span><b>商品匹配查询：按优先级返回渠道商品</b>
+          <span class="who">典型用户：采购、比价运营</span></div>
+        <div class="func-b">输入指定商品，系统按「同品 → 同 SPU → 同品不同规格 → 相似品」的优先级，分组返回可比的渠道商品及信息，每条附渠道名称、渠道类型、渠道等级与匹配级别标签。
+          <div class="phone">
+            <div class="appbar"><span class="ab-side">‹</span><span class="ab-t">商品查价</span><span class="ab-side" style="text-align:right">记录</span></div>
+            <div class="p-body">
+              <div class="prod">
+                <div class="thumb">茶饮</div>
+                <div>
+                  <div class="prod-t">三得利乌龙茶无糖原味茶饮料 1.25L<span class="copy">复制</span></div>
+                  <div class="prod-c">条码 6972549660110</div>
+                </div>
+              </div>
+
+              <div class="sec-t2"><b>可比商品及查价渠道指引</b> 共 4 条</div>
+
+              <div class="grp"><span class="g-tag same">同品</span><span class="g-n">2 条</span></div>
+              <div class="crow">
+                <div class="ch"><span class="ch-logo">七</span><span class="ch-n">七鲜</span>
+                  <span class="k">020</span><span class="lv lv5">等级 5</span></div>
+                <div class="crow-p">三得利乌龙茶 1.25L</div>
+              </div>
+              <div class="crow">
+                <div class="ch"><span class="ch-logo">象</span><span class="ch-n">小象超市</span>
+                  <span class="k">ka</span><span class="lv lv4">等级 4</span></div>
+                <div class="crow-p">三得利乌龙茶饮料 1.25L</div>
+              </div>
+
+              <div class="grp"><span class="g-tag spu">同 SPU</span><span class="g-n">1 条</span></div>
+              <div class="crow">
+                <div class="ch"><span class="ch-logo">盒</span><span class="ch-n">盒马鲜生</span>
+                  <span class="k">ka</span><span class="lv lv4">等级 4</span></div>
+                <div class="crow-p">三得利 茉莉乌龙茶饮料(无糖) 1.25L</div>
+              </div>
+
+              <div class="grp"><span class="g-tag spec">同品不同规格</span><span class="g-n">1 条</span></div>
+              <div class="crow">
+                <div class="ch"><span class="ch-logo">象</span><span class="ch-n">小象超市</span>
+                  <span class="k">ka</span><span class="lv lv4">等级 4</span></div>
+                <div class="crow-p">三得利 无糖乌龙茶饮料箱装 1.25L</div>
+              </div>
+
+              <div class="addbtn">＋ 新增商品</div>
+              <div class="ph-note">查价指引：点击商品行展开价格录入；规格系数默认为 1，箱装等多件商品需换算填写；建议上传价格截图留证。</div>
+            </div>
+          </div></div>
+      </div>
+
+      <div class="func">
+        <div class="func-h"><span class="ico" style="background:var(--teal)">S3</span><b>单位价格带折算与判断：无相似品时的兜底</b>
+          <span class="who">典型用户：价格分析、定价决策</span></div>
+        <div class="func-b">对无相似品的商品，按规格换算为统一单位价格（元 / 100g、元 / L、元 / 件），并与各等级同品的价格带对比，判断本品处于哪一价格区间、是否具备竞争力。
+          <div class="pb">
+            <div class="pb-title">同品价格带（平均规格换算后 · 元） vs 本品</div>
+
+            <div class="pb-row">
+              <div class="pb-lab" style="color:#1a7f45">S级同品</div>
+              <div class="pb-track">
+                <div class="pb-bar s" style="left:61.25%;width:20%"></div>
+              </div>
+              <div class="pb-val"><b>¥8.9–10.5</b><br>均 9.6</div>
+            </div>
+            <div class="pb-row">
+              <div class="pb-lab" style="color:#4054d6">A级同品</div>
+              <div class="pb-track">
+                <div class="pb-bar a" style="left:43.75%;width:16.25%"></div>
+              </div>
+              <div class="pb-val"><b>¥7.5–8.8</b><br>均 8.1</div>
+            </div>
+            <div class="pb-row">
+              <div class="pb-lab" style="color:#b45309">B级同品</div>
+              <div class="pb-track">
+                <div class="pb-bar b" style="left:27.5%;width:15%"></div>
+              </div>
+              <div class="pb-val"><b>¥6.2–7.4</b><br>均 6.8</div>
+            </div>
+            <div class="pb-row">
+              <div class="pb-lab" style="color:#6b7280">C级同品</div>
+              <div class="pb-track">
+                <div class="pb-bar c" style="left:10%;width:16.25%"></div>
+              </div>
+              <div class="pb-val"><b>¥4.8–6.1</b><br>均 5.5</div>
+            </div>
+
+            <div class="pb-axis"></div>
+            <div class="pb-tick" style="left:calc(74px + (100% - 182px) * 0.125)"></div>
+            <div class="pb-tick" style="left:calc(74px + (100% - 182px) * 0.625)"></div>
+            <div class="pb-tick" style="left:calc(74px + (100% - 182px) * 0.875)"></div>
+            <div class="pb-tlab" style="left:calc(74px + (100% - 182px) * 0.125)">¥5</div>
+            <div class="pb-tlab" style="left:calc(74px + (100% - 182px) * 0.625)">¥9</div>
+            <div class="pb-tlab" style="left:calc(74px + (100% - 182px) * 0.875)">¥11</div>
+            <div class="pb-base" style="left:calc(74px + (100% - 182px) * 0.375)"></div>
+            <div class="pb-own" style="left:calc(74px + (100% - 182px) * 0.375)">本品 ¥7.0（换算）</div>
+          </div>
+          <div class="pb-insight">判断结果：本品折算价 ¥7.0 落在 B 级同品价格带（¥6.2–7.4）内偏下位置，低于 A 级与 S 级同品区间 —— 即无相似品可对标时，仍可据此判断本品处于中端偏低价位，存在向上调价空间；若要抢占低价心智，则需对齐 C 级同品区间。</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">5</span>技术方案概述</h2>
+    <div class="sec-sub">规则引擎保证精确匹配的确定性，向量检索解决相似品的模糊召回</div>
+    <div class="chain">
+      <span class="node">输入商品</span><span class="arr2">→</span>
+      <span class="node">属性提取</span><span class="arr2">→</span>
+      <span class="node hl">规则引擎<br>①②③级精确比对</span><span class="arr2">→</span>
+      <span class="node hl">向量检索<br>④级相似品召回</span><span class="arr2">→</span>
+      <span class="node">精排打分</span><span class="arr2">→</span>
+      <span class="node">分组输出</span>
+    </div>
+    <table style="margin-top:16px">
+      <tr><th style="width:180px">模块</th><th>方案</th></tr>
+      <tr><td>属性提取</td><td>规则词典（品牌 / 单位 / 口味库）+ 语义抽取兜底，人工修正回流</td></tr>
+      <tr><td>①②③级精确匹配</td><td>结构化属性精确比对 + 归一化词典（确定性规则引擎）</td></tr>
+      <tr><td>④级相似品召回</td><td>标题+属性拼接文本向量化 → 向量检索 Top-K，叠加品类 / 价格带过滤</td></tr>
+      <tr><td>相似品精排</td><td>属性对齐计分 + 语义相似度 + 价格接近度加权，可引入 LLM 二次确认</td></tr>
+      <tr><td>置信度与兜底</td><td>各级输出置信度，低置信结果进入人工审核队列并回流优化</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="num">6</span>数据准备</h2>
+    <div class="sec-sub">主数据齐备即可启动，标注集用于阈值调优与效果验证</div>
+    <table>
+      <tr><th>数据</th><th>底表</th><th>用途</th><th style="width:110px">必要性</th></tr>
+      <tr><td>内部商品主数据（ID、标题、8 项属性、价格）</td><td><code>htm_ods.ods_eb_crm_good</code></td><td>匹配底库</td><td><span class="need must">必需</span></td></tr>
+      <tr><td>外部渠道商品数据（标题、价格、渠道来源）</td><td><code>htm_app.ads_bigdata_push_channel_price_total</code></td><td>匹配对象</td><td><span class="need must">必需</span></td></tr>
+      <tr><td>品牌 / 单位 / 口味 / 系列别名库</td><td><code>htm_ods.ods_eb_crm_good</code></td><td>属性归一化</td><td><span class="need must">必需</span></td></tr>
+      <tr><td>品类树</td><td><code>htm_ods.ods_eb_crm_good</code></td><td>相似品召回范围约束</td><td><span class="need must">必需</span></td></tr>
+      <tr><td>人工标注匹配对（≥200 对，覆盖各匹配级别）</td><td><code>htm_app.ads_bigdata_push_channel_price_total</code></td><td>阈值调优、效果评测</td><td><span class="need rec">建议</span></td></tr>
+    </table>
+  </section>
+
+  <footer>商品自动匹配 · 产品规划汇报 · 基于《商品自动匹配-产品规划文档》V0.2（原「同品不同规则」已统一为「同品不同规格」）</footer>
+</div>
+</body>
+</html>
