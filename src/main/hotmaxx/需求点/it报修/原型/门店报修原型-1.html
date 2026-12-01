@@ -303,15 +303,11 @@ body{background:#e6e6e6}
 .imgtoggles{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;margin-top:4px;font-size:11px;color:#795740}
 .imgtoggles label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}
 .imgtoggles input{width:13px;height:13px;margin:0;accent-color:#ee8745}
-/* 「找不到？」放进「报修类别」行里（2026-11-30）：类别名后面「?」小圆圈 +「找不到？」，位置同「设备序列号」行首的「?」；不单独占一行、不带 ›；
-   小圆圈灰色（同序列号那个）、文字橙色表示能点；类别值可缩出省略号，标签和按钮不缩 */
+/* 「找不到？」放进「报修类别」行里（2026-11-30 定位置；2026-12-01 去掉「?」小圆圈，只留文字）：类别名后面橙色小字，不单独占一行、不带 ›；
+   类别值可缩出省略号，标签和按钮不缩 */
 .catrow>label,.catrow .cathintbtn{flex-shrink:0}
 .catrow .pickvalue{max-width:none;min-width:0}
-.catrow .cathintbtn{display:inline-flex;align-items:center;gap:4px}
-.catrow .cathintbtn i{display:inline-grid;place-items:center;width:17px;height:17px;border:1px solid #ccc;border-radius:50%;
-  font-size:10px;line-height:1;color:#888;font-style:normal}
-.catrow .pickvalue+.cathintbtn{margin-left:12px}   /* 对比用：行尾文字那种 */
-.hintseg{display:inline-flex;gap:4px}.hintseg button{padding:2px 9px;border:1px solid #f0dccd;border-radius:11px;background:#fff;font-size:11px;line-height:16px;color:#795740}.hintseg button.on{background:#ee8745;border-color:#ee8745;color:#fff}
+.catrow .cathintbtn{margin-left:4px}   /* 加上 .frow 的 gap 5px，文字离类别名 9px */
 .srp{margin:12px 0 4px;font-size:13px;line-height:1.6}
 .srlist{margin:4px 0 10px;padding-left:20px;font-size:13px;line-height:1.9}
 .srnote{margin:0 0 4px;font-size:12px;line-height:1.6;color:#8f8f8f}
@@ -337,13 +333,6 @@ body{background:#e6e6e6}
       <button type="button" onclick="demoSn('电脑')">电脑 ›</button>
       <button type="button" onclick="demoSn('手机')">手机 ›</button>
       <button type="button" onclick="demoSn('显示器')">显示器 ›</button>
-    </div>
-    <div class="demorow"><span>「找不到？」样式（报修类别行内）</span>
-      <span class="hintseg" id="hintseg">
-        <button type="button" class="on" onclick="setHintPos(0,this)">? + 文字</button>
-        <button type="button" onclick="setHintPos(1,this)">只有 ?</button>
-        <button type="button" onclick="setHintPos(2,this)">行尾文字</button>
-      </span>
     </div>
     <div class="imgtoggles"><span>示例图放哪（已定都放，开关看对比）</span>
       <label><input type="checkbox" checked onchange="setImgOn('card',this)">卡上小图</label>
@@ -811,12 +800,8 @@ $('input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.is
 const frow=(label,html,req)=>'<div class="frow'+(/设备序列号/.test(label)?' snrow':'')+(/报修类别/.test(label)?' catrow':'')+'"><label '+(req?'class="req"':'')+'>'+label+'</label>'+html+'</div>';
 const pickRow=(label,value,fn)=>'<button type="button" aria-label="'+label+'" class="pickvalue '+(value?'':'empty')+'" onclick="'+fn+'">'+esc(value||'请选择')+' <span aria-hidden="true">›</span></button>';
 const isFormIT=()=>fd.group===IT&&!!fd.leaf;
-/* 门店自修提示（2026-11-27 评审；11-30 改位置）：「找不到？」放进「报修类别」行里，不单独占一行、不带 ›；提示只放这一处，选择器底部不放。
-   HINT_POS：0 = 类别名后面「?」小圆圈 +「找不到？」（位置同序列号行首的「?」，默认）/ 1 = 只有「?」/ 2 = 行尾「找不到？」文字（对比用），左栏可切。选择器里不列门店自修的 4 项 */
-let HINT_POS=0;
-const catHint=()=>HINT_POS===2?'':'<button type="button" class="textbtn cathintbtn" aria-label="找不到类别？点开看说明" onclick="selfRepairModal()"><i aria-hidden="true">?</i>'+(HINT_POS===0?'找不到？':'')+'</button>';
-const cathint=()=>HINT_POS===2?'<button type="button" class="textbtn cathintbtn" onclick="selfRepairModal()">找不到？</button>':'';
-function setHintPos(i,btn){HINT_POS=i;document.querySelectorAll('#hintseg button').forEach(b=>b.classList.toggle('on',b===btn));form()}
+/* 门店自修提示（2026-11-27 评审；11-30 改位置；12-01 去掉「?」小圆圈）：「找不到？」文字放在「报修类别」名称后面，不单独占一行、不带 ›；提示只放这一处，选择器底部不放。选择器里不列门店自修的 4 项 */
+const catHint='<button type="button" class="textbtn cathintbtn" aria-label="找不到类别？点开看说明" onclick="selfRepairModal()">找不到？</button>';
 function selfRepairModal(){modal('这些需要门店自修','<p class="srp">下面这些不在报修范围里，门店自己处理就行，不用报单：</p><ul class="srlist">'+Object.keys(SELF_REPAIR).map(k=>'<li>'+esc(k)+'</li>').join('')+'</ul><p class="srnote">报修类别里不再列这几项。</p><div class="actions"><button type="button" class="primary full" data-close>知道了</button></div>')}
 function form(){
  $('err').textContent='';
@@ -826,7 +811,7 @@ function form(){
   (nf?'<span class="fval">已标记找不到，运维协助核对</span>':'<input class="plaininput sninput" aria-label="设备序列号" maxlength="40" placeholder="请填写设备序列号" value="'+esc(fd.sn)+'" oninput="fd.sn=this.value">')+
   '<button type="button" class="textbtn" style="margin-left:12px" onclick="toggleSnNF()">'+(nf?'取消标记':'找不到')+'</button>',true):'';
  $('traditional').innerHTML='<section class="sheetcard"><h2>基础信息</h2>'+
-  frow('门店名称',val(store))+frow('报修类别',catHint()+pickRow('报修类别',path,'pickCategory()')+cathint(),true)+sn+
+  frow('门店名称',val(store))+frow('报修类别',catHint+pickRow('报修类别',path,'pickCategory()'),true)+sn+
   frow('报修人员',val(reporter))+frow('报修日期',val(today().replaceAll('-','/')))+
   '<div class="field describe"><label for="description" class="req">描述具体故障</label><div class="writing"><textarea id="description" maxlength="100" placeholder="请描述故障现象、发生时间、影响范围等…" oninput="setDesc(this)">'+esc(fd.desc)+'</textarea><div class="counter"><span id="count">'+fd.desc.length+'</span>/100</div></div></div>'+
   '<div class="field photoField"><label class="req">现场照片(3MB以内)</label><div class="thumbset">'+fd.photos.map((n,i)=>'<div class="phototile">'+(previews.has(n)?'<img alt="'+esc(n)+'" src="'+esc(previews.get(n))+'">':'<span>'+esc(n)+'</span>')+'<button type="button" aria-label="移除照片" onclick="fd.photos.splice('+i+',1);form()">×</button></div>').join('')+

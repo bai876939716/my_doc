@@ -1,9 +1,2 @@
-查看 Pod 名称
-kubectl -n python get pods
-
-kubectl -n python logs -f dev-python-provider-agent-server-center-7d4dddff56-l6tzw --tail=200
-
-
-中间层 java 服务
-kubectl logs -n dev deploy/dev-java-provider-biz-ai-middle -f --tail=50
-
+kubectl logs -n python deploy/dev-python-provider-agent-server-center -f --tail=100 | awk -F'#@#' '{m=$11; sub(/\\n.*/,"",m); print substr($3,12), $4, $8, "|", substr(m,1,120); fflush()}'
+kubectl logs -n python deploy/dev-python-provider-agent-server-center --tail=3000 | awk -F'#@#' '{m=$11; sub(/\\n.*/,"",m); print substr($3,12), $4, $8, "|", substr(m,1,120); fflush()}' | grep 未处理异常
