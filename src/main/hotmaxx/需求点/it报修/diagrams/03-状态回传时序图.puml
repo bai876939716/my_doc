@@ -1,0 +1,53 @@
+@startuml 03-状态回传时序图
+!theme plain
+skinparam backgroundColor #FAFAFA
+skinparam defaultFontName "PingFang SC,Microsoft YaHei,Arial"
+skinparam ArrowColor #607D8B
+skinparam ParticipantBorderColor #90A4AE
+skinparam LifeLineBorderColor #B0BEC5
+skinparam NoteBackgroundColor #FFFDE7
+skinparam NoteBorderColor #E0C96B
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 340
+
+title
+门店报修 · 状态怎么从明道云回到 App 报修记录（IT 单，2026-12-02 定稿）
+end title
+
+actor "运维" as ops
+participant "hotshop App" as app
+participant "AgentServerCenter\n（表单路径是 shopApp，落库同一步）" as agent
+participant "明道云「IT报修」表" as mdy
+participant "provider-data-sync" as ds
+participant "provider-base-shop-manager\n+ 本地库 work_order" as bsm
+
+== 建单：两边各落一份 ==
+
+app -> agent : ① 确认单
+agent -> mdy : ② 新建行，状态 = 待审核
+agent -> bsm : ③ submitShopReportWorkOrder\n（单号、rowId，状态文字 mdyStatus = 待审核）
+bsm -> bsm : insert work_order（码 = 0 待处理）\n状态文字存进 redundant_json_data
+
+== 运维手动改状态：每改一次，回传一次 ==
+
+ops -> mdy : ④ 改「报修单状态」\n（待维修 / 费用协商中 / 已完结 / 被驳回 / 已取消）
+mdy -> ds : ⑤ 「状态字段变更」工作流\nPOST /sync/mingdao/callback/itReport\n（rowId + 状态文字 + 操作人）
+ds -> bsm : ⑥ 按 Nacos 配置原样转发\nPOST /sync/workOrder/itReportStatus【新接口】
+bsm -> bsm : ⑦ 按 rowId 找单：状态文字 → 码（0 / 1 / 2 / 10 / 25）\n存文字；已完结 / 已取消 / 被驳回标完结
+
+note right of bsm
+  被驳回改回待维修 = 再走一遍 ④–⑦
+end note
+
+== 门店看记录：只读本地库 ==
+
+app -> bsm : ⑧ shopReportPageList / shopReportDetail
+bsm --> app : ⑨ 记录 + 状态文字\n（有存文字就显示它，没有回退枚举文案）
+app -> app : 显示 待审核 / 待维修 / 费用协商中 / 被驳回 / 已取消 / 已完结
+
+note over ds,bsm #FFFDE7
+  data-sync 不改代码（通用转发口，只加 Nacos 配置）；
+  base-shop-manager 只加一个接口 + 两处"有文字优先显示"；
+  App 不改代码
+end note
+@enduml

@@ -1,0 +1,67 @@
+@startuml 02-报修数据流向图
+!theme plain
+skinparam backgroundColor #FAFAFA
+skinparam defaultFontName "PingFang SC,Microsoft YaHei,Arial"
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #90A4AE
+skinparam ActivityDiamondBackgroundColor #FFFDE7
+skinparam ActivityDiamondBorderColor #E0C96B
+skinparam ArrowColor #607D8B
+skinparam NoteBackgroundColor #FFFDE7
+skinparam NoteBorderColor #E0C96B
+skinparam swimlane {
+  BorderColor #90A4AE
+  TitleFontSize 14
+}
+
+title
+门店报修 · 数据流向（IT 单写新表「IT报修」）  泳道 = 谁 / 哪个系统
+end title
+
+|Agent|
+|App|
+|明道云|
+|落库系统|
+
+|App|
+start
+if (哪个入口？) then (App 表单)
+  :门店提交报修;
+else (Agent AI 对话)
+  |Agent|
+  :AI 对话建单;
+endif
+
+|明道云|
+:新建报修单
+IT →「IT报修」表（新）
+其他 →「门店报修」表;
+
+|落库系统|
+:本地库新增记录
+（状态文字 = 待审核）;
+note right
+  两条入口都落同一个本地库，
+  App 报修记录同一个入口能查到 IT 单和普通单
+end note
+
+|明道云|
+:运维手动改报修单状态
+（审核 = 给不给供应商）;
+note right
+  待维修 / 费用协商中 / 已完结 / 被驳回 / 已取消
+  每改一次，下面的回传跑一次
+end note
+
+|落库系统|
+:同步更新本地状态
+（明道云字段变更触发，经 data-sync 转发）;
+
+|App|
+:门店查报修记录 / 状态;
+note right
+  App 只读本地库，不读明道云；
+  明道云改了状态但没回调，App 里就不变
+end note
+stop
+@enduml

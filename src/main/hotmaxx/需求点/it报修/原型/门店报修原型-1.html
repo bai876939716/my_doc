@@ -731,7 +731,7 @@ function editField(f){
 /* ---------- 提交 ---------- */
 function submitOrder(){if(st!=='confirm')return;orderNo=newOrderNo();st='done';
  document.querySelectorAll('#messages .confirmwrap').forEach(n=>n.classList.add('stale'));
- push(node('msg','<div class="avatar">✦</div><div class="bubble"><div class="success"><div class="success-icon">✓</div><h3>报修提交成功</h3><div class="number">报修单号<br><strong>'+orderNo+'</strong></div><span class="pill doing">'+(isIT()?'待运维审核':'已提交 / 待派单')+'</span><p style="margin-top:12px;font-size:12px;color:#8f8f8f">可在报修记录查看处理进度</p><div class="actions" style="justify-content:center"><button type="button" class="primary" data-act="viewOrder">📋 查看报修记录</button><button type="button" class="outline" data-act="again" style="margin-left:8px">＋ 再修一单</button></div></div></div>'));
+ push(node('msg','<div class="avatar">✦</div><div class="bubble"><div class="success"><div class="success-icon">✓</div><h3>报修提交成功</h3><div class="number">报修单号<br><strong>'+orderNo+'</strong></div><span class="pill doing">'+(isIT()?'待审核':'已提交 / 待派单')+'</span><p style="margin-top:12px;font-size:12px;color:#8f8f8f">可在报修记录查看处理进度</p><div class="actions" style="justify-content:center"><button type="button" class="primary" data-act="viewOrder">📋 查看报修记录</button><button type="button" class="outline" data-act="again" style="margin-left:8px">＋ 再修一单</button></div></div></div>'));
  ui('done')}
 
 /* ---------- 点选分发 ---------- */
@@ -813,7 +813,7 @@ function missingForm(){
  if(!/^1[3-9]\d{9}$/.test(fd.phone))return '有效的 11 位联系电话';
  return ''}
 function sendForm(){const err=missingForm();if(err){$('err').textContent='请补充'+err;return}fdReset=true;showPage('result')}
-function renderResult(){$('resultBody').innerHTML='<div class="fields success"><div class="success-icon">✓</div><h3>报修提交成功</h3><div class="number">报修单号<br><strong>'+newOrderNo()+'</strong></div><span class="pill doing">'+(fd.group===IT?'待运维审核':'已提交 / 待派单')+'</span><div class="actions" style="justify-content:center"><button type="button" class="primary" onclick="toast(\'跳转「报修记录」页（App 原生页面，不在本原型范围）\')">查看报修记录</button><button type="button" class="outline" onclick="showPage(\'home\')" style="margin-left:8px">回到服务助手</button></div></div>';
+function renderResult(){$('resultBody').innerHTML='<div class="fields success"><div class="success-icon">✓</div><h3>报修提交成功</h3><div class="number">报修单号<br><strong>'+newOrderNo()+'</strong></div><span class="pill doing">'+(fd.group===IT?'待审核':'已提交 / 待派单')+'</span><div class="actions" style="justify-content:center"><button type="button" class="primary" onclick="toast(\'跳转「报修记录」页（App 原生页面，不在本原型范围）\')">查看报修记录</button><button type="button" class="outline" onclick="showPage(\'home\')" style="margin-left:8px">回到服务助手</button></div></div>';
  if(fdReset){fd={group:'',leaf:'',desc:'',photos:[],sn:'',snState:'',phone:''};fdReset=false}}
 
 showPage('home');

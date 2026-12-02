@@ -1,0 +1,42 @@
+@startuml 04-IT报修状态图
+!theme plain
+skinparam backgroundColor #FAFAFA
+skinparam defaultFontName "PingFang SC,Microsoft YaHei,Arial"
+skinparam ArrowColor #607D8B
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #90A4AE
+}
+
+title
+「IT报修」表状态（2026-12-02 定稿）  运维在明道云手动改，每改一次回传一次
+end title
+
+state "待审核" as S1
+state "待维修" as S2
+state "费用协商中" as S3
+state "已完结" as S4
+state "被驳回" as S5
+state "已取消" as S6
+
+[*] --> S1 : 门店提交
+S1 --> S2 : 给供应商
+S1 --> S5 : 不给：信息不符 / 非门店设备 / 超 3 年
+S1 --> S4 : 远程解决
+S2 --> S3 : 要门店出钱
+S3 --> S2 : 门店同意
+S2 --> S4 : 供应商修好
+S5 --> S2 : 门店补了信息，改回
+S1 --> S6 : 门店不修了 / 重复单
+S2 --> S6 : 门店不修了 / 重复单
+S3 --> S6 : 门店不修了
+
+S4 --> [*]
+S5 --> [*]
+S6 --> [*]
+
+note right of S3
+  费用怎么谈、怎么收不进系统，
+  状态只是给门店一个"有人在处理"的标记
+end note
+@enduml
