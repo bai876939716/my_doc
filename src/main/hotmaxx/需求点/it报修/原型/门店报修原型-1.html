@@ -271,6 +271,21 @@ body{background:#e6e6e6}
 .snsteps li b{flex-shrink:0;width:19px;height:19px;border-radius:50%;background:#fdeee1;color:#c9682a;
   font-size:11px;line-height:19px;text-align:center;font-weight:600;margin-top:2px}
 .snnote{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:#8f8f8f;line-height:1.6}
+/* 2026-12-02：「怎么找」改 tab 弹窗（电脑 / 手机 / 显示器），每步 = 示意图 + 实拍图（左栏可切并排 / 上下对比） */
+.sntabs{display:flex;margin:0 0 12px;border-bottom:1px solid var(--line)}
+.sntabs button{flex:1;position:relative;padding:7px 0 9px;border:0;background:none;color:#8f8f8f;font-size:14px;line-height:1.4;cursor:pointer}
+.sntabs button.on{color:#c9682a;font-weight:600}
+.sntabs button.on::after{content:'';position:absolute;left:28%;right:28%;bottom:-1px;height:2px;border-radius:1px;background:#ee8745}
+.snpair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 8px}
+.snpair.one{grid-template-columns:1fr}
+.snsteps.stack .snpair,.snextra.stack .snpair{grid-template-columns:1fr}
+.snpair figure{position:relative;margin:0}
+.snpair .snstepimg{margin:0;height:auto}
+.snpair figcaption{position:absolute;right:6px;top:6px;padding:1px 6px;border-radius:7px;background:rgba(0,0,0,.5);color:#fff;font-size:10px;line-height:1.5;pointer-events:none}
+.snextra .snpair{margin:0 0 6px}
+.sntg{display:inline-flex;border:1px solid #f3dcc9;border-radius:8px;overflow:hidden;vertical-align:middle}
+.sntg button{font-size:12px;line-height:1.4;padding:3px 9px;border:0;background:#fff;color:#8f8f8f}
+.sntg button.on{background:#fdeee1;color:#c9682a;font-weight:600}
 
 /* ============ 2026-11-27：自助排查卡（点常见现象 → 2–3 步 + 两个出口），步骤样式复用「怎么找」的编号圆点 ============ */
 .fxb{min-width:252px}
@@ -285,9 +300,8 @@ body{background:#e6e6e6}
 .snstepimg{display:block;width:100%;aspect-ratio:16/9;margin:4px 0 8px;border-radius:9px;background:#f6f6f6;cursor:zoom-in}
 .snsteps li.hasimg{display:block}
 .snsteps li .snline{display:flex;gap:9px;align-items:flex-start;flex:1}
-.snextra{display:flex;align-items:center;gap:10px;margin-top:12px;padding:7px;background:#faf7f1;border-radius:9px}
-.snextra img{width:112px;aspect-ratio:16/9;flex-shrink:0;border-radius:6px;cursor:zoom-in}
-.snextra span{font-size:12px;color:#7d6a5b;line-height:1.5}
+.snextra{margin-top:12px;padding:8px;background:#faf7f1;border-radius:9px}
+.snextra span{display:block;font-size:12px;color:#7d6a5b;line-height:1.5}
 .snbanner{position:relative;display:block;width:100%;margin-top:10px;padding:0;border:0;border-radius:9px;overflow:hidden;background:#f6f6f6;cursor:zoom-in}
 .snbanner img{aspect-ratio:16/9}
 .snbanner span{position:absolute;right:6px;bottom:6px;padding:2px 7px;border-radius:8px;background:rgba(0,0,0,.45);color:#fff;font-size:10px}
@@ -326,6 +340,7 @@ body{background:#e6e6e6}
       <button type="button" onclick="demoSn('手机')">手机 ›</button>
       <button type="button" onclick="demoSn('显示器')">显示器 ›</button>
     </div>
+    <div class="demorow"><span>示意图 / 实拍图排布</span><span class="sntg"><button type="button" class="on" data-v="pair" onclick="setSnLayout('pair')">并排</button><button type="button" data-v="stack" onclick="setSnLayout('stack')">上下</button></span></div>
   </div>
 </aside>
 <section class="phone">
@@ -412,8 +427,8 @@ const FIX={
  '显示器|接口松动、无信号':{time:'约 1 分钟',steps:['把视频线两头拔插一次','换主机上另一个接口，或换一根线']}};
 const fixFor=(leaf,sym)=>FIX[leaf+'|'+sym];   // 没配排查方法的现象（如碎屏）不出卡，直接进下一步
 const SHOTS={'风幕柜&立玻柜&冷藏柜（保内）（门店自修）':['设备整体','问题部位特写'],'电脑':['设备整体','问题部位或报错画面','序列号标签（能拍到的话）'],'手机':['设备整体','问题部位（如充电口）'],'显示器':['设备整体','问题部位','背面铭牌'],default:['问题部位特写']};
-const SN_LOC={'电脑':'在主机侧面或底部的标签上','手机':'在设置的设备信息里','显示器':'在背面的铭牌上'};   // 序列号卡 / 填写框上的一行位置提示（一句话，细节放「怎么找」）
-const SN_STEPS={'电脑':['看主机侧面或底部','找到贴在那里的标签，抄下序列号'],'手机':['打开手机设置，进入设备信息','查看序列号；开不了机时，看机身背面或包装盒'],'显示器':['看显示器背面','找到铭牌抄下序列号，注意别抄成主机的']};   // 「怎么找」弹窗里的两步
+const SN_LOC={'电脑':'在机身底部的标签上','手机':'在设置的设备信息里','显示器':'在背面的铭牌上'};   // 序列号卡 / 填写框上的一行位置提示（一句话，细节放「怎么找」）
+const SN_STEPS={'电脑':['把笔记本翻过来，看机身底部','找到贴在那里的标签，抄下序列号'],'手机':['打开手机设置，进入设备信息','查看序列号；开不了机时，看机身背面或包装盒'],'显示器':['看显示器背面','找到铭牌抄下序列号，注意别抄成主机的']};   // 「怎么找」弹窗里的两步
 const SN_NOTE='标签脱落或看不清？关掉这个窗口，点「找不到，继续」，运维会协助核对。';
 const DEV_IC={'电脑':'💻','手机':'📱','显示器':'🖥'};
 /* ---------- 序列号示例图（2026-11-27 评审）：原型里画成 SVG 示意，只为看"放哪、多大"；正式用运维实拍图 + 橙框 ---------- */
@@ -425,23 +440,29 @@ const LN=d=>'<path d="'+d+'" fill="none" stroke="#ee8745" stroke-width="2"/>';
 const TX=(x,y,t,o)=>'<text x="'+x+'" y="'+y+'" font-size="'+((o&&o.s)||14)+'" font-weight="'+((o&&o.w)||400)+'" fill="'+((o&&o.c)||'#262626')+'" text-anchor="'+((o&&o.a)||'start')+'" '+SF+'>'+t+'</text>';
 const svg=inner=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270"><rect width="480" height="270" rx="14" fill="#f6f6f6"/>'+inner+'</svg>';
 const uri=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
-/* 电脑：主机侧面（标签在哪）/ 标签放大（抄哪一行） */
-function svgTower(tag){const vents=[...Array(6)].map((_,i)=>'M158 '+(178+i*8)+'h64').join('');
- return svg('<ellipse cx="248" cy="238" rx="128" ry="9" fill="rgba(0,0,0,.06)"/>'
- +'<rect x="140" y="38" width="100" height="196" rx="8" fill="#e6e9ed" stroke="#9aa0a6" stroke-width="2"/>'
- +'<path d="M240 38 L372 60 L372 212 L240 234 Z" fill="#cfd5db" stroke="#9aa0a6" stroke-width="2" stroke-linejoin="round"/>'
- +'<circle cx="190" cy="60" r="6" fill="#fff" stroke="#9aa0a6" stroke-width="2"/>'
- +'<rect x="165" y="80" width="22" height="5" rx="1.5" fill="#9aa0a6"/><rect x="165" y="90" width="22" height="5" rx="1.5" fill="#9aa0a6"/>'
- +'<path d="'+vents+'" stroke="#b8bec5" stroke-width="2"/>'
- +'<path d="M284 112 L350 122 L350 180 L284 172 Z" fill="#fff" stroke="#c4c4c4" stroke-width="1.5"/>'
- +'<path d="M292 124l50 8M292 133l50 8M292 142l50 8" stroke="#d0d0d0" stroke-width="2"/>'
- +'<path d="M278 104 L358 116 L358 190 L278 180 Z" fill="rgba(238,135,69,.14)" stroke="#ee8745" stroke-width="5" stroke-linejoin="round"/>'
- +(tag?LN('M126 110H274')+TAG(30,96,'标签在这里'):''))}
+/* 电脑（2026-12-02 改笔记本）：左边笔记本正面 + 「翻过来」，右边机身底面 + 标签在哪 */
+function svgLaptop(tag){const vents=[...Array(5)].map((_,i)=>'M336 '+(150+i*7)+'h70').join(''),kb=[...Array(4)].map((_,i)=>'M72 '+(152+i*6)+'h118').join('');
+ return svg('<ellipse cx="140" cy="192" rx="118" ry="6" fill="rgba(0,0,0,.06)"/>'
+ +'<rect x="50" y="24" width="180" height="116" rx="9" fill="#3b3f44" stroke="#9aa0a6" stroke-width="2"/>'   // 屏幕
+ +'<rect x="58" y="32" width="164" height="100" rx="3" fill="#e8edf2"/>'
+ +'<path d="M34 140 L246 140 L268 184 L12 184 Z" fill="#cfd5db" stroke="#9aa0a6" stroke-width="2" stroke-linejoin="round"/>'   // 键盘面（带一点透视）
+ +'<path d="'+kb+'" stroke="#b8bec5" stroke-width="2"/><rect x="112" y="168" width="56" height="10" rx="2" fill="#b8bec5"/>'
+ +'<path d="M258 150 H306" fill="none" stroke="#ee8745" stroke-width="3" stroke-linecap="round"/>'   // 翻过来：箭头
+ +'<path d="M299 143 L308 150 L299 157" fill="none" stroke="#ee8745" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
+ +TX(282,136,'翻过来',{c:'#c9682a',s:13,w:600,a:'middle'})
+ +'<rect x="316" y="56" width="152" height="124" rx="11" fill="#dfe3e8" stroke="#9aa0a6" stroke-width="2"/>'   // 机身底面
+ +'<rect x="330" y="70" width="74" height="48" rx="4" fill="#cfd5db" stroke="#b8bec5" stroke-width="1.5"/>'   // 电池
+ +'<path d="'+vents+'" stroke="#b8bec5" stroke-width="2"/>'   // 散热口
+ +'<circle cx="327" cy="64" r="3" fill="#b8bec5"/><circle cx="457" cy="64" r="3" fill="#b8bec5"/><circle cx="327" cy="172" r="3" fill="#b8bec5"/><circle cx="457" cy="172" r="3" fill="#b8bec5"/>'
+ +'<rect x="414" y="98" width="46" height="48" rx="2" fill="#fff" stroke="#c4c4c4" stroke-width="1.5"/>'   // 标签
+ +'<path d="M420 108h34M420 115h34M420 122h24M420 129h34M420 136h22" stroke="#d0d0d0" stroke-width="2"/>'
+ +HL(406,90,62,64)
+ +(tag?LN('M437 154 V 200')+TAG(386,200,'标签在这里'):''))}
 function svgLabel(){let bars='',x=60;[3,2,6,2,3,2,5,3,2,6,2,3,5,2,3,2,6,3,2,2,5,3,2,6,2,3].forEach(w=>{bars+='<rect x="'+x+'" y="64" width="'+w+'" height="38" fill="#444"/>';x+=w+3});
  return svg('<rect x="40" y="22" width="304" height="226" rx="12" fill="#fff" stroke="#d6d6d6" stroke-width="2"/>'
  +TX(60,50,'设备标签',{c:'#9a9a9a',s:13})+bars+TX(60,118,'6 901234 567890',{c:'#777',s:12})
  +'<path d="M60 134h264M60 172h264" stroke="#efefef" stroke-width="1.5"/>'
- +TX(60,156,'设备类型',{c:'#777'})+TX(150,156,'台式电脑')
+ +TX(60,156,'设备类型',{c:'#777'})+TX(150,156,'笔记本')
  +TX(60,200,'序列号',{c:'#777'})+TX(150,200,'SN-PC-A0123',{c:'#c9682a',w:700,s:15})
  +HL(52,178,272,36)+LN('M352 196H326')+TAG(354,182,'抄这一行'))}
 /* 手机：设置列表（进「关于手机」）/ 关于手机（序列号那一行）/ 机身背面（开不了机时） */
@@ -474,14 +495,15 @@ function svgPlate(){return svg('<rect x="40" y="22" width="304" height="226" rx=
  +TX(60,84,'品牌',{c:'#777'})+TX(150,84,'XXX')+TX(60,130,'型号',{c:'#777'})+TX(150,130,'LM-24')
  +TX(60,190,'序列号 S/N',{c:'#777'})+TX(190,190,'SN-MON-0012345',{c:'#c9682a',w:700,s:15})
  +HL(52,166,272,36)+LN('M352 184H328')+TAG(354,170,'抄这一行'))}
-/* 每个设备：steps=「怎么找」两步各一张 close=填写框里那张（抄哪一行） extra=手机多一张"开不了机时看背面"。2026-12-01 定：序列号卡上不放小图，图只放这两处 */
+/* 每个设备：steps=「怎么找」两步各一张示意图 photos=实拍图，只放三处（2026-12-02 他定：电脑第一步、显示器第一步、手机第三步=extra），没配的步骤只放示意图 close=填写框里那张（抄哪一行；填写框不放实拍图） extra=手机多一张"开不了机时看背面"（img 示意图 + photo 实拍图）。2026-12-01 定：序列号卡上不放小图 */
+const SN_PHOTO_NONE=uri(svg('<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b3b3b"/><stop offset="1" stop-color="#1e1e1e"/></linearGradient></defs><rect width="480" height="270" rx="14" fill="url(#g)"/><rect x="14" y="14" width="452" height="242" rx="10" fill="none" stroke="#8a8a8a" stroke-width="2" stroke-dasharray="9 7"/><rect x="213" y="92" width="54" height="40" rx="6" fill="none" stroke="#c8c8c8" stroke-width="3"/><circle cx="240" cy="112" r="11" fill="none" stroke="#c8c8c8" stroke-width="3"/><path d="M227 92l6-8h14l6 8" fill="none" stroke="#c8c8c8" stroke-width="3" stroke-linejoin="round"/>'+TX(240,172,'实拍图',{c:'#e6e6e6',s:16,w:600,a:'middle'})+TX(240,198,'待运维提供 · 橙框标位置',{c:'#9a9a9a',s:12,a:'middle'})));
 const SN_IMG={
- '电脑':{steps:[uri(svgTower(true)),uri(svgLabel())],close:uri(svgLabel())},
- '手机':{steps:[uri(svgSettings()),uri(svgAbout(true))],close:uri(svgAbout(true)),extra:{img:uri(svgPhoneBack()),text:'开不了机时：看机身背面底部的字'}},
- '显示器':{steps:[uri(svgMonitor(true)),uri(svgPlate())],close:uri(svgPlate())}};
-let snGuideLeaf='';                                  // 当前弹窗对应的设备（放大示例图时按它取图）
-const SN_IMG_CAP='示意图：正式用运维实拍图加橙框';
-function showLB(src){const e=document.createElement('div');e.className='lb';e.setAttribute('data-lb','1');e.innerHTML='<img alt="'+esc(SN_IMG_CAP)+'" src="'+esc(src)+'"><span>'+esc(SN_IMG_CAP)+' · 点任意处关闭</span>';$('modal').append(e)}   // 挂在 #modal 上：盖住整个手机框，图才比步骤图大
+ '电脑':{steps:[uri(svgLaptop(true)),uri(svgLabel())],photos:[SN_PHOTO_NONE],close:uri(svgLabel())},
+ '手机':{steps:[uri(svgSettings()),uri(svgAbout(true))],close:uri(svgAbout(true)),extra:{img:uri(svgPhoneBack()),photo:SN_PHOTO_NONE,text:'开不了机时：看机身背面底部的字'}},
+ '显示器':{steps:[uri(svgMonitor(true)),uri(svgPlate())],photos:[SN_PHOTO_NONE],close:uri(svgPlate())}};
+let snGuideLeaf='',SN_LAYOUT='pair';                   // 当前弹窗对应的设备（放大图时按它取图）；SN_LAYOUT：pair=示意图与实拍图并排 / stack=上下（左栏对比开关）
+const SN_IMG_CAP='示意图：正式用运维实拍图加橙框',SN_PHOTO_CAP='实拍图位：正式用运维实拍图加橙框';
+function showLB(src,cap){cap=cap||SN_IMG_CAP;const e=document.createElement('div');e.className='lb';e.setAttribute('data-lb','1');e.innerHTML='<img alt="'+esc(cap)+'" src="'+esc(src)+'"><span>'+esc(cap)+' · 点任意处关闭</span>';$('modal').append(e)}   // 挂在 #modal 上：盖住整个手机框，图才比步骤图大
 
 /* ---------- 话术（前 12 条取自线上 talks.py；标【新增】的是这次要加的） ---------- */
 const T={
@@ -688,15 +710,24 @@ function snModal(prefill){modal('填写设备序列号',(SN_IMG[d.leaf]?'<button
  $('f').onsubmit=e=>{e.preventDefault();const v=e.target.v.value.trim();closeModal();if(!v||v===d.sn)return;
   if(!SN_RE.test(v)){user('🏷 '+v);bot(fmt(T.snBad,{value:v}));return ask({quiet:true})}setSn(v)}}
 let snGuideFrom='',snDraft='';
-/* 「怎么找」弹窗：按设备给两步 + 一句兜底；从哪儿打开就回哪儿（卡片→去填写 / 填写弹窗→返回填写 / 表单页→知道了） */
-function snGuide(from,leaf){snGuideFrom=from||'card';snGuideLeaf=leaf;const steps=SN_STEPS[leaf]||[],back=snGuideFrom==='fill',im=SN_IMG[leaf]||{},pic=im.steps;
- if(back&&$('f'))snDraft=$('f').v.value;
+/* 「怎么找」弹窗（2026-12-02 改 tab 弹窗）：顶部 tab 电脑 / 手机 / 显示器，默认停在所选设备，切 tab 只看不改类别；每步 = 示意图 + 实拍图各一张，点图放大。
+   从哪儿打开就回哪儿（卡片→去填写 / 填写弹窗→返回填写 / 表单页→知道了）；表单页「?」和对话卡「怎么找」是同一个弹窗 */
+function snGuide(from,leaf){snGuideFrom=from||'card';if(groups[IT].includes(leaf))snGuideLeaf=leaf;else if(!groups[IT].includes(snGuideLeaf))snGuideLeaf=groups[IT][0];
+ if(snGuideFrom==='fill'&&$('f'))snDraft=$('f').v.value;
+ renderSnGuide()}
+function renderSnGuide(){
+ const leaf=snGuideLeaf,back=snGuideFrom==='fill',im=SN_IMG[leaf]||{},steps=SN_STEPS[leaf]||[];
  const next=snGuideFrom==='card'?['snHowFill','去填写']:back?['snHowBack','返回填写']:['','知道了'];
- const picBtn=(k,i,alt)=>'<img class="snstepimg" data-act="snImg" data-k="'+k+'"'+(i==null?'':' data-i="'+i+'"')+' alt="'+esc(alt)+'" src="'+esc(k==='extra'?im.extra.img:im.steps[i])+'">';   // 示例图②：每步一张
- modal('怎么找'+leaf+'的序列号','<ol class="snsteps">'+steps.map((s,i)=>'<li'+(pic?' class="hasimg"':'')+'>'+(pic?picBtn('steps',i,'第'+(i+1)+'步示例图'):'')+'<div class="snline"><b>'+(i+1)+'</b><span>'+esc(s)+'</span></div></li>').join('')+'</ol>'
-  +(pic&&im.extra?'<div class="snextra">'+picBtn('extra',null,'机身背面')+'<span>'+esc(im.extra.text)+'</span></div>':'')
+ const fig=(k,src,alt,i,cap)=>'<figure><img class="snstepimg" data-act="snImg" data-k="'+k+'"'+(i==null?'':' data-i="'+i+'"')+' alt="'+esc(alt)+'" src="'+esc(src)+'"><figcaption>'+cap+'</figcaption></figure>';
+ const pair=(k1,s1,k2,s2,alt,i)=>'<div class="snpair">'+fig(k1,s1,alt,i,'示意图')+fig(k2,s2,alt+'（实拍）',i,'实拍图')+'</div>';
+ const li=(s,i,inner)=>'<li'+(inner?' class="hasimg"':'')+'>'+inner+'<div class="snline"><b>'+(i+1)+'</b><span>'+esc(s)+'</span></div></li>';
+ const solo=(src,alt,i)=>'<div class="snpair one">'+fig('steps',src,alt,i,'示意图')+'</div>';   // 这一步没配实拍图：只放示意图（2026-12-02 定：实拍图只放 电脑第一步 / 显示器第一步 / 手机第三步）
+ modal('怎么找序列号','<div class="sntabs">'+groups[IT].map(l=>'<button type="button" data-act="snTab" data-v="'+l+'"'+(l===leaf?' class="on" aria-selected="true"':'')+' role="tab">'+l+'</button>').join('')+'</div>'
+  +'<ol class="snsteps '+SN_LAYOUT+'">'+steps.map((s,i)=>{const a=im.steps&&im.steps[i],p=im.photos&&im.photos[i];return li(s,i,a?(p?pair('steps',a,'photos',p,'第'+(i+1)+'步',i):solo(a,'第'+(i+1)+'步示例图',i)):'')}).join('')+'</ol>'
+  +(im.extra?'<div class="snextra '+SN_LAYOUT+'">'+pair('extra',im.extra.img,'extraPhoto',im.extra.photo,'机身背面',null)+'<span>'+esc(im.extra.text)+'</span></div>':'')
   +'<div class="snnote">'+esc(SN_NOTE)+'</div><div class="actions"><button type="button" class="primary full" '+(next[0]?'data-act="'+next[0]+'"':'data-close')+'>'+next[1]+'</button></div>');
  $('content').classList.add('tall');$('content').scrollTop=0}
+function setSnLayout(v){SN_LAYOUT=v;document.querySelectorAll('.sntg [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if($('modal').open&&$('content').querySelector('.sntabs'))renderSnGuide()}
 function phoneModal(viaCard){modal('更换联系电话','<form id="f"><div class="field"><input name="v" type="tel" inputmode="numeric" maxlength="11" placeholder="13x xxxx xxxx"></div><div class="actions"><div class="row"><button type="button" class="outline" data-close>取消</button><button class="primary" type="submit">发送</button></div></div></form>');
  $('f').onsubmit=e=>{e.preventDefault();const v=e.target.v.value.trim();if(!/^1[3-9]\d{9}$/.test(v))return toast('请输入有效的手机号');closeModal();
   if(viaCard){user('📞 改为 '+v);d.phone=v;d.phoneOk=true;ask()}else{user('电话改成 '+v);handleText('电话改成 '+v)}}}
@@ -758,7 +789,8 @@ document.addEventListener('click',e=>{
   case 'snFill':snModal();break;
   case 'snNone':{lock();user('🏷 找不到，继续');d.sn='';d.snState='notfound';tip(T.snNotFound,'info');ask();break}
   case 'snHow':snGuide(b.dataset.from,d.leaf);break;
-  case 'snImg':{const im=SN_IMG[snGuideLeaf]||{},src=b.dataset.k==='steps'?im.steps[+b.dataset.i]:b.dataset.k==='extra'?(im.extra||{}).img:im.close;if(src)showLB(src);break}
+  case 'snTab':snGuideLeaf=b.dataset.v;renderSnGuide();break;
+  case 'snImg':{const im=SN_IMG[snGuideLeaf]||{},ex=im.extra||{},k=b.dataset.k,src=k==='steps'?im.steps[+b.dataset.i]:k==='photos'?im.photos[+b.dataset.i]:k==='extra'?ex.img:k==='extraPhoto'?ex.photo:im.close;if(src)showLB(src,/photo/i.test(k)?SN_PHOTO_CAP:SN_IMG_CAP);break}
   case 'snHowFill':closeModal();snModal();break;
   case 'snHowBack':closeModal();snModal(snDraft);break;
   case 'phoneUse':{lock();user('📞 使用本人号码');d.phoneOk=true;ask();break}
