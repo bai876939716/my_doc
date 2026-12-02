@@ -3,7 +3,8 @@
 --
 -- 执行位置：DMS → 实例 pgm-bp16b7ti7o7r807y → 库 prod_agent_server_center
 -- 执行账号：库主账号（RDS 高权限账号；第 0 段会打印出库主是谁）
--- 执行方式：整段贴进 SQL Console 跑；第 0 段校验"是不是在这个库里"，不是就报错中止
+-- 执行方式：DMS 若报 [3050 Multiple SQL statements are not supported]，是安全规则禁了一次多条，
+--           逐条选中执行即可（每句以分号结尾，一句一次）。第 0 段校验"是不是在这个库里"，不是就报错中止
 -- 执行后：不用重启 Pod。跳板机打一次 /readyz（命令见文末），应用会自己把缺的表幂等建好
 -- 幂等：全部 IF NOT EXISTS / ON CONFLICT，重复跑无副作用
 -- ============================================================================
@@ -135,7 +136,7 @@ alter table agent_message_archive   owner to agent;
 
 -- ---------- 3. 回执：把这三段的结果截图 ----------
 select has_schema_privilege('agent', 'public', 'CREATE') as agent_can_create;   -- 期望 t
-select tablename, pg_get_userbyid(tableowner) as owner
+select tablename, tableowner as owner                                          -- pg_tables 的 tableowner 已经是名字，别再套 pg_get_userbyid
   from pg_tables where schemaname = 'public' order by 1;                        -- 期望 7 张，owner 都是 agent
 select count(*) as applied_migrations from checkpoint_migrations;              -- 跑了第 2 段期望 10
 
