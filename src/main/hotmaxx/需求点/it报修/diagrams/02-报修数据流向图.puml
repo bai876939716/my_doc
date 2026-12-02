@@ -15,34 +15,65 @@ skinparam swimlane {
 }
 
 title
-门店报修 · 数据流向（IT 单写新表「IT报修」）  泳道 = 谁 / 哪个系统
+门店报修 · 数据流向（按服务展开）  一单写两处：明道云一份、落库系统一份；明道云只负责改状态
 end title
 
-|Agent|
-|App|
+|App（客户端）|
+|shopApp（App 后端）|
+|Agent（AgentServerCenter）|
+|落库系统（data-sync · base-shop-manager）|
 |明道云|
-|落库系统|
 
-|App|
+|App（客户端）|
 start
 if (哪个入口？) then (App 表单)
   :门店提交报修;
-else (Agent AI 对话)
-  |Agent|
-  :AI 对话建单;
+  |shopApp（App 后端）|
+  :收到提交，一单写两处;
+  fork
+    |落库系统（data-sync · base-shop-manager）|
+    :data-sync：按工作表配置写入明道云
+    回 单号 + rowId;
+    |明道云|
+    :新建报修单
+    IT →「IT报修」表（新）
+    其他 →「门店报修」表;
+  fork again
+    |落库系统（data-sync · base-shop-manager）|
+    :base-shop-manager：本地库新增记录
+    work_order + shop_report + 照片
+    （状态文字 = 待审核）;
+  end fork
+  |shopApp（App 后端）|
+  :返回提交成功;
+else (Agent AI 对话，待开发)
+  -[dotted]->
+  |Agent（AgentServerCenter）|
+  :AI 对话建单，一单写两处;
+  -[dotted]->
+  fork
+    -[dotted]->
+    |明道云|
+    :v3 直接新建报修单，同上分表
+    回 rowId，再回查自动编号;
+  fork again
+    -[dotted]->
+    |落库系统（data-sync · base-shop-manager）|
+    :base-shop-manager：本地库新增记录
+    （状态文字 = 待审核）;
+  end fork
+  -[dotted]->
+  |Agent（AgentServerCenter）|
+  :返回提交成功;
 endif
 
-|明道云|
-:新建报修单
-IT →「IT报修」表（新）
-其他 →「门店报修」表;
-
-|落库系统|
-:本地库新增记录
-（状态文字 = 待审核）;
+|App（客户端）|
+:显示提交成功（状态 = 待审核）;
 note right
-  两条入口都落同一个本地库，
-  App 报修记录同一个入口能查到 IT 单和普通单
+  落库是服务端调 base-shop-manager 接口写的：
+  表单 = shopApp，AI = Agent。
+  App 客户端、明道云、data-sync 都不写本地库。
+  实际顺序：先写明道云拿单号，再落库
 end note
 
 |明道云|
@@ -50,18 +81,21 @@ end note
 （审核 = 给不给供应商）;
 note right
   待维修 / 费用协商中 / 已完结 / 被驳回 / 已取消
-  每改一次，下面的回传跑一次
+  每改一次，下面这一步跑一次
 end note
 
-|落库系统|
-:同步更新本地状态
-（明道云字段变更触发，经 data-sync 转发）;
+|落库系统（data-sync · base-shop-manager）|
+:data-sync：「状态字段变更」工作流触发，通用转发口原样转发
+base-shop-manager：回传接口按 rowId 改本地状态、存状态文字
+（回传接口待建）;
 
-|App|
+|App（客户端）|
 :门店查报修记录 / 状态;
-note right
-  App 只读本地库，不读明道云；
-  明道云改了状态但没回调，App 里就不变
-end note
+|shopApp（App 后端）|
+:查记录接口（App 只读本地库，不读明道云）;
+|落库系统（data-sync · base-shop-manager）|
+:base-shop-manager：返回 记录 + 状态文字;
+|App（客户端）|
+:显示 待审核 / 待维修 / 费用协商中 / 被驳回 / 已取消 / 已完结;
 stop
 @enduml
