@@ -1,0 +1,56 @@
+@startuml 05-状态实现时序图
+!theme plain
+skinparam backgroundColor #FAFAFA
+skinparam defaultFontName "PingFang SC,Microsoft YaHei,Arial"
+skinparam ArrowColor #607D8B
+skinparam ParticipantBorderColor #90A4AE
+skinparam LifeLineBorderColor #B0BEC5
+skinparam NoteBackgroundColor #FFFDE7
+skinparam NoteBorderColor #E0C96B
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 320
+
+title
+IT 报修 · 状态实现时序（接口与报文）
+end title
+
+participant "App\n（经 shopApp 查记录）" as app
+participant "shopApp / Agent\n（建单方）" as writer
+participant "base-shop-manager" as bsm
+database "本地库\nwork_order · shop_report" as db
+participant "provider-data-sync\n（通用转发口）" as ds
+participant "明道云「IT报修」表\n+ 工作流 A" as mdy
+
+== 建单落库：带初始状态文字 ==
+
+writer -> bsm : POST /app/workOrder/submitShopReportWorkOrder\n{…, shopReport.billRowId,\n redundantJsonData:{"mdyStatus":"审核中"}}
+bsm -> db : insert work_order(status=0, task_status=0)\n+ shop_report(bill_row_id) + 照片
+
+== 状态回传：运维每改一次跑一次 ==
+
+mdy -> mdy : 运维改「报修单状态」= 待维修
+mdy -> ds : POST /sync/mingdao/callback/itReport\n{"type":"itReport","rowId":"r1",\n "status":"待维修","auditName":"张三"}
+ds -> ds : 按 Nacos worksheets[itReport].callback\n取 url / header / successCode
+ds -> bsm : POST callback.url（= /sync/workOrder/itReportStatus）\n同一 body 原样转发
+bsm -> db : shop_report WHERE bill_row_id = r1 → work_order
+bsm -> db : UPDATE work_order SET status=1, task_status=0,\n redundant_json_data.mdyStatus="待维修", update_by="张三"
+bsm --> ds : {"code":200}\n（查不到单也返回 200，记 warn）
+ds --> mdy : HTTP 200
+
+note right of ds
+  非 200 或 code≠200 → 推企微机器人（expRobotCode）
+  data-sync 不改代码，只认 Nacos 配置
+end note
+
+== 读取：有文字优先 ==
+
+app -> bsm : POST /app/workOrder/shopReportPageList\n（App → shopApp → Feign）
+bsm -> db : shop_report by shop_code JOIN work_order
+bsm --> app : status = redundant_json_data.mdyStatus\n没有 → WorkStatus.parseDesc(status)
+app -> app : 原样显示「待维修」
+
+note over bsm,db #FFFDE7
+  文字→码：审核中→0，待维修 / 费用协商中→1，被驳回→2，已完结→10，已取消→25，其他→1
+  已完结 / 已取消 / 被驳回 → task_status=1，改回 → 0
+end note
+@enduml

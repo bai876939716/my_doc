@@ -1,0 +1,33 @@
+@startuml 06-状态映射表
+!theme plain
+skinparam defaultFontName "PingFang SC,Microsoft YaHei,Arial"
+skinparam backgroundColor #FAFAFA
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #90A4AE
+skinparam NoteFontSize 14
+
+title
+IT 报修 · 每个状态在每个系统里怎么处理（映射与处理方式）
+end title
+
+note as N1
+  <b>共同路径（下表每一行都走同一条路）</b>
+  ① 运维在明道云改「报修单状态」
+  ② 工作流 A（「报修单状态」字段变更时触发）POST data-sync `/sync/mingdao/callback/itReport`，body = {type:"itReport", rowId, status:"<状态文字>", auditName}
+  ③ data-sync 按 Nacos `worksheets[itReport].callback.url` 把 body 原样转发（不解释、不改）
+  ④ base-shop-manager `POST /sync/workOrder/itReportStatus`：按 rowId 找本地单 → 按下表映射 → 存状态文字
+  ⑤ App 读报修记录列表 / 详情：有 `mdyStatus` 文字就显示它，没有回退 `WorkStatus.parseDesc(status)`
+  <b>唯一例外</b>：「审核中」的文字在建单落库时就由 shopApp / Agent 随 body 写入（`redundantJsonData.mdyStatus=审核中`），不等回传；新建行触发的那次回传查不到单就直接跳过。
+  ----
+  |= <b>状态</b> |= <b>明道云：谁改 / 怎么进</b> |= <b>base-shop-manager 回传接口</b>\n<b>文字 → 本地码 / task_status</b> |= <b>本地 work_order 落下什么</b> |= <b>App 报修记录</b>\n<b>显示</b> |
+  |= <b>审核中</b> | 新建行默认值\n（接口建单不写状态字段） | → **0 待处理**\ntask_status 0 进行中 | status **0**，task_status 0\nmdyStatus "审核中"\n（建单时随 body 写入） | 审核中 |
+  |= <b>待维修</b> | 运维：审核通过\n给供应商 | → **1 处理中**\ntask_status 0 进行中 | status **1**，task_status 0\nmdyStatus "待维修" | 待维修 |
+  |= <b>费用协商中</b> | 运维：门店损坏\n要门店出钱 | → **1 处理中**\ntask_status 0 进行中 | status **1**，task_status 0\nmdyStatus "费用协商中" | 费用协商中 |
+  |= <b>被驳回</b> | 运维：不给\n（信息不符 / 非门店设备 / 超 3 年）\n门店补了信息可改回 | → **2 已驳回**\ntask_status **1 完结**\n改回时按目标状态重算、回 0 | status **2**，task_status 1\nmdyStatus "被驳回" | 被驳回 |
+  |= <b>已取消</b> | 运维：门店不修了 / 重复单 | → **25 作废**\ntask_status **1 完结** | status **25**，task_status 1\nmdyStatus "已取消" | 已取消 |
+  |= <b>已完结</b> | 运维：远程解决\n或供应商修好 | → **10 已处理**\ntask_status **1 完结** | status **10**，task_status 1\nmdyStatus "已完结" | 已完结 |
+  |= <b>以后新加的状态</b> | 运维：按业务加选项 | 映射不出 → **1 处理中**\ntask_status 0 进行中\n文字原样存（要算完结再加一行映射） | status **1**\nmdyStatus 新文字 | 新文字\n（App 不用发版） |
+  ----
+  <b>老单 / 非 IT 单</b>：没有 mdyStatus 文字，仍按 `WorkStatus.parseDesc(status)` 显示（待处理 / 处理中 / 已驳回 / 已处理 / 作废），和上线前一致。
+end note
+@enduml

@@ -42,7 +42,7 @@ if (哪个入口？) then (App 表单)
     |落库系统（data-sync · base-shop-manager）|
     :base-shop-manager：本地库新增记录
     work_order + shop_report + 照片
-    （状态文字 = 待审核）;
+    （状态文字 = 审核中）;
   end fork
   |shopApp（App 后端）|
   :返回提交成功;
@@ -60,7 +60,7 @@ else (Agent AI 对话，待开发)
     -[dotted]->
     |落库系统（data-sync · base-shop-manager）|
     :base-shop-manager：本地库新增记录
-    （状态文字 = 待审核）;
+    （状态文字 = 审核中）;
   end fork
   -[dotted]->
   |Agent（AgentServerCenter）|
@@ -68,7 +68,7 @@ else (Agent AI 对话，待开发)
 endif
 
 |App（客户端）|
-:显示提交成功（状态 = 待审核）;
+:显示提交成功（状态 = 审核中）;
 note right
   落库是服务端调 base-shop-manager 接口写的：
   表单 = shopApp，AI = Agent。
@@ -96,6 +96,6 @@ base-shop-manager：回传接口按 rowId 改本地状态、存状态文字
 |落库系统（data-sync · base-shop-manager）|
 :base-shop-manager：返回 记录 + 状态文字;
 |App（客户端）|
-:显示 待审核 / 待维修 / 费用协商中 / 被驳回 / 已取消 / 已完结;
+:显示 审核中 / 待维修 / 费用协商中 / 被驳回 / 已取消 / 已完结;
 stop
 @enduml

@@ -24,8 +24,8 @@ participant "provider-base-shop-manager\n+ 本地库 work_order" as bsm
 == 建单：两边各落一份 ==
 
 app -> agent : ① 确认单
-agent -> mdy : ② 新建行，状态 = 待审核
-agent -> bsm : ③ submitShopReportWorkOrder\n（单号、rowId，状态文字 mdyStatus = 待审核）
+agent -> mdy : ② 新建行，状态 = 审核中
+agent -> bsm : ③ submitShopReportWorkOrder\n（单号、rowId，状态文字 mdyStatus = 审核中）
 bsm -> bsm : insert work_order（码 = 0 待处理）\n状态文字存进 redundant_json_data
 
 == 运维手动改状态：每改一次，回传一次 ==
@@ -43,7 +43,7 @@ end note
 
 app -> bsm : ⑧ shopReportPageList / shopReportDetail
 bsm --> app : ⑨ 记录 + 状态文字\n（有存文字就显示它，没有回退枚举文案）
-app -> app : 显示 待审核 / 待维修 / 费用协商中 / 被驳回 / 已取消 / 已完结
+app -> app : 显示 审核中 / 待维修 / 费用协商中 / 被驳回 / 已取消 / 已完结
 
 note over ds,bsm #FFFDE7
   data-sync 不改代码（通用转发口，只加 Nacos 配置）；

@@ -12,7 +12,7 @@ title
 「IT报修」表状态（2026-12-02 定稿）  运维在明道云手动改，每改一次回传一次
 end title
 
-state "待审核" as S1
+state "审核中" as S1
 state "待维修" as S2
 state "费用协商中" as S3
 state "已完结" as S4
