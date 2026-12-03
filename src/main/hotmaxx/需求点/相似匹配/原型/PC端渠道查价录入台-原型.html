@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>渠道查价 · 录入台</title>
+<style>
+  :root {
+    --primary: #e0392f;
+    --primary-2: #f0705f;
+    --primary-light: #fdeaea;
+    --bg: #f6f2f3;
+    --card: #ffffff;
+    --text: #2b2326;
+    --text-2: #6d6366;
+    --text-3: #a89fa2;
+    --border: #efe3e5;
+    --border-2: #f6edee;
+    --green: #14a05a;
+    --green-light: #e6f7ee;
+    --orange: #e8850c;
+    --orange-light: #fef3e4;
+    --blue: #2b6de8;
+    --slide-bg: #fbf8f9;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; }
+  input, select, textarea { font-family: inherit; font-size: 13px; color: var(--text); }
+  input::placeholder, textarea::placeholder { color: #bdb2b5; }
+
+  /* ================= 顶栏 ================= */
+  .topbar {
+    height: 60px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 0 20px;
+    position: relative;
+    z-index: 30;
+  }
+  .tb-left { display: flex; align-items: center; gap: 12px; min-width: 220px; }
+  .back-btn {
+    width: 30px; height: 30px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; color: var(--text-2); transition: all .15s;
+  }
+  .back-btn:hover { background: var(--bg); color: var(--primary); }
+  .brand {
+    width: 26px; height: 26px; border-radius: 7px;
+    background: linear-gradient(135deg, var(--primary-2), var(--primary));
+    color: #fff; font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    letter-spacing: -.5px;
+  }
+  .task-title { font-size: 14.5px; font-weight: 700; letter-spacing: -.2px; }
+  .task-title span { font-size: 11px; font-weight: 500; color: var(--text-3); margin-left: 7px; }
+  .task-sub { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+
+  /* 商品信息条 */
+  .tb-product {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 14px;
+    background: linear-gradient(100deg, #fff 0%, #fdeef0 100%);
+    border: 1px solid #f3d9dc;
+    border-radius: 10px;
+    max-width: 560px;
+  }
+  .prod-img {
+    width: 34px; height: 34px; border-radius: 8px; overflow: hidden;
+    background: #fff; border: 1px solid var(--border); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .prod-img svg { width: 100%; height: 100%; }
+  .prod-name { font-size: 13px; font-weight: 700; line-height: 1.3; }
+  .prod-meta { font-size: 11px; color: var(--text-2); margin-top: 2px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .prod-meta .sep { color: #ddd0d3; }
+  .prod-meta b { color: var(--primary); font-weight: 700; }
+
+  .tb-right { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+  .tp-progress { display: flex; align-items: center; gap: 9px; }
+  .tp-bar { width: 108px; height: 6px; border-radius: 4px; background: #efe1e3; overflow: hidden; }
+  .tp-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--primary-2), var(--primary)); transition: width .3s; }
+  .tp-text { font-size: 12px; color: var(--text-2); white-space: nowrap; }
+  .tp-text b { color: var(--primary); font-size: 13.5px; }
+
+  .btn {
+    height: 34px; padding: 0 16px; border-radius: 8px;
+    font-size: 13px; font-weight: 600; transition: all .15s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-ghost { border: 1px solid var(--border); background: #fff; color: var(--text-2); }
+  .btn-ghost:hover { border-color: #e2cfd2; color: var(--text); background: var(--slide-bg); }
+  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(224,57,47,.22); }
+  .btn-primary:hover { background: #cf3026; }
+  .btn-primary span { font-size: 11.5px; opacity: .85; font-weight: 500; }
+
+  /* ================= 主体 ================= */
+  .body { display: grid; grid-template-columns: 252px 1fr; height: calc(100vh - 60px); }
+
+  /* ---------- 左栏 ---------- */
+  .side {
+    background: var(--card);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 16px 14px 24px;
+  }
+  .side::-webkit-scrollbar { width: 6px; }
+  .side::-webkit-scrollbar-thumb { background: #e8dcde; border-radius: 3px; }
+  .side-sec { margin-bottom: 20px; }
+  .sec-title {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 700; color: var(--text);
+    margin-bottom: 10px;
+  }
+  .sec-title::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--primary); }
+  .sec-title .sec-x { margin-left: auto; font-size: 10.5px; font-weight: 500; color: var(--text-3); }
+
+  /* 进度卡 */
+  .prog-card { background: var(--slide-bg); border: 1px solid var(--border-2); border-radius: 10px; padding: 12px; }
+  .prog-num { display: flex; align-items: baseline; gap: 4px; }
+  .prog-num b { font-size: 24px; font-weight: 700; letter-spacing: -1px; color: var(--primary); line-height: 1; }
+  .prog-num span { font-size: 12px; color: var(--text-3); }
+  .prog-num em { margin-left: auto; font-style: normal; font-size: 11.5px; font-weight: 600; color: var(--text-2); }
+  .prog-bar { height: 6px; border-radius: 4px; background: #eee0e2; overflow: hidden; margin: 9px 0 9px; }
+  .prog-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--primary-2), var(--primary)); transition: width .3s; }
+  .prog-legs { display: flex; flex-direction: column; gap: 6px; }
+  .prog-legs div { display: flex; align-items: center; font-size: 11.5px; color: var(--text-2); }
+  .prog-legs i { width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; }
+  .prog-legs b { margin-left: auto; font-weight: 700; color: var(--text); }
+
+  /* 矩阵 */
+  .mx { display: grid; grid-template-columns: 24px repeat(5, 1fr); gap: 3px; }
+  .mx .h {
+    font-size: 9.5px; font-weight: 600; color: var(--text-3);
+    text-align: center; padding-bottom: 2px; white-space: nowrap;
+    letter-spacing: -.2px;
+  }
+  .mx .cell {
+    height: 26px; border-radius: 5px; background: var(--slide-bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10.5px; font-weight: 700; color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .mx .cell.clk { cursor: pointer; transition: transform .12s; }
+  .mx .cell.clk:hover { transform: scale(1.08); }
+  .mx .cell.nil { color: #dcd2d5; font-weight: 500; }
+  .mx .cell.has { color: var(--text); background: #fbe1e4; }
+  .mx .cell.full { color: #fff; background: var(--green); }
+  .mx .lv { height: 26px; border-radius: 5px; background: #f2ecee; color: var(--text); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; }
+  .mx .cell.on { outline: 2px solid var(--primary); outline-offset: -2px; }
+
+  /* 筛选列表 */
+  .flt { display: flex; flex-direction: column; gap: 2px; }
+  .flt-row {
+    display: flex; align-items: center; gap: 8px;
+    height: 30px; padding: 0 8px; border-radius: 7px;
+    font-size: 12.5px; color: var(--text-2); cursor: pointer; transition: all .13s;
+  }
+  .flt-row:hover { background: var(--slide-bg); }
+  .flt-row.on { background: var(--primary-light); color: var(--primary); font-weight: 700; }
+  .flt-row .n { margin-left: auto; font-size: 11px; color: var(--text-3); font-weight: 500; }
+  .flt-row.on .n { color: var(--primary); }
+  .flt-dot { width: 6px; height: 6px; border-radius: 50%; background: #e6dadc; }
+  .flt-row.on .flt-dot { background: var(--primary); }
+
+  /* 规则 */
+  .rules { font-size: 11px; line-height: 1.75; color: var(--text-2); }
+  .rules div + div { margin-top: 5px; }
+  .rules b { color: var(--text); font-weight: 700; }
+  .rules .num { color: var(--orange); font-weight: 700; }
+
+  /* ---------- 主区 ---------- */
+  .main { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+
+  .toolbar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 18px 10px;
+    flex-shrink: 0;
+  }
+  .search {
+    position: relative; width: 220px;
+  }
+  .search input {
+    width: 100%; height: 32px; border-radius: 8px; border: 1px solid var(--border);
+    background: #fff; padding: 0 10px 0 30px; font-size: 12.5px; outline: none;
+    transition: border-color .15s;
+  }
+  .search input:focus { border-color: var(--primary); }
+  .search::before {
+    content: '⌕'; position: absolute; left: 10px; top: 50%; transform: translateY(-54%);
+    font-size: 15px; color: var(--text-3);
+  }
+  .chips { display: flex; gap: 6px; }
+  .chip {
+    height: 30px; padding: 0 12px; border-radius: 16px;
+    border: 1px solid var(--border); background: #fff;
+    font-size: 12px; font-weight: 600; color: var(--text-2); transition: all .13s;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .chip:hover { border-color: #e4d2d5; }
+  .chip em { font-style: normal; font-size: 10.5px; opacity: .7; }
+  .chip.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .chip.on em { opacity: .85; }
+  .tb-fill { flex: 1; }
+  .next-btn {
+    height: 30px; padding: 0 13px; border-radius: 16px;
+    border: 1px solid #f0c4c8; background: #fff; color: var(--primary);
+    font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;
+    transition: all .13s;
+  }
+  .next-btn:hover { background: var(--primary-light); }
+  .next-btn:disabled { opacity: .45; cursor: default; background: #fff; }
+
+  /* 表格 */
+  .table-wrap {
+    flex: 1; overflow: auto; margin: 0 18px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    position: relative;
+  }
+  .table-wrap::-webkit-scrollbar { width: 10px; height: 10px; }
+  .table-wrap::-webkit-scrollbar-thumb { background: #e6dadd; border-radius: 5px; border: 3px solid #fff; }
+  table.grid { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+
+  thead th {
+    position: sticky; top: 0; z-index: 5;
+    background: #fbf7f8; border-bottom: 1px solid var(--border);
+    font-size: 11px; font-weight: 600; color: var(--text-3);
+    text-align: left; padding: 9px 10px; white-space: nowrap;
+  }
+  thead th.num { text-align: right; }
+  thead th .u { font-size: 9.5px; color: #c3b7ba; font-weight: 500; margin-left: 2px; }
+  thead th.mid { text-align: center; }
+
+  tr.group-row td {
+    background: #f7f3f4;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--border-2);
+    border-top: 1px solid var(--border-2);
+  }
+  .grp { display: flex; align-items: center; gap: 7px; }
+  .grp .lvtag {
+    height: 18px; padding: 0 7px; border-radius: 4px;
+    background: #fff; border: 1px solid #ecd9dc;
+    font-size: 10.5px; font-weight: 700; color: var(--primary);
+    display: inline-flex; align-items: center;
+  }
+  .grp .typetag {
+    height: 18px; padding: 0 7px; border-radius: 4px;
+    font-size: 10.5px; font-weight: 700; display: inline-flex; align-items: center;
+  }
+  .t-cvs  { background: #e9f1ff; color: #2b6de8; }
+  .t-shop { background: #ffecea; color: #e0392f; }
+  .t-ka   { background: #f0eaff; color: #7c3aed; }
+  .t-o2o  { background: #e6f7ee; color: #14a05a; }
+  .t-hard { background: #fff2e0; color: #d97706; }
+  .grp .line { flex: 1; height: 1px; background: #eadfe1; }
+  .grp .cnt { font-size: 10.5px; color: var(--text-3); }
+
+  tbody tr.row { transition: background .12s; }
+  tbody tr.row:hover { background: #fdf9fa; }
+  tbody tr.row.sel { background: #fff7f8; box-shadow: inset 2px 0 0 var(--primary); }
+  tbody tr.row td {
+    border-bottom: 1px solid var(--border-2);
+    padding: 6px 10px; height: 48px; vertical-align: middle;
+  }
+
+  /* 渠道名 */
+  .c-name .ch { display: flex; align-items: center; gap: 8px; }
+  .ch-icon {
+    width: 24px; height: 24px; border-radius: 6px; flex-shrink: 0;
+    color: #fff; font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ch-txt { min-width: 0; }
+  .ch-nm { display: block; font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ch-lv { display: block; font-size: 10.5px; color: var(--text-3); margin-top: 2px; white-space: nowrap; }
+
+  /* 分段：查价方式 */
+  .seg { display: inline-flex; background: #f7f1f2; border: 1px solid #f0e5e7; border-radius: 7px; padding: 2px; gap: 2px; }
+  .seg button {
+    height: 24px; padding: 0 9px; border-radius: 5px;
+    font-size: 11.5px; font-weight: 600; color: var(--text-3); transition: all .13s;
+    white-space: nowrap;
+  }
+  .seg button:hover { color: var(--text-2); }
+  .seg button.on-up { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(224,57,47,.14); }
+  .seg button.on-none { background: #fff; color: var(--text-2); box-shadow: 0 1px 3px rgba(0,0,0,.07); }
+
+  /* 单元格输入 */
+  .cell-in {
+    width: 100%; height: 30px; border: 1px solid transparent; border-radius: 6px;
+    background: transparent; padding: 0 8px; outline: none;
+    font-size: 12.5px; transition: all .13s;
+  }
+  .cell-in.txt { text-overflow: ellipsis; }
+  input[type=number]::-webkit-outer-spin-button,
+  input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+  .cell-in:hover:not(:disabled) { border-color: var(--border); background: #fff; }
+  .cell-in:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(224,57,47,.08); }
+  .cell-in:disabled { color: var(--text-3); background: transparent; cursor: not-allowed; }
+  .cell-in.desel { color: #cfc4c7; }
+
+  .money { position: relative; display: flex; align-items: center; }
+  .money .cur, .money .unit {
+    position: absolute; font-size: 11px; color: var(--text-3); pointer-events: none;
+  }
+  .money .cur { left: 9px; }
+  .money .unit { right: 9px; }
+  .money input { text-align: right; padding-left: 18px; padding-right: 22px; }
+  .money input.no-unit { padding-right: 10px; }
+
+  /* 计算结果 */
+  .auto-v { font-size: 13px; font-weight: 600; color: var(--text-2); text-align: right; padding-right: 4px; font-variant-numeric: tabular-nums; }
+  .auto-v.dim { color: #cfc4c7; font-weight: 500; }
+  .rate-wrap { text-align: right; padding-right: 4px; }
+  .rate-pill {
+    display: inline-block; min-width: 62px; text-align: center;
+    height: 22px; line-height: 22px; border-radius: 5px;
+    font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+    background: #f4eff0; color: #cfc4c7;
+  }
+  .rate-pill.good { background: var(--green-light); color: var(--green); }
+  .rate-pill.mid  { background: var(--orange-light); color: var(--orange); }
+  .rate-pill.bad  { background: var(--primary-light); color: var(--primary); }
+
+  /* 状态 */
+  .st {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 22px; padding: 0 9px; border-radius: 11px;
+    font-size: 11px; font-weight: 600; white-space: nowrap;
+  }
+  .st::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .st.todo { background: #f4f1f2; color: #9a8f92; }
+  .st.done { background: var(--green-light); color: var(--green); }
+  .st.none { background: #eef0f2; color: #6c7a86; }
+
+  .exp-btn {
+    width: 26px; height: 26px; border-radius: 6px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-3); font-size: 11px; transition: all .15s;
+  }
+  .exp-btn:hover { background: #f4eef0; color: var(--primary); }
+  .exp-btn.open { color: var(--primary); transform: rotate(180deg); }
+
+  /* 展开行 */
+  tr.ex-row td { padding: 0; border-bottom: 1px solid var(--border); background: #fdfbfb; }
+  .ex {
+    padding: 14px 18px 12px; display: grid;
+    grid-template-columns: 1fr 1fr 1.2fr;
+    gap: 14px; align-items: start;
+    background: #fdf8f9;
+    border-left: 2px solid var(--primary);
+    box-shadow: inset 0 1px 0 #f3e7e9, inset 0 -1px 0 #f3e7e9;
+  }
+  .ex .f { display: flex; flex-direction: column; gap: 5px; }
+  .ex label { font-size: 11px; color: var(--text-2); font-weight: 600; }
+  .ex input, .ex select {
+    height: 32px; border: 1px solid var(--border); border-radius: 7px;
+    background: #fff; padding: 0 9px; outline: none; width: 100%; transition: border-color .15s;
+  }
+  .ex select {
+    appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 26px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a89fa2' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+  }
+  .ex input:focus, .ex select:focus { border-color: var(--primary); }
+  .ex-tip {
+    grid-column: 1 / -1; display: flex; align-items: center; gap: 6px;
+    font-size: 11px; color: var(--text-3); margin-top: -2px;
+  }
+  .ex-tip::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
+  .upload {
+    height: 32px; border: 1px dashed #dfcfd2; border-radius: 7px; background: #fff;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    font-size: 11.5px; color: var(--text-3); cursor: pointer; transition: all .15s;
+  }
+  .upload:hover { border-color: var(--primary); color: var(--primary); background: #fffafa; }
+  .ex-note { grid-column: 1 / -1; }
+
+  /* 空态 */
+  .empty {
+    padding: 70px 20px; text-align: center; color: var(--text-3);
+  }
+  .empty .ic {
+    width: 44px; height: 44px; border-radius: 50%; margin: 0 auto 12px;
+    background: var(--green-light); color: var(--green);
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+  .empty .t1 { font-size: 13.5px; font-weight: 600; color: var(--text-2); }
+  .empty .t2 { font-size: 11.5px; margin-top: 5px; }
+
+  /* 底部条 */
+  .bottombar {
+    flex-shrink: 0;
+    display: flex; align-items: center; gap: 14px;
+    padding: 10px 18px 14px;
+  }
+  .bb-stats { display: flex; gap: 16px; font-size: 12px; color: var(--text-2); }
+  .bb-stats b { font-weight: 700; color: var(--text); margin-left: 3px; }
+  .bb-stats .s-done b { color: var(--green); }
+  .bb-stats .s-none b { color: #6c7a86; }
+  .bb-stats .s-todo b { color: var(--primary); }
+  .bb-right { margin-left: auto; display: flex; gap: 10px; }
+
+  /* toast */
+  .toast {
+    position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%) translateY(6px);
+    background: rgba(24, 18, 20, .9); color: #fff; font-size: 12.5px;
+    padding: 9px 18px; border-radius: 8px; opacity: 0; pointer-events: none;
+    transition: all .22s; z-index: 90; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 1240px) {
+    .body { grid-template-columns: 1fr; }
+    .side { display: none; }
+    .tb-left { min-width: auto; }
+    .tb-product { max-width: none; flex: 1 1 auto; min-width: 0; }
+    .task-sub { display: none; }
+    .hide-sm { display: none; }
+    .prod-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="tb-left">
+    <div class="back-btn" onclick="toast('返回查价任务列表')">‹</div>
+    <div class="brand">查</div>
+    <div>
+      <div class="task-title">渠道查价录入<span class="hide-sm">#CK20261201-04</span></div>
+      <div class="task-sub">2026-12-01 · 查价专员 · 24 个渠道</div>
+    </div>
+  </div>
+
+  <div class="tb-product">
+    <div class="prod-img">
+      <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <rect x="18" y="12" width="28" height="42" rx="4" fill="#1f7bd6"/>
+        <rect x="18" y="12" width="28" height="9" rx="4" fill="#1668b8"/>
+        <rect x="23" y="28" width="18" height="15" rx="2" fill="#fff"/>
+        <circle cx="32" cy="35" r="5" fill="#f7d24b"/>
+        <text x="32" y="37" font-size="4" text-anchor="middle" fill="#1668b8" font-family="sans-serif" font-weight="700">旺仔</text>
+      </svg>
+    </div>
+    <div>
+      <div class="prod-name">旺仔高钙纯牛奶125ml*20</div>
+      <div class="prod-meta">
+        <span class="hide-sm">条码 6931958025135</span><span class="sep hide-sm">|</span>
+        <span class="hide-sm">标准规格 2500ml</span><span class="sep hide-sm">|</span>
+        <span>活动价 <b>¥16.90</b></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tb-right">
+    <div class="tp-progress">
+      <div class="tp-bar"><i id="tp-fill" style="width:0%"></i></div>
+      <div class="tp-text"><b id="tp-done">0</b> / <span id="tp-total">24</span></div>
+    </div>
+    <button class="btn btn-ghost" onclick="toast('已保存草稿，可稍后继续')">保存草稿</button>
+    <button class="btn btn-primary" onclick="submitAll()">提交查价<span id="tp-sub">0/24</span></button>
+  </div>
+</div>
+
+<div class="body">
+  <!-- 左栏 -->
+  <aside class="side">
+    <div class="side-sec">
+      <div class="sec-title">任务进度<span class="sec-x" id="pct-text">0%</span></div>
+      <div class="prog-card">
+        <div class="prog-num">
+          <b id="sd-done">0</b><span>/ 24 已处理</span>
+          <em id="sd-rate">0%</em>
+        </div>
+        <div class="prog-bar"><i id="sd-fill" style="width:0%"></i></div>
+        <div class="prog-legs">
+          <div><i style="background:#14a05a"></i>已查渠道价<b id="sd-ok">0</b></div>
+          <div><i style="background:#6c7a86"></i>无渠道价<b id="sd-none">0</b></div>
+          <div><i style="background:#e0392f"></i>待查<b id="sd-todo">0</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-sec">
+      <div class="sec-title">渠道矩阵<span class="sec-x">格内 已查/总数</span></div>
+      <div class="mx" id="mx"></div>
+    </div>
+
+    <div class="side-sec">
+      <div class="sec-title">渠道等级</div>
+      <div class="flt" id="flt"></div>
+    </div>
+
+    <div class="side-sec" style="margin-bottom:0">
+      <div class="sec-title">填报口径</div>
+      <div class="rules">
+        <div><b>顺序</b>：渠道等级由高到低 → 类型 → 名称</div>
+        <div><b>折扣率</b> = 零售价 ➗ 渠道折算价</div>
+        <div><b>折算价</b> = 渠道售价 × 2500ml ÷ 对比规格</div>
+        <div><span class="num">＜100%</span> 我方更低 · <span class="num">＞130%</span> 需留意</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 主区 -->
+  <main class="main">
+    <div class="toolbar">
+      <div class="search"><input id="q" type="text" placeholder="搜索渠道或商品名称" oninput="onSearch(this.value)"></div>
+      <div class="chips" id="chips"></div>
+      <div class="tb-fill"></div>
+      <button class="next-btn" id="next-btn" onclick="jumpNext()">下一个待查 ›</button>
+    </div>
+
+    <div class="table-wrap">
+      <table class="grid">
+        <colgroup>
+          <col style="width:160px">
+          <col style="width:136px">
+          <col>
+          <col style="width:96px">
+          <col style="width:96px">
+          <col style="width:88px">
+          <col style="width:84px">
+          <col style="width:78px">
+          <col style="width:36px">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>渠道名称</th>
+            <th>查价方式</th>
+            <th>渠道商品名称</th>
+            <th class="num">渠道售价 <span class="u">¥</span></th>
+            <th class="num">对比规格 <span class="u">ml</span></th>
+            <th class="num">折算价</th>
+            <th class="num">折扣率</th>
+            <th>状态</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+
+    <div class="bottombar">
+      <div class="bb-stats">
+        <span class="s-done">已查<b id="bb-done">0</b></span>
+        <span class="s-none">无渠道价<b id="bb-none">0</b></span>
+        <span class="s-todo">待查<b id="bb-todo">0</b></span>
+      </div>
+      <div class="bb-right">
+        <button class="btn btn-ghost" onclick="markAllNone()">将待查项标为无渠道价</button>
+        <button class="btn btn-primary" onclick="submitAll()">提交查价<span id="bb-sub">0/24</span></button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 基础数据（与移动端同源） ================= */
+var PRODUCT = { name: '旺仔高钙纯牛奶125ml*20', barcode: '6931958025135', baseSpec: 2500, baseUnit: 'ml', packCount: 20, price: 16.9 };
+
+var TYPE = {
+  cvs:  { label: 'cvs',    cn: '便利店' },
+  shop: { label: '零食店', cn: '零食店' },
+  ka:   { label: 'ka',     cn: '商超' },
+  o2o:  { label: 'o2o',    cn: '到家' },
+  hard: { label: '硬折扣', cn: '硬折扣' }
+};
+var TYPE_ORDER = ['cvs', 'shop', 'ka', 'o2o', 'hard'];
+var LEVELS = [{ id: 'p5', label: '5级' }, { id: 'p4', label: '4级' }, { id: 'p3', label: '3级' }];
+var LEVEL_LABEL = { p5: '5级', p4: '4级', p3: '3级' };
+
+var CHANNELS = [
+  { n: '711', t: 'cvs', lv: 'p3', color: '#0b7a3b' },
+  { n: '罗森', t: 'cvs', lv: 'p3', color: '#1f6feb' },
+  { n: '全家', t: 'cvs', lv: 'p3', color: '#0aa06e' },
+
+  { n: '好想来', t: 'shop', lv: 'p5', color: '#e54d42' },
+  { n: '零食很忙', t: 'shop', lv: 'p5', color: '#ff8a00' },
+  { n: '零食有鸣', t: 'shop', lv: 'p5', color: '#16a34a' },
+  { n: '赵一鸣', t: 'shop', lv: 'p5', color: '#2b6de8' },
+  { n: '金粒门', t: 'shop', lv: 'p5', color: '#b45309' },
+
+  { n: '联华', t: 'ka', lv: 'p4', color: '#e11d48' },
+  { n: '清美', t: 'ka', lv: 'p4', color: '#0d9488' },
+  { n: '屈臣氏', t: 'ka', lv: 'p4', color: '#7c3aed' },
+  { n: '玩具反斗城', t: 'ka', lv: 'p4', color: '#dc2626' },
+
+  { n: '物美', t: 'o2o', lv: 'p4', color: '#e0392f', item: '旺旺旺仔牛奶混合125ml*20非当快', match: '同品', price: 42.70, qty: 2500, done: true },
+  { n: '大润发', t: 'o2o', lv: 'p4', color: '#c2410c', item: '旺仔高钙纯牛奶125ml*20', match: '同品', price: 49.00, qty: 2500, done: true },
+  { n: '盒马鲜生', t: 'o2o', lv: 'p5', color: '#00a0e9', item: '盒马3.6有机A2β高钙纯牛奶125ml*12', match: '相似品', price: 35.90, qty: 1500, done: true },
+  { n: '沃尔玛', t: 'o2o', lv: 'p5', color: '#0071ce', item: '沃集鲜低温生牛乳高钙纯牛奶200ml*16', match: '相似品', price: 29.99, qty: 3200, done: true },
+  { n: '叮咚买菜', t: 'o2o', lv: 'p5', color: '#0e9f6e' },
+  { n: '朴朴', t: 'o2o', lv: 'p5', color: '#16a34a' },
+  { n: '小象', t: 'o2o', lv: 'p5', color: '#f59e0b', item: '4.0g蛋白质脱脂高钙纯牛奶200ml*6', match: '相似品', price: 6.90, qty: 2400, done: true },
+  { n: '蛮马', t: 'o2o', lv: 'p5', color: '#8b5cf6' },
+
+  { n: '快乐猴', t: 'hard', lv: 'p4', color: '#f5a623', item: '快乐猴纯牛奶250ml*12', match: '相似品', price: 19.99, qty: 3000, done: true },
+  { n: '超盒算NB', t: 'hard', lv: 'p4', color: '#7c3aed' },
+  { n: '奥乐齐', t: 'hard', lv: 'p4', color: '#00237e' },
+  { n: '奥特乐', t: 'hard', lv: 'p4', color: '#0d9488' }
+];
+
+var STATE = CHANNELS.map(function (c) {
+  return {
+    mode: c.done ? 'update' : '',
+    status: c.done ? 'done' : 'todo',
+    item: c.item || '',
+    match: c.match || '同品',
+    price: c.price != null ? c.price : '',
+    qty: c.qty != null ? c.qty : '',
+    link: '',
+    note: ''
+  };
+});
+
+var FLT = { level: 'all', status: 'all', q: '' };
+var EXPAND = {};
+
+/* ================= 工具 ================= */
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function calcOf(price, qty) {
+  var q = parseFloat(qty), p = parseFloat(price);
+  if (!(q > 0) || !(p > 0)) return { conv: 0, rate: 0 };
+  var conv = p * PRODUCT.baseSpec / q;
+  return { conv: conv, rate: PRODUCT.price / conv * 100 };
+}
+function rateCls(rate) { return !rate ? '' : (rate < 100 ? 'good' : (rate < 130 ? 'mid' : 'bad')); }
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(function () { t.classList.remove('show'); }, 2000);
+}
+
+/* ================= 渲染：左栏 ================= */
+function renderMatrix() {
+  var html = '<div class="h"></div>';
+  TYPE_ORDER.forEach(function (t) {
+    html += '<div class="h">' + TYPE[t].label + '</div>';
+  });
+
+  LEVELS.forEach(function (lv) {
+    html += '<div class="lv">' + lv.label + '</div>';
+    TYPE_ORDER.forEach(function (t) {
+      var pool = [], done = 0;
+      CHANNELS.forEach(function (c, i) {
+        if (c.lv === lv.id && c.t === t) { pool.push(i); if (STATE[i].status !== 'todo') done++; }
+      });
+      if (!pool.length) { html += '<div class="cell nil">–</div>'; return; }
+      var cls = done === pool.length ? 'full' : (done > 0 ? 'has' : '');
+      if (FLT.level === lv.id) cls += ' on';
+      html += '<div class="cell clk ' + cls + '" onclick="filterCell(\'' + lv.id + '\',\'' + t + '\')">' + done + '/' + pool.length + '</div>';
+    });
+  });
+
+  document.getElementById('mx').innerHTML = html;
+}
+
+function renderLevelFilter() {
+  var rows = [{ id: 'all', label: '全部渠道' }].concat(LEVELS);
+  document.getElementById('flt').innerHTML = rows.map(function (r) {
+    var total = 0, done = 0;
+    CHANNELS.forEach(function (c, i) {
+      if (r.id !== 'all' && c.lv !== r.id) return;
+      total++; if (STATE[i].status !== 'todo') done++;
+    });
+    return '<div class="flt-row' + (FLT.level === r.id ? ' on' : '') + '" onclick="setLevel(\'' + r.id + '\')">' +
+      '<span class="flt-dot"></span><span>' + r.label + '</span>' +
+      '<span class="n">' + done + '/' + total + '</span></div>';
+  }).join('');
+}
+
+function renderChips() {
+  var cnt = { todo: 0, done: 0, none: 0 }, pool = 0;
+  CHANNELS.forEach(function (c, i) {
+    if (FLT.level !== 'all' && c.lv !== FLT.level) return;
+    if (FLT.q) {
+      var kw = FLT.q.toLowerCase();
+      if (c.n.toLowerCase().indexOf(kw) < 0 && STATE[i].item.toLowerCase().indexOf(kw) < 0) return;
+    }
+    pool++; cnt[STATE[i].status]++;
+  });
+  var opts = [
+    { id: 'all', label: '全部', n: pool },
+    { id: 'todo', label: '待查', n: cnt.todo },
+    { id: 'done', label: '已查', n: cnt.done },
+    { id: 'none', label: '无渠道价', n: cnt.none }
+  ];
+  document.getElementById('chips').innerHTML = opts.map(function (o) {
+    return '<button class="chip' + (FLT.status === o.id ? ' on' : '') + '" onclick="setStatus(\'' + o.id + '\')">' +
+      o.label + '<em>' + o.n + '</em></button>';
+  }).join('');
+}
+
+function renderStats() {
+  var total = CHANNELS.length, done = 0, none = 0;
+  STATE.forEach(function (s) {
+    if (s.status === 'done') done++;
+    else if (s.status === 'none') none++;
+  });
+  var todo = total - done - none;
+  var handled = done + none;
+  var pct = Math.round(handled / total * 100);
+
+  document.getElementById('tp-done').textContent = done;
+  document.getElementById('tp-total').textContent = total;
+  document.getElementById('tp-fill').style.width = pct + '%';
+  document.getElementById('tp-sub').textContent = handled + '/' + total;
+
+  document.getElementById('sd-done').textContent = handled;
+  document.getElementById('sd-rate').textContent = pct + '%';
+  document.getElementById('pct-text').textContent = pct + '%';
+  document.getElementById('sd-fill').style.width = pct + '%';
+  document.getElementById('sd-ok').textContent = done;
+  document.getElementById('sd-none').textContent = none;
+  document.getElementById('sd-todo').textContent = todo;
+
+  document.getElementById('bb-done').textContent = done;
+  document.getElementById('bb-none').textContent = none;
+  document.getElementById('bb-todo').textContent = todo;
+  document.getElementById('bb-sub').textContent = handled + '/' + total;
+
+  var nb = document.getElementById('next-btn');
+  nb.disabled = todo === 0;
+  nb.textContent = todo === 0 ? '全部已处理 ✓' : '下一个待查 ' + todo + ' ›';
+
+  renderMatrix();
+  renderLevelFilter();
+  renderChips();
+}
+
+/* ================= 渲染：表格 ================= */
+function visibleIdx() {
+  var out = [];
+  CHANNELS.forEach(function (c, i) {
+    if (FLT.level !== 'all' && c.lv !== FLT.level) return;
+    if (FLT.status !== 'all' && STATE[i].status !== FLT.status) return;
+    if (FLT.q) {
+      var kw = FLT.q.toLowerCase();
+      if (c.n.toLowerCase().indexOf(kw) < 0 && STATE[i].item.toLowerCase().indexOf(kw) < 0) return;
+    }
+    out.push(i);
+  });
+  return out;
+}
+
+function renderTable() {
+  var idx = visibleIdx();
+  var tb = document.getElementById('tb');
+
+  if (!idx.length) {
+    tb.innerHTML = '<tr><td colspan="9"><div class="empty">' +
+      '<div class="ic">✓</div><div class="t1">当前筛选下没有渠道</div>' +
+      '<div class="t2">试试切换等级、状态，或清空搜索关键词</div></div></td></tr>';
+    return;
+  }
+
+  var html = '';
+  LEVELS.forEach(function (lv) {
+    TYPE_ORDER.forEach(function (t) {
+      var g = idx.filter(function (i) { return CHANNELS[i].lv === lv.id && CHANNELS[i].t === t; });
+      if (!g.length) return;
+      var fin = g.filter(function (i) { return STATE[i].status !== 'todo'; }).length;
+      html += '<tr class="group-row"><td colspan="9"><div class="grp">' +
+        '<span class="lvtag">' + lv.label + '</span>' +
+        '<span class="typetag t-' + t + '">' + TYPE[t].label + '</span>' +
+        '<span class="line"></span>' +
+        '<span class="cnt">' + (fin === g.length ? '已全部处理' : '已处理 ' + fin + ' / ' + g.length) + '</span>' +
+        '</div></td></tr>';
+      g.forEach(function (i) {
+        html += rowHTML(i);
+        if (EXPAND[i]) html += exHTML(i);
+      });
+    });
+  });
+  tb.innerHTML = html;
+}
+
+function rowHTML(i) {
+  var c = CHANNELS[i], s = STATE[i];
+  var r = calcOf(s.price, s.qty);
+  var dis = s.mode !== 'update';
+  var priceShow = (s.price === '' || s.price == null) ? '' : Number(s.price).toFixed(2);
+
+  return '<tr class="row' + (EXPAND[i] ? ' sel' : '') + '" data-i="' + i + '">' +
+    '<td class="c-name"><div class="ch">' +
+      '<span class="ch-icon" style="background:' + c.color + '">' + esc(c.n.charAt(0)) + '</span>' +
+      '<span class="ch-txt"><span class="ch-nm">' + esc(c.n) + '</span>' +
+      '<span class="ch-lv">' + LEVEL_LABEL[c.lv] + ' · ' + TYPE[c.t].cn + '</span></span>' +
+    '</div></td>' +
+
+    '<td><div class="seg">' +
+      '<button class="' + (s.mode === 'update' ? 'on-up' : '') + '" onclick="setMode(' + i + ',\'update\')">查价更新</button>' +
+      '<button class="' + (s.mode === 'none' ? 'on-none' : '') + '" onclick="setMode(' + i + ',\'none\')">无渠道价</button>' +
+    '</div></td>' +
+
+    '<td><input class="cell-in txt" data-f="item" value="' + esc(s.item) + '" ' + (dis ? 'disabled' : '') +
+      ' title="' + esc(s.item) + '"' +
+      ' placeholder="' + (s.mode === 'none' ? '该渠道无对应商品' : (dis ? '请先选择查价方式' : '填写该渠道在售商品名称')) + '"' +
+      ' oninput="onEdit(' + i + ',\'item\',this.value)"></td>' +
+
+    '<td><div class="money">' +
+      '<input class="cell-in" type="number" step="0.01" data-f="price" value="' + esc(priceShow) + '" ' + (dis ? 'disabled' : '') +
+      ' placeholder="—" oninput="onEdit(' + i + ',\'price\',this.value)"></div></td>' +
+
+    '<td><div class="money">' +
+      '<input class="cell-in" type="number" step="1" data-f="qty" value="' + esc(s.qty) + '" ' + (dis ? 'disabled' : '') +
+      ' placeholder="—" oninput="onEdit(' + i + ',\'qty\',this.value)"></div></td>' +
+
+    '<td><div class="auto-v' + (r.conv ? '' : ' dim') + '" data-c="conv">' + (r.conv ? '¥' + r.conv.toFixed(2) : '--') + '</div></td>' +
+
+    '<td><div class="rate-wrap"><span class="rate-pill ' + rateCls(r.rate) + '" data-c="rate">' +
+      (r.rate ? r.rate.toFixed(1) + '%' : '--') + '</span></div></td>' +
+
+    '<td><span class="st ' + s.status + '" data-c="st">' +
+      (s.status === 'done' ? '已查' : s.status === 'none' ? '无渠道价' : '待查') + '</span></td>' +
+
+    '<td><button class="exp-btn' + (EXPAND[i] ? ' open' : '') + '" onclick="toggleEx(' + i + ')" title="匹配类型 / 链接 / 截图 / 备注">▾</button></td>' +
+  '</tr>';
+}
+
+function exHTML(i) {
+  var s = STATE[i];
+  var matchOpts = ['同品', '同SPU', '联包换算', '规格换算', '相似品'].map(function (m) {
+    return '<option' + (m === s.match ? ' selected' : '') + '>' + m + '</option>';
+  }).join('');
+  return '<tr class="ex-row"><td colspan="9"><div class="ex">' +
+    '<div class="f"><label>匹配类型</label><select onchange="onEdit(' + i + ',\'match\',this.value)">' + matchOpts + '</select></div>' +
+    '<div class="f"><label>查价链接</label><input value="' + esc(s.link) + '" placeholder="粘贴该渠道商品链接" oninput="onEdit(' + i + ',\'link\',this.value)"></div>' +
+    '<div class="f"><label>价格截图</label><div class="upload" onclick="toast(\'已打开本地图片选择\')">↑ 上传截图（选填）</div></div>' +
+    '<div class="f ex-note"><label>备注</label><input value="' + esc(s.note) + '" placeholder="如：需按联包换算、限时促销价等" oninput="onEdit(' + i + ',\'note\',this.value)"></div>' +
+    '<div class="ex-tip">以上为选填项，表格内的修改即时保存，无需单独提交</div>' +
+  '</div></td></tr>';
+}
+
+/* ================= 交互 ================= */
+function setMode(i, mode) {
+  var s = STATE[i];
+  if (s.mode === mode) { s.mode = ''; } else { s.mode = mode; }
+
+  if (s.mode === 'none') {
+    s.status = 'none';
+  } else if (s.mode === 'update') {
+    s.status = (s.item.trim() && parseFloat(s.price) > 0 && parseFloat(s.qty) > 0) ? 'done' : 'todo';
+  } else {
+    s.status = 'todo';
+  }
+  renderTable();
+  renderStats();
+}
+
+function onEdit(i, f, v) {
+  var s = STATE[i];
+  s[f] = v;
+  if (s.mode !== 'update') return;
+
+  var filled = s.item.trim() && parseFloat(s.price) > 0 && parseFloat(s.qty) > 0;
+  var newStatus = filled ? 'done' : 'todo';
+  if (newStatus !== s.status) { s.status = newStatus; }
+
+  var row = document.querySelector('tr.row[data-i="' + i + '"]');
+  if (!row) return;
+  var r = calcOf(s.price, s.qty);
+  var conv = row.querySelector('[data-c="conv"]');
+  conv.textContent = r.conv ? '¥' + r.conv.toFixed(2) : '--';
+  conv.className = 'auto-v' + (r.conv ? '' : ' dim');
+  var rate = row.querySelector('[data-c="rate"]');
+  rate.textContent = r.rate ? r.rate.toFixed(1) + '%' : '--';
+  rate.className = 'rate-pill ' + rateCls(r.rate);
+  var st = row.querySelector('[data-c="st"]');
+  st.className = 'st ' + s.status;
+  st.textContent = s.status === 'done' ? '已查' : (s.status === 'none' ? '无渠道价' : '待查');
+
+  renderStats();
+}
+
+function toggleEx(i) {
+  if (EXPAND[i]) delete EXPAND[i]; else EXPAND[i] = true;
+  renderTable();
+  renderStats();
+}
+
+function setLevel(id) {
+  FLT.level = id; FLT.status = 'all';
+  renderTable(); renderStats();
+}
+function setStatus(id) {
+  FLT.status = id;
+  renderTable(); renderStats();
+}
+function onSearch(v) {
+  FLT.q = v.trim();
+  renderTable(); renderStats();
+}
+function filterCell(lv, t) {
+  FLT.level = lv; FLT.status = 'all';
+  renderTable(); renderStats();
+  toast('已筛选：' + LEVEL_LABEL[lv] + ' · ' + TYPE[t].label);
+}
+
+function orderedIdx() {
+  var out = [];
+  LEVELS.forEach(function (lv) {
+    TYPE_ORDER.forEach(function (t) {
+      CHANNELS.forEach(function (c, i) { if (c.lv === lv.id && c.t === t) out.push(i); });
+    });
+  });
+  return out;
+}
+function jumpNext() {
+  var order = orderedIdx(), target = -1;
+  for (var k = 0; k < order.length; k++) {
+    if (STATE[order[k]].status === 'todo') { target = order[k]; break; }
+  }
+  if (target === -1) { toast('全部渠道已处理完，可以提交了'); return; }
+  FLT.level = 'all'; FLT.status = 'all'; FLT.q = '';
+  document.getElementById('q').value = '';
+  renderTable(); renderStats();
+  var el = document.querySelector('tr.row[data-i="' + target + '"]');
+  if (el) {
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.classList.add('sel');
+  }
+  toast('定位到待查渠道：' + CHANNELS[target].n);
+}
+
+function markAllNone() {
+  var idx = visibleIdx().filter(function (i) { return STATE[i].status === 'todo'; });
+  if (!idx.length) { toast('当前筛选下没有待查渠道'); return; }
+  idx.forEach(function (i) { STATE[i].mode = 'none'; STATE[i].status = 'none'; });
+  renderTable(); renderStats();
+  toast('已将 ' + idx.length + ' 个待查渠道标为无渠道价');
+}
+
+function submitAll() {
+  var done = 0, none = 0, todo = [];
+  STATE.forEach(function (s, i) {
+    if (s.status === 'done') done++;
+    else if (s.status === 'none') none++;
+    else todo.push(CHANNELS[i].n);
+  });
+  if (todo.length) {
+    jumpNext();
+    toast('还有 ' + todo.length + ' 个渠道未查，已定位到第一个');
+    return;
+  }
+  toast('已提交 ' + done + ' 条渠道价（无渠道价 ' + none + ' 条）');
+}
+
+/* ================= 初始化 ================= */
+renderTable();
+renderStats();
+</script>
+</body>
+</html>

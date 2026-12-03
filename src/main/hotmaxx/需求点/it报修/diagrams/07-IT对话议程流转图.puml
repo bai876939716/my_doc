@@ -1,0 +1,149 @@
+@startuml 07-IT对话议程流转图
+!theme plain
+skinparam defaultFontName "PingFang SC,Microsoft YaHei,Arial"
+title IT 报修 · AI 对话议程（点卡路径 · 2026-12-02 方案）
+
+|门店|
+|Agent 引擎|
+|技能包|
+|外部系统|
+
+|门店|
+start
+:点高频卡「电脑/手机/显示器」;
+note right
+  打字路径从这里分叉：门店直接说
+  「收银电脑开不了机」→ 写 detail、
+  类别字面直填（唯一命中免点选）
+  → 跳过故障情况卡和排查卡，直接到照片
+end note
+
+|Agent 引擎|
+:记 branch = b；
+3 个设备进提名，类别不直填;
+
+|技能包|
+:设备清单来自 it_devices
+（IT设备类 - 电脑 / 手机 / 显示器）;
+
+|Agent 引擎|
+:ask 类别：Top3 卡
+（电脑 / 手机 / 显示器）;
+
+|门店|
+:点「IT设备类 - 手机」;
+
+|Agent 引擎|
+:写 category；
+议程重算：detail 激活
+（IT 且点卡路径）→ 进议程;
+
+|技能包|
+:按类别末段取常见现象
+（4 个 + 其他）;
+
+|Agent 引擎|
+:ask detail：一句话 + seg_card
+（allow_other）;
+
+|门店|
+:点「充不进电、耗电快」;
+
+|Agent 引擎|
+:按选项清单校验 → 写 detail
+（source = user_picked）；
+议程重算：fix_result 激活
+（IT ∧ 点按钮填 ∧ 配了排查步骤）;
+
+|技能包|
+:按 设备 + 现象 取排查步骤、约用时;
+
+|Agent 引擎|
+:ask fix_result：
+一句引导 + fix_card;
+
+|门店|
+if (按步骤试完了吗？) then (没解决)
+  |Agent 引擎|
+  :门店点「没解决，继续报修」
+  → 写 fix_result = continue；
+  议程重算：下一项 photos;
+else (已解决)
+  |Agent 引擎|
+  :门店点「已解决，不报修」
+  → 写 fix_result = resolved；
+  Close 钩子命中 → 终态 resolved;
+  :归档 status = resolved，清活跃索引
+  （重进 = 新单）;
+  |门店|
+  :看到「这次就不建单了」
+  和「再报一单」;
+  stop
+endif
+
+|Agent 引擎|
+:ask photos：拍照引导
+（IT 拍摄清单）;
+
+|门店|
+:上传 1–5 张;
+
+|Agent 引擎|
+:写 photos；
+议程重算：下一项 sn（IT 激活）;
+
+|技能包|
+:按设备取位置提示、
+「怎么找」图文;
+
+|Agent 引擎|
+:ask sn：「能找到手机的序列号吗」
+和 sn_card;
+
+|门店|
+if (找得到吗？) then (找到了)
+  |Agent 引擎|
+  :门店点「填写序列号」
+  → sn 手势过识别器 → 写 sn;
+else (找不到)
+  |Agent 引擎|
+  :门店点「找不到，继续」
+  → missing = true
+  → 写 source = user_missing;
+endif
+
+|Agent 引擎|
+:ask phone：电话确认卡（现状）;
+
+|门店|
+:用本人号码 / 换个号;
+
+|Agent 引擎|
+:confirm：确认单多一行「设备序列号」
+（仅 IT；找不到显示「未登记（待运维核对）」）;
+
+|门店|
+:点「确认并提交」;
+
+|Agent 引擎|
+:submit 校验：
+sn 必填或 user_missing;
+
+|技能包|
+:按类别选工作表档案 itReport；
+序列号写值或「未登记」;
+
+|外部系统|
+:明道云「IT报修」表新建行
+（状态默认 审核中）;
+:base-shop-manager 落本地记录
+（redundantJsonData 带 mdyStatus = 审核中）;
+
+|Agent 引擎|
+:result 结果卡：单号 · 审核中;
+
+|门店|
+:查看报修记录 / 再报一单;
+stop
+
+@enduml

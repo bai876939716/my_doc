@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>人工查价复核</title>
+  <style>
+    :root {
+      --primary: #1677ff;
+      --primary-hover: #4096ff;
+      --danger: #ff4d4f;
+      --danger-hover: #ff7875;
+      --text: rgba(0, 0, 0, 0.88);
+      --text-secondary: rgba(0, 0, 0, 0.45);
+      --border: #d9d9d9;
+      --bg: #f0f2f5;
+      --white: #fff;
+      --success: #52c41a;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      margin: 0 auto;
+      background: var(--white);
+      border-radius: 10px;
+      padding: 20px 24px 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    .page-header {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .page-header .sub {
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    /* 列表头部：状态 Tab + 操作按钮同一行 */
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
+      gap: 16px;
+      border-bottom: 1px solid #f0f0f0;
+      margin-bottom: 18px;
+    }
+
+    .status-tabs {
+      display: flex;
+      gap: 32px;
+      min-width: 0;
+    }
+
+    .status-tab {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 2px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-size: 14px;
+      white-space: nowrap;
+      transition: color 0.2s;
+    }
+
+    .status-tab:hover {
+      color: var(--text);
+    }
+
+    .status-tab.active {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .status-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--primary);
+      border-radius: 1px;
+    }
+
+    .status-tab .count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 9px;
+      background: #f0f0f0;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 400;
+    }
+
+    .status-tab.active .count {
+      background: #e6f4ff;
+      color: var(--primary);
+    }
+
+    .header-action {
+      display: flex;
+      align-items: center;
+    }
+
+    /* 查询条件 */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .filter-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-item label {
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .filter-item input,
+    .filter-item select {
+      height: 32px;
+      padding: 4px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      min-width: 180px;
+    }
+
+    .filter-item input:focus,
+    .filter-item select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(22,119,255,0.15);
+    }
+
+    .filter-actions {
+      margin-left: auto;
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      height: 32px;
+      padding: 0 16px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--white);
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      color: var(--white);
+    }
+
+    /* 表格：支持横向滚动 */
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+
+    .table-wrap::-webkit-scrollbar {
+      height: 8px;
+    }
+
+    .table-wrap::-webkit-scrollbar-thumb {
+      background: #d0d0d0;
+      border-radius: 4px;
+    }
+
+    .table-wrap::-webkit-scrollbar-thumb:hover {
+      background: #b8b8b8;
+    }
+
+    .table-wrap::-webkit-scrollbar-track {
+      background: #fafafa;
+    }
+
+    table {
+      width: 100%;
+      min-width: 1320px;
+      border-collapse: collapse;
+      background: var(--white);
+    }
+
+    th, td {
+      padding: 12px 12px;
+      text-align: left;
+      border-bottom: 1px solid #f0f0f0;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #fafafa;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #fafafa;
+    }
+
+    .col-category {
+      min-width: 110px;
+    }
+
+    .col-product {
+      min-width: 210px;
+    }
+
+    .product-name {
+      color: var(--text);
+      font-weight: 500;
+      white-space: normal;
+      line-height: 20px;
+    }
+
+    .product-barcode {
+      color: var(--text-secondary);
+      font-size: 12px;
+      margin-top: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .channel-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      min-width: 92px;
+    }
+
+    .channel-name {
+      color: var(--text);
+    }
+
+    .price {
+      color: #cf1322;
+      font-weight: 600;
+    }
+
+    .price-unit {
+      color: #cf1322;
+      font-weight: 600;
+    }
+
+    .coefficient {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      line-height: 18px;
+    }
+
+    /* 渠道优先级标签 */
+    .tag-level {
+      padding: 0 6px;
+      font-size: 11px;
+      line-height: 18px;
+      border-radius: 9px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .tag-level-5 { background: #fff1f0; color: #cf1322; }
+    .tag-level-4 { background: #fff7e6; color: #d46b08; }
+    .tag-level-3 { background: #e6f4ff; color: #1677ff; }
+    .tag-level-2 { background: #e6fffb; color: #08979c; }
+    .tag-level-1 { background: #f5f5f5; color: rgba(0,0,0,0.45); }
+
+    /* 匹配类型标签 */
+    .tag-match-same {
+      background: #e6f4ff;
+      color: #1677ff;
+    }
+
+    .tag-match-same-spec {
+      background: #f6ffed;
+      color: #52c41a;
+    }
+
+    .tag-match-similar {
+      background: #fff7e6;
+      color: #fa8c16;
+    }
+
+    .btn-review {
+      color: var(--primary);
+      border-color: transparent;
+      background: transparent;
+      padding: 0 6px;
+      height: 28px;
+      font-weight: 600;
+    }
+
+    .btn-review:hover {
+      background: rgba(22, 119, 255, 0.08);
+      border-color: transparent;
+      color: var(--primary-hover);
+    }
+
+    .btn-link {
+      color: var(--primary);
+      border-color: transparent;
+      background: transparent;
+      padding: 0 6px;
+      height: 28px;
+    }
+
+    .btn-link:hover {
+      background: rgba(22, 119, 255, 0.06);
+      border-color: transparent;
+      color: var(--primary);
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    th:last-child,
+    td:last-child {
+      min-width: 120px;
+    }
+
+    /* 分页 */
+    .pagination {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 16px 0 4px;
+      gap: 8px;
+    }
+
+    .pagination .total {
+      color: var(--text-secondary);
+      margin-right: 4px;
+    }
+
+    .pagination .btn {
+      min-width: 32px;
+      padding: 0 8px;
+    }
+
+    .pagination .btn.active {
+      background: var(--primary);
+      color: var(--white);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="page-header">
+      <h1>人工查价复核</h1>
+      <span class="sub">共 78 条查价记录</span>
+    </div>
+
+    <!-- 查询条件 -->
+    <div class="filter-bar">
+      <div class="filter-item">
+        <label>商品名称/条码</label>
+        <input type="text" placeholder="请输入商品名称或条码">
+      </div>
+      <div class="filter-item">
+        <label>渠道名称</label>
+        <select>
+          <option value="">全部渠道</option>
+          <option value="hema">盒马鲜生</option>
+          <option value="xiaoxiang">小象超市</option>
+          <option value="dafafa">大润发</option>
+        </select>
+      </div>
+      <div class="filter-item">
+        <label>匹配类型</label>
+        <select>
+          <option value="">全部</option>
+          <option value="same">同品</option>
+          <option value="same_spec">同品不同规格</option>
+          <option value="similar">相似品</option>
+        </select>
+      </div>
+      <div class="filter-actions">
+        <button class="btn">重置</button>
+        <button class="btn btn-primary">查询</button>
+      </div>
+    </div>
+
+    <!-- 状态 Tab + 导入按钮（同一行） -->
+    <div class="list-header">
+      <div class="status-tabs">
+        <div class="status-tab active">待复核 <span class="count">10</span></div>
+        <div class="status-tab">已导入 <span class="count">56</span></div>
+        <div class="status-tab">已作废 <span class="count">12</span></div>
+      </div>
+      <div class="header-action">
+        <button class="btn">导入</button>
+      </div>
+    </div>
+
+    <!-- 人工查价列表 -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-category">类目长类目</th>
+            <th class="col-product">好特卖商品信息</th>
+            <th>渠道名称</th>
+            <th>渠道价（原价）</th>
+            <th>规格换算系数</th>
+            <th>渠道价（单件）</th>
+            <th>查价日期</th>
+            <th class="col-product">渠道商品信息</th>
+            <th>匹配类型</th>
+            <th>更新人</th>
+            <th>更新时间</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="col-category">饮料</td>
+            <td class="col-product">
+              <div class="product-name">特浓抹茶燕麦奶</div>
+              <div class="product-barcode">6974613135708</div>
+            </td>
+            <td>
+              <div class="channel-cell">
+                <span class="channel-name">盒马鲜生</span>
+                <span class="tag tag-level tag-level-3">3级</span>
+              </div>
+            </td>
+            <td class="price">¥44.90</td>
+            <td class="coefficient">6</td>
+            <td class="price-unit">¥7.48</td>
+            <td>2026/8/19</td>
+            <td class="col-product">
+              <div class="product-name">特浓抹茶燕麦奶250*6</div>
+              <div class="product-barcode">38</div>
+            </td>
+            <td><span class="tag tag-match-same-spec">同品不同规格</span></td>
+            <td>张小明</td>
+            <td>2026-08-19 14:32</td>
+            <td>
+              <div class="row-actions">
+                <button class="btn btn-link">查看</button>
+                <button class="btn btn-review">复核</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="col-category">酒类</td>
+            <td class="col-product">
+              <div class="product-name">福佳白啤酒</div>
+              <div class="product-barcode">6948960117052</div>
+            </td>
+            <td>
+              <div class="channel-cell">
+                <span class="channel-name">小象超市</span>
+                <span class="tag tag-level tag-level-5">5级</span>
+              </div>
+            </td>
+            <td class="price">¥7.90</td>
+            <td class="coefficient">1.1</td>
+            <td class="price-unit">¥7.18</td>
+            <td>2026/8/19</td>
+            <td class="col-product">
+              <div class="product-name">福佳白啤酒330ml</div>
+              <div class="product-barcode">39</div>
+            </td>
+            <td><span class="tag tag-match-same">同品</span></td>
+            <td>李丽丽</td>
+            <td>2026-08-19 15:10</td>
+            <td>
+              <div class="row-actions">
+                <button class="btn btn-link">查看</button>
+                <button class="btn btn-review">复核</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="col-category">饮料</td>
+            <td class="col-product">
+              <div class="product-name">七喜冰爽柠檬味汽水</div>
+              <div class="product-barcode">6915766004800</div>
+            </td>
+            <td>
+              <div class="channel-cell">
+                <span class="channel-name">大润发</span>
+                <span class="tag tag-level tag-level-4">4级</span>
+              </div>
+            </td>
+            <td class="price">¥23.90</td>
+            <td class="coefficient">12.01</td>
+            <td class="price-unit">¥1.99</td>
+            <td>2026/8/19</td>
+            <td class="col-product">
+              <div class="product-name">七喜冰爽柠檬味汽水瓶装300ml*12</div>
+              <div class="product-barcode">40</div>
+            </td>
+            <td><span class="tag tag-match-same-spec">同品不同规格</span></td>
+            <td>王大力</td>
+            <td>2026-08-19 16:05</td>
+            <td>
+              <div class="row-actions">
+                <button class="btn btn-link">查看</button>
+                <button class="btn btn-review">复核</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="col-category">饮料</td>
+            <td class="col-product">
+              <div class="product-name">奈雪的茶柠檬茶鸭屎香柠檬茶</div>
+              <div class="product-barcode">6971196385988</div>
+            </td>
+            <td>
+              <div class="channel-cell">
+                <span class="channel-name">大润发</span>
+                <span class="tag tag-level tag-level-4">4级</span>
+              </div>
+            </td>
+            <td class="price">¥14.99</td>
+            <td class="coefficient">6.02</td>
+            <td class="price-unit">¥2.49</td>
+            <td>2026/8/19</td>
+            <td class="col-product">
+              <div class="product-name">奈雪的茶奈雪柠檬茶鸭屎香柠檬茶果汁茶饮料250ml*6</div>
+              <div class="product-barcode">41</div>
+            </td>
+            <td><span class="tag tag-match-same-spec">同品不同规格</span></td>
+            <td>张小明</td>
+            <td>2026-08-19 14:32</td>
+            <td>
+              <div class="row-actions">
+                <button class="btn btn-link">查看</button>
+                <button class="btn btn-review">复核</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="col-category">饮料</td>
+            <td class="col-product">
+              <div class="product-name">可口可乐黑魔爪</div>
+              <div class="product-barcode">4897036691175</div>
+            </td>
+            <td>
+              <div class="channel-cell">
+                <span class="channel-name">小象超市</span>
+                <span class="tag tag-level tag-level-5">5级</span>
+              </div>
+            </td>
+            <td class="price">¥14.90</td>
+            <td class="coefficient">3.04</td>
+            <td class="price-unit">¥4.90</td>
+            <td>2026/8/19</td>
+            <td class="col-product">
+              <div class="product-name">可口可乐黑魔爪330ml*3</div>
+              <div class="product-barcode">42</div>
+            </td>
+            <td><span class="tag tag-match-same">同品</span></td>
+            <td>李丽丽</td>
+            <td>2026-08-19 15:10</td>
+            <td>
+              <div class="row-actions">
+                <button class="btn btn-link">查看</button>
+                <button class="btn btn-review">复核</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="col-category">休闲零食</td>
+            <td class="col-product">
+              <div class="product-name">王小卤虎皮凤爪</div>
+              <div class="product-barcode">6972636678936</div>
+            </td>
+            <td>
+              <div class="channel-cell">
+                <span class="channel-name">盒马鲜生</span>
+                <span class="tag tag-level tag-level-3">3级</span>
+              </div>
+            </td>
+            <td class="price">¥55.90</td>
+            <td class="coefficient">0.92</td>
+            <td class="price-unit">¥60.76</td>
+            <td>2026/8/19</td>
+            <td class="col-product">
+              <div class="product-name">王小卤虎皮凤爪460克</div>
+              <div class="product-barcode">43</div>
+            </td>
+            <td><span class="tag tag-match-same">同品</span></td>
+            <td>王大力</td>
+            <td>2026-08-19 16:05</td>
+            <td>
+              <div class="row-actions">
+                <button class="btn btn-link">查看</button>
+                <button class="btn btn-review">复核</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="col-category">休闲零食</td>
+            <td class="col-product">
+              <div class="product-name">王小卤虎皮凤爪</div>
+              <div class="product-barcode">6972636673276</div>
+            </td>
+            <td>
+              <div class="channel-cell">
+                <span class="channel-name">盒马鲜生</span>
+                <span class="tag tag-level tag-level-3">3级</span>
+              </div>
+            </td>
+            <td class="price">¥55.90</td>
+            <td class="coefficient">0.58</td>
+            <td class="price-unit">¥96.38</td>
+            <td>2026/8/19</td>
+            <td class="col-product">
+              <div class="product-name">王小卤虎皮凤爪460克</div>
+              <div class="product-barcode">44</div>
+            </td>
+            <td><span class="tag tag-match-similar">相似品</span></td>
+            <td>张小明</td>
+            <td>2026-08-19 14:32</td>
+            <td>
+              <div class="row-actions">
+                <button class="btn btn-link">查看</button>
+                <button class="btn btn-review">复核</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="col-category">休闲零食</td>
+            <td class="col-product">
+              <div class="product-name">王小卤虎皮凤爪</div>
+              <div class="product-barcode">6972636673368</div>
+            </td>
+            <td>
+              <div class="channel-cell">
+                <span class="channel-name">盒马鲜生</span>
+                <span class="tag tag-level tag-level-3">3级</span>
+              </div>
+            </td>
+            <td class="price">¥55.90</td>
+            <td class="coefficient">0.58</td>
+            <td class="price-unit">¥96.38</td>
+            <td>2026/8/19</td>
+            <td class="col-product">
+              <div class="product-name">王小卤虎皮凤爪460克</div>
+              <div class="product-barcode">45</div>
+            </td>
+            <td><span class="tag tag-match-similar">相似品</span></td>
+            <td>李丽丽</td>
+            <td>2026-08-19 15:10</td>
+            <td>
+              <div class="row-actions">
+                <button class="btn btn-link">查看</button>
+                <button class="btn btn-review">复核</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="col-category">休闲零食</td>
+            <td class="col-product">
+              <div class="product-name">Mie Kremez炒面风味小鸡干脆面</div>
+              <div class="product-barcode">8993118938094</div>
+            </td>
+            <td>
+              <div class="channel-cell">
+                <span class="channel-name">大润发</span>
+                <span class="tag tag-level tag-level-4">4级</span>
+              </div>
+            </td>
+            <td class="price">¥19.90</td>
+            <td class="coefficient">11.99</td>
+            <td class="price-unit">¥1.66</td>
+            <td>2026/8/19</td>
+            <td class="col-product">
+              <div class="product-name">Mie Kremez炒面风味小鸡干脆面18g*12</div>
+              <div class="product-barcode">46</div>
+            </td>
+            <td><span class="tag tag-match-same-spec">同品不同规格</span></td>
+            <td>王大力</td>
+            <td>2026-08-19 16:05</td>
+            <td>
+              <div class="row-actions">
+                <button class="btn btn-link">查看</button>
+                <button class="btn btn-review">复核</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="col-category">休闲零食</td>
+            <td class="col-product">
+              <div class="product-name">缺牙齿素牛肚香辣味</div>
+              <div class="product-barcode">6976481800078</div>
+            </td>
+            <td>
+              <div class="channel-cell">
+                <span class="channel-name">小象超市</span>
+                <span class="tag tag-level tag-level-5">5级</span>
+              </div>
+            </td>
+            <td class="price">¥12.80</td>
+            <td class="coefficient">10</td>
+            <td class="price-unit">¥1.28</td>
+            <td>2026/8/19</td>
+            <td class="col-product">
+              <div class="product-name">缺牙齿素牛肚香辣味16g*10</div>
+              <div class="product-barcode">47</div>
+            </td>
+            <td><span class="tag tag-match-similar">相似品</span></td>
+            <td>张小明</td>
+            <td>2026-08-19 14:32</td>
+            <td>
+              <div class="row-actions">
+                <button class="btn btn-link">查看</button>
+                <button class="btn btn-review">复核</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 分页 -->
+    <div class="pagination">
+      <span class="total">共 78 条</span>
+      <button class="btn">上一页</button>
+      <button class="btn active">1</button>
+      <button class="btn">2</button>
+      <button class="btn">3</button>
+      <button class="btn">...</button>
+      <button class="btn">7</button>
+      <button class="btn">下一页</button>
+    </div>
+  </div>
+</body>
+</html>
