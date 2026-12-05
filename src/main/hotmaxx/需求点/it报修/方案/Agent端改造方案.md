@@ -107,7 +107,7 @@ IT 的判定：`it_devices.device_of(category 原值)`——类别以「IT设备
 ### 3.4 建单分流与落库
 
 - **工作表档案 `FieldMap`**（dataclass）：name / worksheet_id / text_fields / date_control / photo_control / category_control / order_no_control（+ 回读别名）/ member_control / region_control / sn_control。两份：`shopReport`（现有常量原样搬进去）和 `itReport`（controlId 先占位，表 id 到了用 `dump_worksheet_fields.py` 填）。选择规则：`device_of(category)` 命中 → itReport。Nacos 加 `MDY_IT_WORKSHEET_ID`。
-- **IT 行写入**：基础字段同现状；序列号写值，找不到写 `SN_MISSING_TEXT = "未登记"`（常量在 `it_devices.py`，要换文案改这一处）；「报修单状态」不写，靠表的默认值「审核中」；大区、报修人控件看新表有没有（待 dump）。
+- **IT 行写入**：基础字段同现状；序列号写值，找不到写 `SN_MISSING_TEXT = "未登记"`（常量在 `it_devices.py`，要换文案改这一处）；「报修单状态」显式写「审核中」的选项 key（2026-12-03 实测：表单默认值对 API 建单不生效）；大区、报修人控件新表都有，照写。2026-12-04 补两个字段（测试表实测通过）：**报修时间**（日期时间控件，写建单当下的北京时间 `yyyy-MM-dd HH:mm:ss`）、**供应商**（下拉，别名 `channel`：按序列号正则 `it_devices.SUPPLIER_RULES` 首个命中，没规则 / 没命中 / 未登记 → 「不详」；规则待运维）。
 - **`triggerWorkflow`** 沿用 `MDY_TRIGGER_WORKFLOW`：IT 行会触发新表「新增行」工作流（通知运维、回填门店信息，见九）。
 - **结果卡**：IT 单 `status="审核中"`；非 IT 不变。
 - **`_record_shop_report`**：body 顶层加 `redundantJsonData`（JSON 字串）= `{"mdyStatus":"审核中","sn":"…","snMissing":false,"device":"手机","worksheet":"itReport"}`；`shopReport.reportType` = 类别原值；`billRowId` = IT 行 rowId（状态回传按它找单，见状态整体方案）。非 IT 单 payload 不变。
@@ -255,4 +255,4 @@ IT 的判定：`it_devices.device_of(category 原值)`——类别以「IT设备
 | 新表「新增行」工作流要回填门店地址 / 门店属性 / 营业时间（老表靠工作流回填，API 不写） | 明道云管理员 |
 | 示意图、实拍图谁传 OSS、URL 命名；实拍图照片本身（之前给错了） | 运维 / 你 |
 | 常见现象清单、自助排查步骤内容与约用时 | 运维 |
-| 6.1 新表字段里的「供应商 / 处理方式 / 驳回原因」运维是否都建（不影响 Agent 写入，Agent 只写序列号） | 运维 |
+| 两家供应商的序列号正则（供应商下拉建单时自动填，没规则一律「不详」；规则要同时填进 `it_devices.SUPPLIER_RULES` 和 shopApp `ItReportSupport.SUPPLIER_RULES`） | 运维 |

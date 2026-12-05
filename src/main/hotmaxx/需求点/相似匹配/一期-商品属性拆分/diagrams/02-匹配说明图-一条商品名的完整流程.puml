@@ -1,0 +1,71 @@
+@startuml 匹配说明图-一条商品名的完整流程
+!theme plain
+skinparam backgroundColor #FAFAFA
+skinparam defaultFontName "PingFang SC,Microsoft YaHei,Arial"
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #90A4AE
+  ArrowColor #607D8B
+  DiamondBackgroundColor #FFF8E1
+  DiamondBorderColor #FFB300
+  FontSize 13
+}
+skinparam note {
+  BackgroundColor #FFFDE7
+  BorderColor #F9A825
+  FontSize 12
+}
+
+title 一条商品名走完匹配全流程：每步「接什么 → 做什么 → 交出什么」\n黄/蓝 = 纯规则，绿 = 模型（只做选择题），红 = 代码校验兜底
+
+start
+
+:**输入**：运营粘贴的商品名\n「【临期特价】Pepsi/百事5566果缤纷\n复合果汁饮料蓝莓石榴味500ml」; <<#FFF8E1>>
+
+:**① 规则清洗（5ms）**\n去掉营销词「【临期特价】」\n（字典里没有叫「临期」「特价」\n的品牌，留着干扰模型切口味）\n交出：Pepsi/百事5566果缤纷\n复合果汁饮料蓝莓石榴味500ml; <<#FFF8E1>>
+
+:**② 规范化**（字典和商品名\n用同一套规则）\n全角→半角、繁→简、英文→小写\n去掉 / 空格 ·\n交出：pepsi百事5566果缤纷\n复合果汁饮料蓝莓石榴味500ml; <<#E3F2FD>>
+
+:**② 品牌召回**（1ms，纯规则）\n拿 1.7 万个品牌片段逐个问：\n「你是这串字的子串吗？」\n命中 pepsi（5字母）→ id 4098\n命中 百事（2字）→ id 4098\n拦掉 si（英文不足4字母）\n拦掉 5（纯数字）\n交出：品牌候选唯一\nPepsi/百事 · id 4098 · S 级; <<#E3F2FD>>
+
+note right
+  为什么是「字典找商品名」
+  而不是「模型切词再查字典」：
+  模型若切出「百事5566」
+  查表是空（转述必有损）。
+  字面找：pepsi、百事 都在原文，
+  脏尾巴 5566 和斜杠不碍事。
+end note
+
+if (品牌候选为空？) then (是)
+  :**容错召回**（Nacos 开关，默认关）\n按字符重合度捞近形品牌 top10\n当「弱候选」\n农父山泉 → 农夫山泉 0.75\n（同分：顺水山泉 0.75，须模型判）\n康帅傅 → 红牛 1.00 / 康师傅 0.67\n（真目标第二，且疑似山寨）\n开关关着：品牌字段直接不显示; <<#FFF3E0>>
+  :弱候选带「近形」标记\n一并交给 ③; <<#FFF3E0>>
+else (否，本例有精确候选)
+  :沿用精确候选——字面出现在\n原文里，强证据; <<#E3F2FD>>
+endif
+
+:**② 品名召回**（1ms，纯规则）\n拿 2,869 个品名逐个问子串\n命中：复合果汁饮料(6) / 复合果汁(4)\n果汁饮料(4) / 果汁饮(3)\n果汁(2) / 饮料(2)\n交出：品名候选 = 6 个，按长度排; <<#E3F2FD>>
+
+:**③ LLM 选择题**\n（0.6~1.1s，整条链路唯一慢的一步）\nprompt = 清洗后商品名 + 候选列表\n要求：品牌、品名只能从候选里选\n剩余文字切系列 / 口味 / 规格\n判：果缤纷是系列修饰词\n品类取最完整的「复合果汁饮料」\n（果汁、饮料都是它的子串）\n蓝莓石榴味 = 口味; <<#E8F5E9>>
+
+note right
+  模型的价值在「判断」不在「默写」。
+  有噪声时更明显：
+  德芙丝滑牛奶巧克力 → 召回
+  voss/芙丝（德·芙丝·滑撞的）+ dove/德芙
+  → 模型判「芙丝」是噪声，选德芙。
+  换成填空题，这些行都可能默写错。
+end note
+
+:模型输出\nbrandId = 4098\nproductName = 复合果汁饮料\nseries = 果缤纷\nflavor = 蓝莓石榴味\nspec = 500ml; <<#E8F5E9>>
+
+if (**④ 强校验（1ms，代码）**\nbrandId 在品牌候选里？\nproductName 在品名候选里？) then (都在 → 放行)
+  :**⑤ 后处理**（5ms）\n500ml → 数值 500 + 单位「毫升」\n（只翻译，不换算）; <<#DCEDC8>>
+else (任一不在 → 该字段置空)
+  :字段返回 ""，前端不显示\n模型不听话的代价是「不显示」\n而不是「填错」; <<#FFEBEE>>
+endif
+
+:**最终结果**\n品牌 = Pepsi/百事（id 4098，S 级）\n品名 = 复合果汁饮料　系列 = 果缤纷\n口味 = 蓝莓石榴味　含量 = 500 毫升\n整条约 1 秒：LLM 占 0.6~1.1 秒\n其余 5 步合计不到 15ms; <<#DCEDC8>>
+
+stop
+@enduml

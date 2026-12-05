@@ -8,49 +8,87 @@ skinparam LifeLineBorderColor #B0BEC5
 skinparam NoteBackgroundColor #FFFDE7
 skinparam NoteBorderColor #E0C96B
 skinparam sequenceMessageAlign center
-skinparam maxMessageSize 320
+skinparam maxMessageSize 260
 
 title
-IT 报修 · 状态实现时序（接口与报文）
+IT 报修 · 状态是怎么回到 App 的（每个服务做了什么）
 end title
 
-participant "App\n（经 shopApp 查记录）" as app
-participant "shopApp / Agent\n（建单方）" as writer
-participant "base-shop-manager" as bsm
-database "本地库\nwork_order · shop_report" as db
-participant "provider-data-sync\n（通用转发口）" as ds
-participant "明道云「IT报修」表\n+ 工作流 A" as mdy
-
-== 建单落库：带初始状态文字 ==
-
-writer -> bsm : POST /app/workOrder/submitShopReportWorkOrder\n{…, shopReport.billRowId,\n redundantJsonData:{"mdyStatus":"审核中"}}
-bsm -> db : insert work_order(status=0, task_status=0)\n+ shop_report(bill_row_id) + 照片
-
-== 状态回传：运维每改一次跑一次 ==
-
-mdy -> mdy : 运维改「报修单状态」= 待维修
-mdy -> ds : POST /sync/mingdao/callback/itReport\n{"type":"itReport","rowId":"r1",\n "status":"待维修","auditName":"张三"}
-ds -> ds : 按 Nacos worksheets[itReport].callback\n取 url / header / successCode
-ds -> bsm : POST callback.url（= /sync/workOrder/itReportStatus）\n同一 body 原样转发
-bsm -> db : shop_report WHERE bill_row_id = r1 → work_order
-bsm -> db : UPDATE work_order SET status=1, task_status=0,\n redundant_json_data.mdyStatus="待维修", update_by="张三"
-bsm --> ds : {"code":200}\n（查不到单也返回 200，记 warn）
-ds --> mdy : HTTP 200
-
-note right of ds
-  非 200 或 code≠200 → 推企微机器人（expRobotCode）
-  data-sync 不改代码，只认 Nacos 配置
+note across
+整条链路只做三件事：
+① 建单时，把「审核中」三个字跟单一起存进本地库；
+② 运维在明道云改状态 → 明道云工作流喊 data-sync 一声 → data-sync 原样转给 base-shop-manager，改本地库；
+③ App 查记录：本地库里有状态文字就显示文字。
 end note
 
-== 读取：有文字优先 ==
+participant "门店 App" as app
+participant "shopApp 或 Agent\n（两条建单入口）" as writer
+participant "base-shop-manager\n（记账：本地库归它管）" as bsm
+database "本地库\nwork_order / shop_report" as db
+participant "data-sync\n（只认配置的转发器）" as ds
+participant "明道云「IT报修」表\n（运维在这里改状态）" as mdy
 
-app -> bsm : POST /app/workOrder/shopReportPageList\n（App → shopApp → Feign）
-bsm -> db : shop_report by shop_code JOIN work_order
-bsm --> app : status = redundant_json_data.mdyStatus\n没有 → WorkStatus.parseDesc(status)
+== ① 建单：状态文字跟单一起落库 ==
+
+note over writer
+表单路径（App）和对话路径（Agent）各自先把行写进明道云「IT报修」表；
+这一步只画它们落本地库的部分——两条路径调的是 base-shop-manager 同一个接口。
+end note
+
+writer -> bsm : POST /app/workOrder/submitShopReportWorkOrder
+note right of writer
+随单带一小段 JSON（redundantJsonData）：
+<b>{"mdyStatus":"审核中","sn":"SN-…","snMissing":false}</b>
+mdyStatus 就是门店从第一天起能看到的状态文字
+end note
+bsm -> db : 存 work_order（状态码=0 待处理）\n+ shop_report（记下明道云行ID bill_row_id）
+note right of bsm
+本地状态码还是原来那 6 个，一个不加；
+App 要看的「审核中」文字存在 JSON 里，不靠码翻译
+end note
+
+== ② 状态回传：运维改一次，走一遍 ==
+
+mdy -> mdy : 运维把「报修单状态」从 审核中 改成 待维修
+mdy -> ds : 工作流 A 自动 POST\ncallback/itReport\n{rowId, status:"待维修", auditName}
+note right of mdy
+工作流触发条件是「状态字段值变更」，每次改都触发一次；
+不配这条工作流，状态就永远停在审核中
+end note
+
+note over ds #FFFDE7
+<b>「配置」就是 data-sync 的电话本，它不改代码。</b>
+Nacos 里 provider-data-sync-mingdao.yaml 存了一张表，
+每条 = 单据名 itReport → 用哪套明道云账号（appKey/sign）→
+写哪张表（worksheetId）→ 回调转发到哪个地址（callback.url）。
+现有的「shopReport」那条早就有（现在的门店报修就是这么转的），
+这次照抄一条改名叫 itReport、换指向即可——所以 data-sync 零代码。
+end note
+
+ds -> bsm : 按 itReport 那条配置里的 url\nPOST /sync/workOrder/itReportStatus\n（body 原样转发，一个字不解释）
+bsm -> db : 按 bill_row_id 找到本地单
+bsm -> db : 改 work_order：\n状态码 0→1，mdyStatus 文字换成「待维修」
+bsm --> ds : {"code":200}
+note right of bsm
+本地找不到单（回调比落库先到）也算成功，只记 warn——
+别让明道云那边报错重试
+end note
+ds --> mdy : HTTP 200
+note right of ds
+data-sync 只认配置里的 successCode（"200"）：
+非 200 或 code 对不上 → 推企微机器人告警
+end note
+
+== ③ App 查记录：有文字显示文字 ==
+
+app -> bsm : 查报修记录（经 shopApp 转发）
+bsm -> db : 按 shop_code 查 shop_report + work_order
+bsm --> app : 状态 = mdyStatus 里的文字\n（老单 / 非 IT 单没有文字 → 按状态码翻译）
 app -> app : 原样显示「待维修」
 
-note over bsm,db #FFFDE7
-  文字→码：审核中→0，待维修 / 费用协商中→1，被驳回→2，已完结→10，已取消→25，其他→1
-  已完结 / 已取消 / 被驳回 → task_status=1，改回 → 0
+note over bsm,db
+文字 → 本地状态码：审核中→0；待维修 / 费用协商中→1；被驳回→2；
+已完结→10；已取消→25；没见过的文字→1，文字原样保留。
+已完结 / 已取消 / 被驳回 → 任务标完结（task_status=1）；改回进行中的状态就恢复。
 end note
 @enduml
