@@ -1,2 +1,1 @@
-kubectl logs -n python deploy/dev-python-provider-agent-server-center -f --tail=100 | awk -F'#@#' '{m=$11; sub(/\\n.*/,"",m); print substr($3,12), $4, $8, "|", substr(m,1,120); fflush()}'
-kubectl logs -n python deploy/dev-python-provider-agent-server-center --tail=3000 | awk -F'#@#' '{m=$11; sub(/\\n.*/,"",m); print substr($3,12), $4, $8, "|", substr(m,1,120); fflush()}' | grep 未处理异常
+HTTP_PROXY=http://127.0.0.1:8118 HTTPS_PROXY=http://127.0.0.1:8118 /Applications/ChatGPT.app/Contents/MacOS/ChatGPT
