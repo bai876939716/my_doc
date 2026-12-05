@@ -1,0 +1,72 @@
+@startuml
+title 商品属性拆分 · 三段式匹配全流程\n示例："百事益生元低糖可乐型汽水330ml"
+
+|#LightBlue| 输入 |
+start
+:goodsName = "百事益生元低糖可乐型汽水330ml";
+note right
+  目标：拆出品牌、品名、口味、含量、单位
+  字典：品牌13,565条、品名2,869条
+end note
+
+|#LightYellow| 阶段1：归一化 + 确定性提取 |
+:全半角归一 + 繁转简 + 小写;
+note right: "百事益生元低糖可乐型汽水330ml"\n→ "百事益生元低糖可乐型汽水330ml"\n(本例无变化)
+
+:去括号噪声【临期】【韩国】等;
+note right: 本例无括号噪声
+
+:提取规格表达式;
+note right
+  "330ml" → content=330, unit=毫升
+  排除W/V/mAh等非含量单位
+  支持a*b乘算: "1.8g*10"→18g
+end note
+
+:去母品牌前缀\n(八马→万山红, 旺旺→FixXBody…);
+note right: 本例无母品牌前缀
+
+|#LightGreen| 阶段2：多路召回（检索，<5ms） |
+:品牌召回\n① Trie全文扫描品牌全称\n② 别名字典查子串;
+note right
+  **片断索引**(启动时建，<10MB):
+  "pepsi" → brandId=xxx
+  "百事"  → brandId=xxx
+  "VTech" → brandId=yyy
+  "伟易达" → brandId=yyy
+
+  扫描过程:
+  "百"→查Trie→空
+  "百事"→查Trie→空(字典存"Pepsi/百事")
+  "百事"→查别名→命中! → brandId=xxx
+  → brandName="Pepsi/百事"
+end note
+
+:品名召回\nTrie全文扫描2,869条;
+
+:候选列表\n品牌: [Pepsi/百事]\n品名: [可乐型汽水, 汽水, …];
+
+|#LightCoral| 阶段3：LLM受限决策（1次调用） |
+:构建Prompt\n- 商品名原串\n- 候选列表(含id)\n- 规格已提取: 330ml;
+
+:LLM输出(只做选择和指位)\n{\n  "brand": 1,          ← 选候选#1\n  "productName": 1,   ← 选候选#1\n  "content": "[SPEC]", ← 不填数字\n  "unit": "毫升",\n  "flavor": "低糖",\n  "selfScore": 0.92\n};
+note right
+  **关键约束**
+  · 品牌只输出序号，不输出名字
+  · 含量输出占位符(值由阶段1给出)
+  · 开放字段必须标注原文位置
+  杜绝LLM编造字典外品牌
+end note
+
+|#Lavender| 阶段4：硬校验 + 置信弃权 |
+:品牌校验: brandId∈候选集? → ✅;
+:品名校验: productId∈词典? → ✅;
+:含量校验: LLM值==正则值? → ✅ 330;
+:span校验: "低糖"能定位到原文? → ✅;
+:置信度≥0.75 → 直接返回;
+
+|#White| 输出 |
+:{\n  brand: "Pepsi/百事",    brandId: "xxx",\n  productName: "可乐型汽水", productId: "yyy",\n  flavor: "低糖",\n  content: 330, unit: "毫升",\n  diagnostics: {confidence:0.92, llm:"ok"}\n};
+
+stop
+@enduml

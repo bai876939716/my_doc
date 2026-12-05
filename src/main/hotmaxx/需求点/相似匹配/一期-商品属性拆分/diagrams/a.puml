@@ -1,0 +1,24 @@
+@startuml 商品属性拆分-预热与在线拆分时序
+!theme plain
+skinparam backgroundColor #FAFAFA
+skinparam defaultFontName "PingFang SC,Microsoft YaHei,Arial"
+skinparam sequence {
+  ArrowColor #607D8B
+  LifeLineBorderColor #B0BEC5
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantBorderColor #90A4AE
+  BoxBorderColor #A5D6A7
+  FontSize 13
+}
+autonumber
+
+title 强匹配口径：字典先「找」商品名出候选，模型只做选择题\n召回是规则，不靠模型
+
+actor "建品页面" as UI
+participant "provider-biz-ai-middle\n（只转发）" as MID
+participant "AgentServerCenter" as ASC
+participant "百炼 LLM" as LLM
+database " " as MEM
+participant "Go 上游\n品名 enumList\n品牌 brand/list" as GO
+
+@enduml
