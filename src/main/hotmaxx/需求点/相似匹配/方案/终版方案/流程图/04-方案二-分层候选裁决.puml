@@ -1,0 +1,112 @@
+@startuml
+title 方案二 · 程序先定品牌和品名，模型抽其余字段（推荐 · 每条 1 次模型调用）
+
+skinparam defaultFontName PingFang SC
+skinparam defaultFontSize 14
+skinparam defaultFontColor #293B47
+skinparam shadowing false
+skinparam ArrowColor #607782
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #899EA5
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #899EA5
+skinparam PartitionBorderColor #ACBDC2
+skinparam NoteBackgroundColor #FFFDF5
+skinparam NoteBorderColor #C3BCA7
+
+start
+note right
+  核心与依据：1 万条里 96.4% 的品牌字面
+  就在商品名里（简称仅 1.6%、错字 0 例），
+  所以字面交给程序——直接回填占 76.3%、
+  与标注一致 99.7%；有冲突才交模型在
+  候选里选；没字面的留空，不乱填。
+  每步留候选和原因，错了分得清
+  是「没召回」还是「选错了」
+end note
+partition "数据准备（启动时和定时做，不占请求时间）" #F1F5FA {
+  :拉品牌 / 品名 / 单位三张表
+  （字段与过滤见 接口信息.md）;
+  :品牌只留状态=0（审核通过），
+  做改写映射和简称建议表;
+  note right
+    快照（建好才整体替换，失败留旧版）
+    品牌 SNOOPY/史努比：叫法 snoopy、史努比
+    品牌 拼奇积木：叫法 拼奇积木
+    品名表：积木、茶饮料…（只有文本，没有编号）
+    自动机：品牌、品名叫法一起扫
+    简称建议表：拼奇 → 拼奇积木
+    单位表：g → 克（枚举只有 13 项）
+  end note
+}
+:输入商品名;
+:归一化，记下每个字在原文的位置;
+:含量和单位由代码先算
+（见 09-含量与单位解析）;
+partition "第 1 步　程序找品牌和品名" #EFF6F1 {
+  :自动机扫一遍，
+  分别列出品牌命中和品名命中;
+  note right
+    品牌命中：史努比，位置 [2,5)
+    　→ SNOOPY/史努比
+    品名命中：积木（文本，没有编号）
+  end note
+  if (名字开头就是一个品牌，\n而且只对上这一个？) then (是)
+    :品牌直接回填;
+    note right
+      例「vtech伟易达宇宙护卫队…」
+      vtech、伟易达都命中，
+      是同一个品牌，且在开头
+      → 直接回填 VTech/伟易达
+      （样本里约 76% 走这条路）
+    end note
+  else (否)
+    :用简称建议表反查，
+    整理候选表;
+    note right
+      候选表
+      品牌 A 史努比 [2,5) → SNOOPY/史努比
+      品牌 B 拼奇 [0,2) → 拼奇积木（简称）
+    end note
+  endif
+  if (品名只对上一个，\n也没藏在别的词里？) then (是)
+    :品名直接回填（文本）;
+    note right
+      例「…校巴积木1个」→ 品名「积木」
+      品名没有编号，回填就是文本；
+      品名直达回填的占比待测
+    end note
+  else (否)
+    :品名候选（文本）并进候选表，
+    交模型选一个或弃权;
+  endif
+}
+:调模型（每条 1 次）
+输入：原文 + 规格 + 候选表（如果有）
+输出：口味 / 功能 / 工艺 / 系列的原文片段；
+有候选表时，再选一个品牌、品名或弃权; <<#FFF1C9>>
+note right
+  输出长这样（示意）
+  {"品牌": "B", "品名": "积木",
+   "口味": "", "功能": "",
+   "工艺": "", "系列": ""}
+  品名选的是文本；模型不能编字典里没有的值
+end note
+:硬校验：品牌编号在快照内，
+品名在品名表内，
+开放字段是原文连续片段，区间不重叠;
+note right
+  校验不过的字段留空，写明原因。
+  例「金枪鱼三明治250g」：
+  「明治」藏在普通词「三明治」里，
+  品牌不回填
+end note
+:输出八个字段 + 置空原因;
+note right
+  品牌：模型选中的编号，没选就留空
+  品名：命中或模型选中的文本
+  含量：1 单位：个
+  其余四个字段：原文片段或空
+end note
+stop
+@enduml

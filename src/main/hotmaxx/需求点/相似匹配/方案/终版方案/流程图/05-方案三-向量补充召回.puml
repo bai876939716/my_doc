@@ -1,0 +1,56 @@
+@startuml
+title 方案三 · 方案二 + 向量补充召回（可选层，默认关闭，评测过门槛才开）
+
+skinparam defaultFontName PingFang SC
+skinparam defaultFontSize 14
+skinparam defaultFontColor #293B47
+skinparam shadowing false
+skinparam ArrowColor #607782
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #899EA5
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #899EA5
+skinparam PartitionBorderColor #ACBDC2
+skinparam NoteBackgroundColor #FFFDF5
+skinparam NoteBorderColor #C3BCA7
+
+start
+:同方案二：程序用自动机找品牌、品名，
+含量和单位由代码先算;
+if (品牌、品名的字面有命中？) then (有)
+  :按方案二走：直达回填，
+  或候选表交模型裁决;
+  note right
+    字面可对上的约 96.4% 走这里，
+    不碰向量
+  end note
+else (一个字面都没有 · 3.6%)
+  partition "向量补充召回（可选层）" #FDF3F3 {
+    :查本地向量对照：
+    品牌登记名、品名文本的 embedding，
+    取 top-k，相似度过阈值才保留;
+    note right
+      向量随字典快照离线重建：
+      13,572 个登记名 + 2,868 个品名文本，
+      量小，进程内放得下
+      例「猫山王榴莲千层蛋糕」→ 无字面命中
+      → 向量候选相似度不足 → 弃权，留空
+    end note
+    :有候选 → 并进候选表，标来源 = 向量，
+    交给同一次模型调用去选或弃权; <<#FFF1C9>>
+  }
+endif
+:硬校验同方案二：编号在快照内，
+开放字段是原文连续片段，区间不重叠;
+note right
+  向量来源的候选：阈值不过就不回填，
+  留空并写「无字面证据，向量相似度不足」
+  为什么是补充不是主干：
+  样本错字 0 例、字面可对上 96.4%，
+  向量只补 3.6% 无字面证据那批；
+  但它引入非字面证据，错填风险更高，
+  所以默认关闭，评测过门槛才开
+end note
+:输出八个字段 + 置空原因（含来源标记）;
+stop
+@enduml

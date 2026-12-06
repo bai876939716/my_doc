@@ -1,0 +1,91 @@
+@startuml
+title 商品匹配全程 · 泳道图（方案二 · 每条 1 次模型调用 · 向量层默认关）
+
+skinparam defaultFontName PingFang SC
+skinparam defaultFontSize 14
+skinparam defaultFontColor #293B47
+skinparam shadowing false
+skinparam ArrowColor #607782
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #899EA5
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #899EA5
+skinparam SwimlaneBorderColor #C9D4D9
+skinparam NoteBackgroundColor #FFFDF5
+skinparam NoteBorderColor #C3BCA7
+
+|#EAF1F7| 输入 |
+start
+:输入商品名;
+note right: 拆成品牌、品名、口味、功能、\n工艺、系列、含量、单位八个字段
+
+|#F7F3E7| 字典快照（启动/定时，不占请求时间） |
+:拉品牌、品名、单位三张表;
+:做改写映射和简称建议表;
+note right
+  一个品牌几种叫法 → 同一个编号（见 07 图）。
+  请求时只读；建好才整体替换，失败留旧版
+end note
+
+|#EAF4EA| 归一化 + 规格 |
+:大小写、全半角、繁简统一，记原文位置;
+:含量和单位由代码先算（见 09 图）;
+note right
+  87.8% 的名字只有一处「数字+单位」，
+  规则算完就行，不惊动模型；
+  没有数量的留空并写原因，原文一个字不动
+end note
+
+|#EAF4EA| 字面召回 |
+:拿字典在名字里扫一遍，
+列出品牌、品名命中（含位置）;
+note right: 只读快照，一次扫描返回\n命中了什么、在哪个位置
+
+|#F6ECEC| 分层判定（品牌、品名同一套） |
+if (名字开头就是一个品牌，\n而且只对上这一个？) then (是)
+  :程序直接填;
+  note right
+    76.3%，与人工标注一致 99.7%。
+    例「缙旺坚果抱抱桶220g」：
+    开头的「缙旺」只对上这一个品牌
+  end note
+elseif (名字里还有品牌字样？) then (有)
+  :列成候选表，交模型挑;
+  note right
+    10.9%。直接填不成的两种情况：
+    「拼奇史努比…」开头对上两个品牌；
+    「金枪鱼三明治」的「明治」藏在词里。
+    模型只能挑或弃权，编不出字典外的品牌
+  end note
+else (无)
+  :品牌留空，不乱填;
+  note right
+    3.6% 字面全无（例「猫山王榴莲千层蛋糕」）；
+    另有 9.2% 本来就没品牌。
+    简称反查到的只作建议；
+    向量层（方案三，默认关）只在这一步补候选
+  end note
+endif
+
+|#F0EDF7| 模型调用（每条 1 次） |
+:拼提示词：原文 + 规格 + 候选表（如有）; <<#FFF1C9>>
+:抽口味/功能/工艺/系列（必须是原文片段）；
+候选表非空时挑一个品牌/品名，或弃权; <<#FFF1C9>>
+if (模型超时 / 返回坏 JSON？) then (是)
+  :降级：程序已定的字段保留，
+  其余留空并记原因;
+else (否)
+endif
+
+|#F8F1E8| 校验 + 输出 |
+:硬校验：编号在快照内、品名在表内、
+片段在原文里、各字段不重叠;
+:输出八个字段 + 逐字段状态与置空原因;
+note right
+  校验不过的字段留空、写明原因。
+  每步留候选和原因，可全量回放：
+  错了分得清是「没召回」还是「挑错了」
+end note
+:运营核对修正 → 支撑跨渠道商品匹配;
+stop
+@enduml

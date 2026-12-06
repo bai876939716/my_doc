@@ -1,0 +1,70 @@
+@startuml
+title 含量与含量单位 · 全部由代码解析，模型只在多处数量表达式时选角色（并入每条 1 次的调用）
+
+skinparam defaultFontName PingFang SC
+skinparam defaultFontSize 14
+skinparam defaultFontColor #293B47
+skinparam shadowing false
+skinparam ArrowColor #607782
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #899EA5
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #899EA5
+skinparam PartitionBorderColor #ACBDC2
+skinparam NoteBackgroundColor #FFFDF5
+skinparam NoteBorderColor #C3BCA7
+
+start
+:输入归一化后的商品名
+（全半角、繁简、mI→ml，记原文位置）;
+partition "① 枚举数量表达式（代码）" #F1F5FA {
+  :扫出所有「数字 + 单位 / 计数」组合;
+  note right
+    「350ml*6」→ 350 毫升 × 6 件
+    「500g～550g」→ 范围，取下限
+    「十二瓶」→ 中文数字 12 瓶
+    「2g*12」→ 2 克 × 12 件
+    「1个」→ 计数 1 个
+  end note
+}
+if (表达式有几处？) then (只有 1 处 · 8,776 条 · 回放一致 97.8%)
+  :角色明确：就是主品的数量;
+else (多处 / 带乘号连加 · 1,100 条 · 一致 86.0%)
+  :调模型选角色：
+  主品净含量 / 赠品 / 套装 / 容量参数; <<#FFF1C9>>
+  note right
+    只有多处时才需要模型，
+    并进「每条 1 次」的同一次调用；
+    含量与计数并存的 182 条也在这一步
+  end note
+endif
+partition "② 计算与换算（代码）" #EFF6F1 {
+  :多件装记总量：350ml × 6 = 2,100 毫升
+  （历史口径：多件装 703 条记总量，只记单件 1 条）;
+  :范围取下限：500g～550g → 500 克
+  （历史口径：11/11 全取下限）;
+  :单位翻译：查单位表 ml→毫升、g→克，
+  对不上的保留原文写法并标记;
+  note right
+    单位枚举只有 13 项：
+    个、毫升、升、克、千克、
+    套、盒、片、瓶、罐、支、抽、卷
+  end note
+}
+:输出 含量 + 标准单位；
+名称里没有数量信息的留空，
+原因写「名称里没有数量」;
+note right
+  1 万条回放：9,529 与历史一致 / 347 不一致 / 124 无结果
+  没对上的 471 条，大头是口径差不是算错：
+  名称里没有数量 124 · 记件数还是净含量记反了 315
+  · 数值不同 18 · 历史标签自己冲突 14
+  「记件数还是净含量」「无规格默认 1 个与否」
+  是业务口径，待确认（历史：范围取下限 11/11，
+  赠品带克数记合计 9/9，套装记 1 套 3/3）
+  商品名原文一个字不动：品牌、品名、
+  开放字段照常走方案二流程，
+  末尾校验各字段区间不重叠
+end note
+stop
+@enduml

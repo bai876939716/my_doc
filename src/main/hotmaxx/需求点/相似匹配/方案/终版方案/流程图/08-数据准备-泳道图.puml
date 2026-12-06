@@ -1,0 +1,50 @@
+@startuml
+title 数据准备 · 泳道图（启动/定时做，不占请求时间）
+
+skinparam defaultFontName PingFang SC
+skinparam defaultFontSize 14
+skinparam defaultFontColor #293B47
+skinparam shadowing false
+skinparam ArrowColor #607782
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #899EA5
+skinparam SwimlaneBorderColor #C9D4D9
+skinparam NoteBackgroundColor #FFFDF5
+skinparam NoteBorderColor #C3BCA7
+
+|#EAF1F7| ① 拉数据 |
+start
+:分页拉品牌 13,572 / 品名 2,895 / 单位 13 项;
+note right
+  字段、鉴权、分页见 接口信息.md。
+  任一页没取全 → 放弃这次，继续用上一版
+end note
+
+|#EAF4EA| ② 清洗 |
+:品牌只留审核通过的（状态=0），编号为空的去掉;
+note right: 同名不同编号的都保留，不丢候选
+:品名按统一写法去重：2,895 → 2,868 个文本;
+
+|#F7F3E7| ③ 做映射 |
+:改写映射：一个品牌几种叫法，都指到同一个编号;
+note right
+  Pepsi/百事 → pepsi、百事
+  TALA'S → talas
+  叫法和商品名做同一套统一
+end note
+:简称建议表 + 冲突清单;
+note right
+  tims → Tim Hortons（只作建议，不直接回填）；
+  hotmaxx 对应 4 个品牌，记清单防误填
+end note
+
+|#F8F1E8| ④ 发布 |
+:打包成快照，标版本号;
+:建好才整体替换，失败保留旧版;
+note right
+  请求时只读，一次请求绑同一版。
+  向量对照（可选，方案三/四用）默认不建，
+  离线评测过门槛才允许开
+end note
+stop
+@enduml

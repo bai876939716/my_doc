@@ -1,0 +1,72 @@
+@startuml
+title 商品匹配全程（方案二 · 每条 1 次模型调用 · 向量层默认关）
+
+skinparam defaultFontName PingFang SC
+skinparam defaultFontSize 14
+skinparam defaultFontColor #293B47
+skinparam shadowing false
+skinparam ArrowColor #607782
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #899EA5
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #899EA5
+skinparam PartitionBorderColor #ACBDC2
+skinparam NoteBackgroundColor #FFFDF5
+skinparam NoteBorderColor #C3BCA7
+
+start
+:输入商品名;
+partition "字典快照（启动/定时做，不占请求时间）" #F1F5FA {
+  :拉品牌、品名、单位三张表，
+  做改写映射和简称建议表;
+  note right
+    一个品牌几种叫法，都指到同一个编号（见 07 图）。
+    请求时只读；建好才整体替换，失败留旧版
+  end note
+}
+:统一写法：大小写、全半角、繁简，记原文位置;
+note right: 例 TALA'S → talas，位置留给后面的校验用
+:含量和单位由代码先算（见 09 图）;
+note right: 87.8% 的名字只有一处「数字+单位」，规则算完就行，不惊动模型
+:拿字典在名字里扫一遍，列出品牌、品名命中;
+partition "分层判定（品牌、品名同一套）" #EFF6F1 {
+  if (名字开头就是一个品牌，\n而且只对上这一个？) then (是)
+    :程序直接填;
+    note right
+      76.3%，与人工标注一致 99.7%。
+      例「缙旺坚果抱抱桶220g」：
+      开头的「缙旺」只对上这一个品牌 → 直接填
+    end note
+  elseif (名字里还有品牌字样？) then (有)
+    :列成候选表，交模型挑;
+    note right
+      10.9%。直接填不成的两种情况：
+      「拼奇史努比黄色校巴积木1个」开头对上两个品牌；
+      「金枪鱼三明治250g」的「明治」藏在「三明治」里。
+      程序定不了该挑谁，交模型；
+      但候选是程序给的，模型只能挑或弃权
+    end note
+  else (无)
+    :品牌留空，不乱填;
+    note right
+      3.6% 名字里一个品牌字样都没有
+      （例「猫山王榴莲千层蛋糕」）；
+      另有 9.2% 本来就没品牌。
+      简称反查到的只作建议；
+      向量层（方案三，默认关）只在这一步补候选
+    end note
+  endif
+}
+:调模型（每条 1 次）
+抽口味/功能/工艺/系列，
+候选表非空时顺带挑一个品牌/品名或弃权; <<#FFF1C9>>
+:硬校验：编号在快照内、品名在表内、
+片段在原文里、各字段不重叠;
+:输出八个字段 + 逐字段状态与置空原因;
+note right
+  校验不过的字段留空、写明原因。
+  每步留候选和原因，可全量回放：
+  错了分得清是「没召回」还是「挑错了」
+end note
+stop
+@enduml
