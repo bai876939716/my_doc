@@ -1,0 +1,71 @@
+@startuml
+title 已有数据处理方案 · 三类上游接口 → 清洗 → 写法 → 索引 → 快照换版
+
+skinparam defaultFontName PingFang SC
+skinparam defaultFontSize 14
+skinparam defaultFontColor #293B47
+skinparam shadowing false
+skinparam ArrowColor #607782
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #899EA5
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #899EA5
+skinparam SwimlaneBorderColor #ACBDC2
+skinparam PartitionBorderColor #ACBDC2
+skinparam NoteBackgroundColor #FFFDF5
+skinparam NoteBorderColor #C3BCA7
+
+|#EFF6F1|① 刷新器（定时 + 手动）|
+|#F1F5FA|② 构建区（离线态）|
+|#F8F7F1|③ 在线快照（只读）|
+
+|#EFF6F1|① 刷新器（定时 + 手动）|
+start
+:分页拉全三个上游接口（限速、失败重试）：
+品牌 ≈13,565 · 品名 ≈2,869 · 单位清单;
+|#F1F5FA|② 构建区（离线态）|
+:字段映射固化：用真实响应样例定字段，
+禁止按常见键名猜（防「名称对、ID 错」）;
+:校验与过滤：ID 非空 / 重复 / 上下架状态；
+同名不同 ID 全保留（禁止首条覆盖）；
+过滤自营「超级仓」连同其别名;
+note right
+校验失败 → 本次刷新终止，
+在线沿用旧版快照并暴露字典年龄。
+end note
+:写法生成（每个品牌 → N 条写法）：
+· 标准名原文
+· 斜杠拆半："TOWANT/偷玩" → towant、偷玩
+  （30% 记录 / 28% 写法带斜杠，半边命中占 31.9%）
+· 符号折叠变体："TALA'S" → talas
+· 审核别名：运营修正审核后沉淀；
+  历史标签只作候选线索，审核通过才生效;
+:归一化：大小写 / 全半角 / 繁简 / 空白，
+保留检索串 ↔ 原文位置映射;
+partition 索引构建（全部随快照同版） {
+  :AC 自动机：全部写法 → [ID, 写法, 来源]，
+  一次扫描返回全部命中，同位多 ID 不剪枝;
+  :片段反向索引：品牌写法 2～4 元组 → ID 集，
+  供「标题片段 ⊆ 品牌」部分提及查询;
+  :单位映射：原始写法 → 当版枚举（g → 克）;
+  :【可选影子】写法向量数组 → ID：
+  进程内存 + 余弦，规模仅数万条，不引向量库;
+  :冲突统计：同名多 ID、短写法（中文 1 字
+  或英文 ≤3 字母）、嵌套品名 → 告警清单;
+}
+|#F8F7F1|③ 在线快照（只读）|
+:构建成功 → 原子引用替换（版本号 + 构建时间）;
+note right
+快照结构（不可变，请求绑定单版本）：
+{ version, builtAt,
+  brands: [{id, 标准名, 等级, 状态,
+            写法[{text, 类型, 来源}]}],
+  products: [{id, 名称}],
+  units: [{原始写法 → 枚举}],
+  indexes: { ac自动机, 片段反向索引, 向量数组(可选) },
+  stats: { 同名多ID, 短写法, 写法总数 } }
+end note
+:刷新失败 → 保旧版；
+单位单独失败仅含量 / 单位留空;
+stop
+@enduml

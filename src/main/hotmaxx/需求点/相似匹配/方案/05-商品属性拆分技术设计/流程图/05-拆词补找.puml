@@ -1,0 +1,64 @@
+@startuml
+skinparam defaultFontName PingFang SC
+skinparam shadowing false
+skinparam ArrowColor #687B83
+skinparam swimlaneBorderColor #BAC6C8
+skinparam activityBorderColor #829399
+skinparam activityBackgroundColor #FCFDFC
+skinparam noteBackgroundColor #FFFBF0
+skinparam noteBorderColor #B4A781
+title 方案三 · 实验｜Tims 能否找回 Tim Hortons
+|#F0F5F8|1　结构与提词|
+start
+:输入与规格预切;
+note right
+Tims小甜圈冻干速溶咖啡2g*12。
+历史品牌＝Tim Hortons，仅用于评分。
+从完整表达式 2g*12 算出 24 克；
+使用已过滤超级仓的同版索引。
+end note
+:模型摘出原文片段;
+note right
+一次要求模型给出所有疑似品牌、
+主品名及四类文本的位置。
+期望：Tims[0,4)、冻干[7,9)、速溶咖啡[9,13)。
+逐段核对原文。
+「小甜圈」没有独立证据时不填系列。
+end note
+|#F8F4EB|2　精确查找与向量补充|
+:逐片段查字典;
+note right
+若已审核 Tims → Tim Hortons，直接获得品牌候选。
+本例先假设无该别名：
+标准名和拆出的写法均未匹配 Tims。
+保留全文检索结果，避免模型漏提已知词。
+end note
+if (有未命中的品牌片段？) then (有)
+:查最相近的五个不同品牌;
+note right
+仅编码原文片段 Tims，
+用建库时的模型查有效品牌索引。
+结果记录查询词、候选编号、相似分与排名。
+检查 Tim Hortons 是否在前五名；
+实际排名和分数待测。
+end note
+endif
+|#F2F7EF|3　核验与返回|
+:按证据决定是否采用;
+note right
+同编号合并。核对原文位置、是否为主品牌、
+最高分及与第二名的差距。
+相似分和分差用于评测。没有额外的简称或主品牌依据，
+即使排名第一也留空。模型超时仍保留全文文字候选和规格。
+end note
+:输出并衡量增益;
+note right
+若 Tims 的映射已确认，可填 Tim Hortons，否则品牌空；
+品名取有效的速溶咖啡条目或空；
+工艺＝冻干，含量＝24，单位＝克，
+其他文本无依据留空。
+用相同提词只查文字作对照，
+记录向量多填对和多填错多少条。
+end note
+stop
+@enduml

@@ -1,0 +1,41 @@
+@startuml
+title 推荐方案 · 输入一个商品名后，各系统怎样回填建品页
+skinparam defaultFontName PingFang SC
+skinparam shadowing false
+skinparam defaultFontColor #293842
+skinparam ArrowColor #617781
+skinparam ParticipantBorderColor #9AAEB3
+skinparam LifeLineBorderColor #ACBABC
+skinparam NoteBackgroundColor #FFFCF3
+skinparam NoteBorderColor #BFB7A3
+hide footbox
+autonumber
+participant 建品页 as UI #F6F2EB
+participant 网关 as GW #ECF3F6
+participant "Java 中转服务\nprovider-biz-ai-middle" as MID #ECF3F6
+participant "商品拆分服务\nAgentServerCenter" as ASC #EFF5ED
+participant "百炼模型服务" as LLM #F3F0F8
+UI -> GW : POST /agent/goods-attr/v1/split\n{"goodsName":"拼奇史努比黄色校巴积木1个"}
+GW -> MID : 转发请求，带上 X-HeaderUid
+MID -> ASC : 转发相同路径和商品名，身份放入 X-Uid
+ASC -> ASC : 检查身份、商品名和字典版本
+break 身份无效、商品名无效或还没有可用字典
+ASC --> MID : 相应错误码（40101／42201／50301）
+MID --> GW : 返回失败原因
+GW --> UI : 提示原因
+end
+ASC -> ASC : 在全文找品名、数字和单位；第 1 路查别名，第 2 路查登记的品牌名
+opt 还有疑似品牌词没找到，且已启用在线向量查询
+ASC -> ASC : 第 3 路查品牌向量，如用「拼奇」取前五个候选
+end
+ASC -> ASC : 核对品牌是否只出现在品名内；选主商品、取系列、区分售卖量与参数
+ASC -> ASC : 用口味词尾、功能词和工艺词分别找原文
+opt 规则仍选不出，但原文有线索
+ASC -> LLM : 一次发送商品名、候选编号和待填项
+LLM --> ASC : 选编号或指出原词，也可答空
+end
+ASC -> ASC : 核对编号与原文，复算规格；模型超时仍保留已确定的项
+ASC --> MID : 八项结果及品牌、品名编号
+MID --> GW : 用 ApiResult 包装结果
+GW --> UI : 按本环境有效编号回填；缺少依据的项返回空串
+@enduml

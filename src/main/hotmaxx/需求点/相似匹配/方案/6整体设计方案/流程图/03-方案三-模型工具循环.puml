@@ -1,0 +1,44 @@
+@startuml
+title 方案三 · 模型工具循环检索（agentic，每条 1～N 次生成调用）
+
+skinparam defaultFontName PingFang SC
+skinparam defaultFontSize 14
+skinparam defaultFontColor #293B47
+skinparam shadowing false
+skinparam ArrowColor #607782
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #899EA5
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #899EA5
+skinparam NoteBackgroundColor #FFFDF5
+skinparam NoteBorderColor #C3BCA7
+
+start
+:接收 goodsName;
+:读取当版字典快照;
+:模型会话启动，注册工具：
+searchBrand(word, mode: exact|half|partial|vector)
+searchProduct(word) / getUnit(u) / submit(fields);
+note right
+模型自主决定查什么、按什么模式查；
+工具在快照索引上执行，返回带层级证据的候选。
+end note
+repeat
+  :模型发起检索
+  （如 searchBrand("tims", partial)）;
+  :服务执行查询（查快照索引，不触网）;
+  :返回候选 + 层级 / 分数 / 原文区间;
+repeat while (模型继续检索？且未超步数上限) is (是)
+-> 否;
+:模型 submit（八字段）;
+:硬校验（同方案二）：
+ID 在快照、原文切片、字段角色、
+规格复算、步数超限按已确定字段降级;
+if (校验通过？) then (是)
+  :逐字段输出;
+else (否)
+  :非法项置空并记录原因；
+  确定字段保留;
+endif
+stop
+@enduml

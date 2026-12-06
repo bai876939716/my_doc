@@ -1,0 +1,51 @@
+@startuml
+skinparam defaultFontName PingFang SC
+skinparam shadowing false
+skinparam activityBackgroundColor #ECF5F7
+skinparam activityBorderColor #487580
+skinparam noteBackgroundColor #FFF9EA
+skinparam noteBorderColor #C2A76B
+skinparam ArrowColor #54696E
+title 方案③　只用字典和规则
+start
+:读标题，取规格;
+note right
+使用已排除超级仓的字典。保留原文，圈出数字和单位，
+再从剩余文字里查品牌、品名和属性。
+**例**　百事益生元低糖可乐型汽水330ml → 圈出 330ml，
+保留「低糖」。
+end note
+:找唯一主品牌;
+note right
+按全称、中英文写法和审核别名查找。
+只有开头位置可靠、
+且只剩一个合理品牌才填；落在普通词内部的短品牌跳
+过。
+**例**　「百事」可对应 Pepsi/百事；
+「金枪鱼三明治250g」里的明治落在三明治内部。
+end note
+:查商品品类;
+note right
+用整个标题找品名，再用去除口味、
+系列和规格后的主商品词查一次。
+在符合标题意思的字典条目中取最具体的一项。
+**例**　百事样本可查「可乐型汽水」「汽水」；
+「低糖」保留给功能栏。
+end note
+:提取四类描述;
+note right
+按明确的口味后缀、功效和加工用词、
+系列标记提取原文。
+保留否定词；拿不准属于哪个字段时留空。
+**例**　寿桃非油炸蛋面1.2kg → 工艺填「非油炸」，
+少一个「非」意思就变了。
+end note
+:逐项回填;
+note right
+回查品牌和品名编号，用现有单位表转换写法。
+只显示能由规则解释的项。
+**例**　百事样本回填 330 毫升；标题没有明确系列，
+该栏留空。
+end note
+stop
+@enduml

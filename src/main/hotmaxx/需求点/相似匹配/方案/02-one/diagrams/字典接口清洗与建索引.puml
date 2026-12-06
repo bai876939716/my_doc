@@ -1,0 +1,65 @@
+@startuml
+skinparam defaultFontName PingFang SC
+skinparam shadowing false
+skinparam activityBackgroundColor #ECF5F7
+skinparam activityBorderColor #487580
+skinparam noteBackgroundColor #FFF9EA
+skinparam noteBorderColor #C2A76B
+skinparam ArrowColor #54696E
+title 后台准备 · 把接口返回的清单整理成可查的字典
+start
+:取出三份清单;
+note right
+先看接口是否返回成功，再从 data 或 data.list 等位
+置取出记录。
+品牌每页取 5,000 条，直到不足一页；品名一次取全，
+单位取 type=5。
+**例**　「百事益生元低糖可乐型汽水330ml」要分别查品牌、
+品名和单位。
+end note
+:过滤超级仓;
+note right
+先清理标准品牌名两端空白和审核标记，
+再按标准名识别「超级仓」。
+它是公司自营品牌。记下被排除的品牌 ID，
+随后跳过这条记录。
+**例**　本批 10,000 条的品牌列里没有「超级仓」；
+该规则来自业务要求。
+end note
+:检查空值和重复项;
+note right
+品牌或品名缺编号、缺名称就单独记录。
+同编号同内容只留一条；
+同编号内容相互矛盾时先核对。同名不同编号都保留，
+防止错并。
+**例**　「杨枝甘露云切千层100g」标为「【待审核】无品
+牌商品专用」，属于占位品牌。
+end note
+:整理品牌的不同写法;
+note right
+保存接口原名供表单展示，另把检索用的文字统一繁简、
+大小写和全半角。
+按斜杠等分出中英文写法；人工确认过的简称另记来源。
+**例**　Pepsi/百事 → pepsi、百事；
+「起亮」对应「起亮食品」须先核实。
+end note
+:建立三张查找表;
+note right
+品牌按写法列出所有可能的编号；品名按词条列编号；
+单位按写法列标准值。
+每条别名只许指向本版可选品牌，
+方案②也只为这些品牌建立向量索引。
+**例**　「金沙河高筋鸡蛋挂面*900g」可查「挂面」，
+并把 g 对应到「克」。
+end note
+:检查后换用新表;
+note right
+检查品牌是否取完、三表是否完整，
+以及别名和向量里有无已排除的 ID。
+通过后一次换表；失败时沿用上次合格版本，
+当前排除名单仍在返回前生效。
+**例**　「百事」必须能查回本版 Pepsi/百事；
+超级仓的旧别名不得被选中。
+end note
+stop
+@enduml

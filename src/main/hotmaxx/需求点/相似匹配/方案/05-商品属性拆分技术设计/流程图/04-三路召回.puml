@@ -1,0 +1,95 @@
+@startuml
+title 商品名解析 · 三路查品牌
+
+skinparam defaultFontName PingFang SC
+skinparam defaultFontSize 14
+skinparam defaultFontColor #293B47
+skinparam shadowing false
+skinparam ArrowColor #607782
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #899EA5
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #899EA5
+skinparam SwimlaneBorderColor #ACBDC2
+skinparam NoteBackgroundColor #FFFDF5
+skinparam NoteBorderColor #C3BCA7
+
+|#EFF6F1|① 别名召回|
+|#F1F5FA|② Trie 召回|
+|#F8F7F1|商品拆分服务|
+|#F5F1F8|③ 向量召回|
+
+|#F8F7F1|商品拆分服务|
+start
+:读取商品名;
+note right
+拼奇史努比黄色校巴积木1个
+end note
+:统一文字写法\n标记品名与规格;
+note right
+本例能找到「积木」「1个」。
+保留全文供两路文字查找。
+end note
+
+fork
+  |#EFF6F1|① 别名召回|
+  :按别名查编号;
+  note right
+  史努比 →
+  SNOOPY/史努比
+  end note
+fork again
+  |#F1F5FA|② Trie 召回|
+  :全文查登记名;
+  note right
+  「拼奇积木」
+  在标题中不连续。
+  end note
+end fork
+
+|#F8F7F1|商品拆分服务|
+:合并同一品牌;
+note right
+目前只有史努比。
+开头的「拼奇」仍未解释。
+end note
+if (向量已启用，还有疑似品牌词？) then (是)
+  |#F5F1F8|③ 向量召回|
+  :按漏词查品牌;
+  note left
+  用「拼奇」取前五。
+  是否找回拼奇积木
+  需用样本实测。
+  end note
+  |#F8F7F1|商品拆分服务|
+  :加入向量候选;
+else (否)
+endif
+
+:选择主商品的品牌;
+note right
+就算只找到史努比，也可能是联名形象。
+查简称与联名记录，主品牌分不清就留空。
+end note
+:按主商品选品名和系列;
+note right
+「非人咖啡厅系列随享保温杯」中，
+咖啡厅在系列名里，卖的是保温杯。
+end note
+:判断售卖量，再算规格;
+note right
+咖啡「1.8g*10」填 18 克。
+吸管杯「480ml」是杯容量，买几只仍未知。
+end note
+:从原文取口味、功能和工艺;
+note right
+「草莓乳酸菌味」取完整口味；
+「无糖」「非油炸」保留“无”和“非”。
+end note
+if (原文能区分剩余候选？) then (是)
+  :请模型选编号或摘原词;
+else (否)
+endif
+:核对编号和原文，回填八项;
+stop
+@enduml

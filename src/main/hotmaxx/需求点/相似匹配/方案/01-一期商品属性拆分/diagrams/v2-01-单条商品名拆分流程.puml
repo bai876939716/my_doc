@@ -1,0 +1,79 @@
+@startuml 单条商品名拆分流程
+!theme plain
+skinparam backgroundColor #FAFAFA
+skinparam defaultFontName "PingFang SC,Microsoft YaHei,Noto Sans CJK SC,Arial"
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #90A4AE
+skinparam ActivityDiamondBackgroundColor #FFF8E1
+skinparam ActivityDiamondBorderColor #F9A825
+skinparam NoteBackgroundColor #F1F8E9
+skinparam NoteBorderColor #AED581
+skinparam ArrowColor #607D8B
+skinparam NoteFontSize 12
+
+title 单条商品名拆分流程：规则先定，定不了才交给模型\n（多品牌怎么择一见 v2-02；注释里的商品名均取自 1 万条数据集）
+
+start
+:建品页提交商品名;
+:入参校验（非空、长度 ≤ 100）;
+note right
+  样本里商品名长度 P99 = 43 字、最长 47 字
+  因石INGS怦怦PENGPENG花绒狐秘境系列毛绒盲盒随机款1个大隐藏1/144小隐藏1/24（47 字）
+  bilibiliGoods名侦探柯南DiamondStar系列PATA毛绒公仔服部平次款1个（46 字）
+end note
+if (入参不合法？) then (是)
+  :返回 40001，不往下走;
+  stop
+endif
+:剥【产地】前缀;
+note right
+  样本 770 行带产地前缀（日本 130、泰国 120、韩国 117…）
+  【日本】Ace Bakery厚切年輪蛋糕8個
+  【中国台湾】乐事北海道奶香焗烤口味薯片100g
+  不剥的话「国台」「日本產」这两个品牌会被误命中
+end note
+:文本折叠 + 规格链解析（纯规则）;
+:自动机扫描品牌片段 → 边界校验 → 并集区间 → 包含剪枝;
+note right
+  样本 3,096 个片段：建自动机约 14 毫秒，单条扫描 0.003 毫秒
+  百事益生元低糖可乐型汽水330ml → 片段「百事」命中 Pepsi/百事
+  TOWANT小猫阿狗毛绒耳机包一起上学吧1个 → 片段「TOWANT」命中 TOWANT/偷玩
+  类目是生鲜 / 冷藏 / 冻食 / 物料时，2 字中文片段只在开头生效：
+  金枪鱼三明治250g 不再被填成明治，草莓奶油盒子蛋糕180g 不再被填成 K盒子
+end note
+if (命中几个品牌？) then (1 个)
+  :品牌 = 唯一候选;
+  note right
+    样本 8,683 行走这条路（95.6%），其中 46 行选错
+    凡士林嫩滑精华乳250ml → Vaseline/凡士林
+    缙旺坚果抱抱桶220g → 缙旺
+  end note
+elseif (0 个)
+  :查别名表（精确召回为空才查）;
+  if (别名命中且唯一？) then (是)
+    :品牌 = 别名对应的品牌;
+    note right
+      瑞幸冷萃咖啡液橙C美式风味25ml → 别名「瑞幸」→ luckincoffee/瑞幸咖啡
+      起亮肉肉脆骨肠玉米味115g → 别名「起亮」→ 起亮食品
+    end note
+  else (否)
+    :品牌留空，标记待确认;
+    note right
+      猫山王榴莲千层蛋糕475g（名字里没有品牌字面）
+      黑灯屋diudiu baby24小时贴贴小熊系列迷你盲盒随机款1个隐藏概率1/432
+        （HIDDEN WOOO 的中文名，别名待补）
+    end note
+  endif
+else (≥ 2 个)
+  :多品牌择一决策（见 v2-02）;
+  note right
+    样本 763 行（8.4%）走这条路
+    香飘飘蜜谷桃桃红柚果汁茶饮料400ml → 母子表 → Meco/蜜谷
+    江小白果立方15度草莓乳酸菌味果汁酒50ml → 交模型择一 → 果立方
+  end note
+endif
+:开放字段：品名查品名字典；口味 / 功能 / 工艺 / 系列先规则后模型，全部回原文切片;
+:硬校验（品牌 id 在字典内、区间互不重叠、规格数值与单位自洽）;
+:返回结果 + diagnostics（走了哪条路、索引版本、模型有没有被调用）;
+stop
+@enduml

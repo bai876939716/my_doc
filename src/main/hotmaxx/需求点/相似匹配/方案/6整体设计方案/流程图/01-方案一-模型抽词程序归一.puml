@@ -1,0 +1,51 @@
+@startuml
+title 方案一 · 模型先抽词，程序归一回字典（轻量主干，每条 1 次生成调用）
+
+skinparam defaultFontName PingFang SC
+skinparam defaultFontSize 14
+skinparam defaultFontColor #293B47
+skinparam shadowing false
+skinparam ArrowColor #607782
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #899EA5
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #899EA5
+skinparam PartitionBorderColor #ACBDC2
+skinparam NoteBackgroundColor #FFFDF5
+skinparam NoteBorderColor #C3BCA7
+
+start
+:接收 goodsName;
+:读取当版字典快照（品牌 / 品名 / 单位）;
+:规格预解析：在完整原文上枚举数量表达式
+（单件量 / 件数 / 主赠品 / 尺寸 / 概率）;
+:模型单次抽取（百炼，JSON schema）：
+疑似品牌片段、品名片段、开放字段原文、规格候选选择;
+note right
+模型只输出原文片段与候选编号，
+不造字典值、不做乘法、不数下标。
+end note
+:程序把片段定位回原文；
+无法唯一定位的片段弃权;
+partition 片段→字典映射（纯程序，无召回层） {
+  :按优先级尝试：全称命中 → 斜杠拆半命中 →
+  符号 / 牌后缀归一命中 → 片段⊂品牌部分提及;
+  if (品牌片段映射到字典 ID？) then (是)
+    :同位多 ID 全保留，按证据分组;
+    if (唯一 ID 且未嵌在通用品名 / 系列内部？) then (是)
+      :回填品牌 ID + 标准名 + 等级;
+    else (否)
+      :品牌留空，状态 = ambiguous;
+    endif
+  else (否)
+    :品牌留空，状态 = no_candidate;
+  endif
+}
+:品名同法：全文命中 + 主商品短语复查；
+系列 / 口味内部的命中不选;
+:开放字段校验：必须是原文连续切片、
+字段角色与区间互不冲突;
+:规格复算：单件量 × 件数，代码执行;
+:逐字段输出：值或空 + 置空原因（diagnostics）;
+stop
+@enduml

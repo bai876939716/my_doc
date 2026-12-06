@@ -1,0 +1,60 @@
+@startuml
+title 方案二 · 分层候选 + 模型一次受限裁决【推荐】（每条 0～1 次生成调用）
+
+skinparam defaultFontName PingFang SC
+skinparam defaultFontSize 14
+skinparam defaultFontColor #293B47
+skinparam shadowing false
+skinparam ArrowColor #607782
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #899EA5
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #899EA5
+skinparam PartitionBorderColor #ACBDC2
+skinparam NoteBackgroundColor #FFFDF5
+skinparam NoteBorderColor #C3BCA7
+
+start
+:接收 goodsName;
+:读取当版字典快照引用（整次请求绑同一版）;
+:归一化检索串（大小写 / 全半角 / 繁简 / 空白），
+保留检索串 ↔ 原文位置映射;
+:规格预解析（完整原文枚举数量表达式）;
+partition 第1步·强层召回（确定性） {
+  :AC 自动机一次扫描：
+  全称 / 斜杠半边 / 归一变体 / 审核别名;
+  :保留全部命中：写法、ID、来源、原文区间；
+  同位多 ID 不剪枝;
+}
+if (强候选无冲突：唯一 ID 且未嵌在通用品名内部？) then (是)
+  :直达回填（0 次生成调用），
+  记录 strong_direct 路径;
+else (否)
+  partition 第2步·弱层召回 {
+    :片段反向索引：标题片段 ⊆ 品牌写法
+    （Tims → Tim Hortons、凤祥 → 凤祥食品）;
+    :审核别名表补查;
+    if (仍无候选 且 影子开关开启？) then (是)
+      :向量影子查询：写法向量 TopK；
+      只记录证据，不自动回填;
+    else (否)
+    endif
+  }
+  :整理分层候选表：
+  每候选带 层级 / 写法 / 区间 / 命中片段 / 分数;
+  :模型一次受限裁决：
+  输入原文 + 分层候选表 + 规格结构，
+  输出主品牌 / 品名候选编号 + 开放字段原文;
+  :硬校验：ID 在快照内、原文切片唯一定位、
+  字段角色与区间重叠检查;
+endif
+if (弱层候选未被模型选中？) then (是)
+  :弱候选不自动回填，
+  写入 diagnostics 建议（供运营核对参考）;
+else (否)
+endif
+:规格复算：单件量 × 件数，代码执行；
+复杂主赠品按口径弃权;
+:逐字段输出 + 置空原因;
+stop
+@enduml

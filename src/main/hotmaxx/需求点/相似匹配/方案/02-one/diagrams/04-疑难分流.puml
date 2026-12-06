@@ -1,0 +1,44 @@
+@startuml
+skinparam defaultFontName PingFang SC
+skinparam shadowing false
+skinparam activityBackgroundColor #ECF5F7
+skinparam activityBorderColor #487580
+skinparam noteBackgroundColor #FFF9EA
+skinparam noteBorderColor #C2A76B
+skinparam ArrowColor #54696E
+title 方案④　规则先填，只把疑难项交给模型
+start
+:先填有把握的字段;
+note right
+先用排除了超级仓的字典匹配，并用规则取完整规格、
+明确的属性词。
+已核实的别名可以直接回填，无需再次问模型。
+**例**　Tims小甜圈冻干速溶咖啡2g*12 → 工艺「冻干」、
+24 克；Tims 需有确认过的对应关系。
+end note
+:检查剩余字段;
+note right
+把有两个以上合理选项、原文又能帮助判断的项列出来；
+没有品牌写法也没有确认过的别名时，直接留空。
+**例**　「江小白果立方…」出现两个品牌；
+「猫山王榴莲千层蛋糕475g」没有品牌字样。
+end note
+if (还有可判断的疑难项？) then (有)
+:模型判断一次;
+note right
+把这些项放在同一次请求中，给出标题、
+候选编号和业务录入口径。
+模型可选编号或留空，并指出支持选择的文字。
+**例**　江小白与果立方有两个候选，
+口味可同时从「草莓乳酸菌味」摘出。
+end note
+endif
+:核对后返回;
+note right
+验证模型选的编号和摘录，只更新这次询问的字段。
+没有疑难项或模型超时，照常返回规则已经确定的值。
+**例**　Tims 样本即使品牌未定，仍可返回「冻干」和 24
+克。
+end note
+stop
+@enduml

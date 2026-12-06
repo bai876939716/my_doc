@@ -1,0 +1,59 @@
+@startuml
+skinparam defaultFontName PingFang SC
+skinparam shadowing false
+skinparam activityBackgroundColor #ECF5F7
+skinparam activityBorderColor #487580
+skinparam noteBackgroundColor #FFF9EA
+skinparam noteBorderColor #C2A76B
+skinparam ArrowColor #54696E
+title 方案②　让模型先找词，再分别查品牌
+start
+:准备品牌索引;
+note right
+使用已清理的品牌表，把每个名称或已确认的别名转换
+成可比较的数字，
+连同品牌编号存起来。超级仓及指向它的写法都排除。
+**例**　「拼奇史努比黄色校巴积木1个」的历史品牌是「拼
+奇积木」。
+end note
+:圈出原文中的词;
+note right
+一次让模型分别圈出疑似品牌、主品名和四类文本属性，
+并保留原文位置。
+可以圈出多个品牌词；只圈出联名角色就会漏掉真正的
+品牌。
+**例**　同一标题可以圈出「拼奇」「史努比」，
+还有主商品词「积木」。
+end note
+:逐词查品牌表;
+note right
+每个品牌词分别查标准名、中英文写法和已确认别名。
+把查到的编号记在对应词下面，其他词继续查。
+**例**　「史努比」能对上字典，仍要查「拼奇」。
+end note
+:为未命中词找近邻;
+note right
+把没查到的词用同一算法转换成数字，
+各取最相近的五种品牌写法。
+这里得到的是备选名单，能否找回历史品牌要在样本上
+验证。
+**例**　用「拼奇」查询，检查前五名里有没有「拼奇积木」。
+end note
+:决定能否回填;
+note right
+同编号合并。结合标题判断哪个词说的是主品牌，
+哪个是联名或系列；
+若前两名很接近，或只有联名角色有证据，品牌留空。
+**例**　同例「史努比」相似度再高，
+也不足以证明它是这件积木的主品牌。
+end note
+:核对其他字段;
+note right
+品名只能取品名字典中的项；口味等属性须来自原文，
+规格按原表达式计算。
+品牌没有定下来，也照常返回有证据的字段。
+**例**　「黄色校巴积木1个」可填 1 个；黄色描述颜色，
+不填入口味。
+end note
+stop
+@enduml
