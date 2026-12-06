@@ -1,0 +1,87 @@
+@startuml
+title 数据准备 · 三张表进来，加工成一个只读快照（启动时和定时做，不占请求时间）
+
+skinparam defaultFontName PingFang SC
+skinparam defaultFontSize 14
+skinparam defaultFontColor #293B47
+skinparam shadowing false
+skinparam ArrowColor #607782
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #899EA5
+skinparam PartitionBorderColor #ACBDC2
+skinparam NoteBackgroundColor #FFFDF5
+skinparam NoteBorderColor #C3BCA7
+
+start
+partition "① 取数" #EFF6F1 {
+  :品牌表（13,572 条，分页 5,000/页）
+  品名表（2,895 条）
+  单位表（13 项）;
+  note right
+    字段、鉴权头、分页细节见 接口信息.md
+    品牌表每行：编号、登记名、等级、状态…
+    　例：4098 / Pepsi/百事 / S / 状态 0
+    品名表每行只有文本：title = name，没有编号
+    任一页没取全 → 这次放弃，继续用上一版
+    只有单位失败 → 含量 / 单位暂时留空
+  end note
+}
+partition "② 清洗" #EFF6F1 {
+  :品牌只留 状态 = 0（审核通过），
+  编号为空的去掉；
+  同名不同编号的全部保留;
+  :品名按规范化文本去重：
+  2,895 → 2,868 个文本;
+  note right
+    状态全量本来就是 0，这是定口径不是新增过滤
+    to_brand_id 指向别人的 2 条
+    （阿里山、ISDG）合不合并待确认
+    品名去掉的 27 条是规范化后的重复文本
+  end note
+}
+partition "③ 生成写法（每个登记名 → 几条写法）" #F1F5FA {
+  :登记名原样、斜杠拆半、去符号;
+  note right
+    登记名原样：Pepsi/百事
+    斜杠拆半：pepsi、百事
+    去符号：TALA'S → talas
+    去「牌」不做（2026-12-06 确认）：
+    　登记「Yupi牌」只按原样匹配，
+    　商品名写 Yupi 不带牌就不命中
+    写法和商品名做同一套归一化：
+    大小写、全半角、繁简、空白
+  end note
+}
+partition "④ 建索引（都在内存里）" #F1F5FA {
+  :自动机：品牌、品名写法一起建;
+  :简称反查表：
+  品牌写法的 2～4 字片段 → 品牌编号;
+  :品名表、单位表;
+  :冲突清单：同名多编号、过短写法;
+  note right
+    自动机：扫一遍商品名，返回
+    　[类型, 值, 位置]
+    　品牌例：史努比 [2,5) → SNOOPY/史努比
+    　品名例：积木 [9,11) → 积木（文本）
+    简称反查表（标题片段 ⊆ 品牌写法）：
+    　tims → Tim Hortons
+    　凤祥 → Fovo Foods/凤祥食品
+    冲突清单例：hotmaxx → 4 个品牌
+  end note
+}
+partition "⑤ 发布" #F8F7F1 {
+  :打包成快照 {版本号, 构建时间,
+  品牌表, 品名表, 单位表,
+  自动机, 简称反查表, 冲突清单};
+  :建好才整体替换旧版，失败保留旧版;
+}
+partition "⑥ 向量索引（可选，方案三/方案四用）" #FDF3F3 {
+  :品牌登记名、品名文本离线向量化，
+  随快照发布;
+  note right
+    默认不建、不加载；
+    离线评测过门槛才允许开
+  end note
+}
+stop
+@enduml

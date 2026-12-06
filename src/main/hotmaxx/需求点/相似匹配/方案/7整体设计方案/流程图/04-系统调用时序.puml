@@ -1,0 +1,63 @@
+@startuml 系统调用时序-推荐方案
+title 系统调用时序 · 方案二在线链路（建品页 → 网关 → 拆分服务 → 百炼）
+
+skinparam defaultFontName PingFang SC
+skinparam defaultFontSize 14
+skinparam defaultFontColor #293B47
+skinparam shadowing false
+skinparam ArrowColor #607782
+skinparam SequenceLifeLineBorderColor #899EA5
+skinparam ParticipantBorderColor #899EA5
+skinparam NoteBackgroundColor #FFFDF5
+skinparam NoteBorderColor #C3BCA7
+
+autonumber
+actor 运营 as Op
+participant "建品页" as Page
+participant "API 网关" as GW
+participant "goods-attr 拆分服务" as Svc
+participant "字典快照（进程内）" as Snap
+participant "百炼生成模型" as LLM
+
+Op -> Page: 输入商品名，点「自动拆分」
+Page -> GW: POST /agent/goods-attr/v1/split\n{"goodsName": "拼奇史努比黄色校巴积木1个"}
+GW -> Svc: 转发（身份校验沿用 master 语义）
+
+Svc -> Snap: 取当版快照引用（整次请求绑同一版）
+alt 快照未完成首次构建
+  Svc --> Page: 50301 字典未就绪（明确的就绪例外）
+end
+
+Svc -> Svc: 归一化（保留原文位置映射）\n规格预解析（过程见 06 图）
+Svc -> Snap: 自动机扫品牌、品名全部写法
+Snap --> Svc: 命中列表（品牌：编号+写法+位置；\n品名：文本+位置，品名没有编号）
+alt 品牌只命中一个、在开头、没嵌在普通词里
+  Svc -> Svc: 品牌直接回填；\n品名同理（唯一且无歧义 → 直接回填文本）
+else 品牌有冲突 / 不在开头 / 嵌在普通词里
+  Svc -> Snap: 简称反查（标题片段 ⊆ 品牌写法）
+  Snap --> Svc: 候选表（品牌编号、层级、位置、命中片段；\n品名候选是文本）
+else 一个品牌的字面都没出现
+  Svc -> Svc: 品牌留空；简称反查到的只作建议
+end
+
+Svc -> LLM: 每条 1 次：原文 + 规格 + 候选表（如果有）\n抽开放字段；有候选表时选品牌 / 品名或弃权
+note over Svc, LLM #FFF1C9
+  调模型：每条恰好 1 次
+  （开放字段抽取 + 候选裁决 + 多处规格时的角色选择）
+end note
+alt 超时 / 坏 JSON
+  Svc -> Svc: 字段级降级：程序已定的保留，其余留空\n状态 = invalid_model_output / dependency_unavailable
+else 正常返回
+  Svc -> Svc: 硬校验：品牌编号在快照内、品名在品名表内、\n原文切片唯一定位、区间不重叠
+end
+
+Svc -> Svc: 规格复算（代码执行）
+Svc --> GW: 结果 + diagnostics\n（逐字段状态、置空原因、候选证据、字典版本）
+GW --> Page: JSON
+Page -> Op: 回填；候选与置空原因展示，运营核对修正
+
+note over Svc, LLM
+  每条 1 次生成调用；P95 / 成本按实测后再设 SLO，
+  本设计不预设时延与费用目标。
+end note
+@enduml

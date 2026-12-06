@@ -1,0 +1,94 @@
+@startuml
+title 商品属性拆分 · 总过程图（推荐方案二 · 每条 1 次模型调用 · 向量层默认关）
+
+skinparam defaultFontName PingFang SC
+skinparam defaultFontSize 14
+skinparam defaultFontColor #293B47
+skinparam shadowing false
+skinparam ArrowColor #607782
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #899EA5
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #899EA5
+skinparam PartitionBorderColor #ACBDC2
+skinparam NoteBackgroundColor #FFFDF5
+skinparam NoteBorderColor #C3BCA7
+
+start
+:建品页输入商品名，点「自动拆分」
+例「拼奇史努比黄色校巴积木1个」;
+note right
+  目标：把一个商品名拆成
+  品牌、品名、口味、功能、工艺、
+  系列、含量、单位 八个字段，
+  供运营快速录入，支撑跨渠道商品匹配。
+  为什么这么拆：下游匹配要按字段对，
+  不能拿整串名字做模糊比较
+end note
+partition "字典快照（启动时/定时做，不占请求时间）" #F1F5FA {
+  :拉品牌 13,572 / 品名 2,895 / 单位 13，
+  生成写法，建成自动机 + 简称反查表
+  （细节见 05-数据准备与索引）;
+  note right
+    为什么做成快照：字典在变，
+    请求时只读、不现拉接口；
+    建好才整体替换，失败留旧版
+  end note
+}
+:归一化：大小写、全半角、繁简，记原文位置
+例 TALA'S → talas;
+:含量与单位，代码先算（过程见 06 图）
+例 350ml*6 → 2,100 毫升;
+note right
+  为什么代码算：8,776 条（87.8%）只有一处
+  「数字+单位」，规则不歧义，不用动模型；
+  没有数量的留空并写原因，原文一个字不动
+end note
+:自动机扫一遍，列出品牌命中、品名命中（带位置）
+例 史努比 [2,5) → SNOOPY/史努比；积木 → 品名;
+partition "分层判定（核心）" #EFF6F1 {
+  if (只命中一个、在开头、\n没嵌在普通词里？) then (是)
+    :品牌程序直接回填;
+    note right
+      76.3%
+    end note
+  else (否)
+    if (有字面命中？) then (有)
+      :整理候选表（简称只作建议）;
+      note right
+        10.9%：冲突 / 不在开头 / 嵌词。
+        为什么交模型：程序定不了"该选谁"，
+        但候选是程序给的，模型只能选或弃权，
+        不能编字典里没有的
+      end note
+    else (无)
+      :品牌留空;
+      note right
+        3.6% 无字面 → 留空不乱填；
+        另有 9.2% 本来就没品牌。
+        向量可选层（方案三，默认关）
+        只在这一步补候选
+      end note
+    endif
+  endif
+}
+:调模型（每条 1 次）
+抽口味 / 功能 / 工艺 / 系列；
+候选表非空时，顺带选品牌 / 品名或弃权; <<#FFF1C9>>
+note right
+  例「拼奇史努比黄色校巴积木1个」：
+  品牌=模型从候选里选「拼奇积木」，
+  品名=积木（程序已定，不占模型），
+  系列=黄色校巴（原文片段）
+end note
+:硬校验：编号在快照内、品名在表内、
+开放字段是原文连续片段、区间不重叠;
+:输出八字段 + 逐字段状态与置空原因;
+note right
+  校验不过的字段留空，写明原因。
+  每步留候选和原因，可全量回放：
+  错了分得清是「没召回」还是「选错了」
+end note
+:建品页回填，运营核对修正 → 支撑跨渠道商品匹配;
+stop
+@enduml

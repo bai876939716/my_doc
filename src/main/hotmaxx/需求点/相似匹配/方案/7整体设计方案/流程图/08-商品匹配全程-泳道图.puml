@@ -1,0 +1,131 @@
+@startuml
+title 商品匹配全程 · 泳道图（方案二 · 每条 1 次模型调用 · 向量层默认关）\n例：「拼奇史努比黄色校巴积木1个」
+
+skinparam defaultFontName PingFang SC
+skinparam defaultFontSize 14
+skinparam defaultFontColor #293B47
+skinparam shadowing false
+skinparam ArrowColor #607782
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #899EA5
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #899EA5
+skinparam SwimlaneBorderColor #ACBDC2
+skinparam NoteBackgroundColor #FFFDF5
+skinparam NoteBorderColor #C3BCA7
+
+|#LightBlue| 输入 |
+start
+:建品页输入商品名，点「自动拆分」
+goodsName = "拼奇史努比黄色校巴积木1个";
+note right
+  目标：拆出品牌、品名、口味、功能、
+  工艺、系列、含量、单位 八个字段，
+  供运营快速录入，支撑跨渠道商品匹配。
+  下游按字段对，不拿整串名字做模糊比较
+end note
+
+|#LightYellow| 阶段1：字典快照（启动/定时，不占请求时间） |
+:拉品牌 13,572 / 品名 2,895 / 单位 13 项
+（品牌只留 状态=0）;
+:品牌、品名写法一起建自动机；
+另建简称反查表、冲突清单;
+note right
+  为什么做成快照：字典在变，
+  请求时只读、不现拉接口；
+  建好才整体替换，失败保留旧版。
+  细节见 05-数据准备与索引
+end note
+
+|#LightGreen| 阶段2：归一化 + 规格提取 |
+:归一化：大小写、全半角、繁简，
+记每个字在原文的位置;
+note right
+  本例无变化：
+  拼奇史努比黄色校巴积木1个
+end note
+:含量与单位，代码先算（过程见 06 图）;
+note right
+  「1个」→ 数量=1、单位=个；
+  8,776 条（87.8%）只有一处「数字+单位」，
+  规则不歧义，不动模型；
+  多件装记总量：350ml*6 → 2,100 毫升；
+  没有数量的留空并写原因，原文一个字不动
+end note
+
+|#LightGreen| 阶段3：字面召回（自动机扫一遍） |
+:自动机扫一遍，分别列出
+品牌命中、品名命中（带位置）;
+note right
+  本例命中（只读快照，一次扫描
+  返回 [类型, 值, 位置]）：
+  拼奇   [0,2)  → 品牌「拼奇积木」
+  史努比 [2,5)  → 品牌 SNOOPY/史努比
+  积木   [9,11) → 品名「积木」
+end note
+
+|#LightCoral| 阶段4：分层判定（品牌、品名同一套） |
+if (唯一命中、在开头、没嵌普通词？) then (是)
+  :程序直接回填，不占模型;
+  note right
+    76.3%，与人工标注一致 99.7%。
+    品名同规则：唯一直接回填文本。
+    本例品牌不走这条路：
+    拼奇、史努比两个都命中
+  end note
+elseif (有字面命中？) then (有)
+  :整理候选表（含编号、位置），
+  简称反查结果只作建议;
+  note right
+    10.9%：冲突 / 不在开头 / 嵌词。
+    本例拼奇、史努比 → 进候选表，
+    交模型在候选里选
+  end note
+else (无)
+  :品牌留空，不乱填;
+  note right
+    3.6% 无字面；另有 9.2% 本来就没有品牌。
+    简称反查到的只作建议。
+    向量可选层（方案三，默认关）
+    只在这一步补候选
+  end note
+endif
+
+|#Lavender| 阶段5：模型调用（每条 1 次） |
+:拼提示词：原文、规格结构、
+候选表（非空时）; <<#FFF1C9>>
+:模型输出（只做选择和指认）
+四个开放字段 = 原文片段；
+候选表非空时再输出：
+选中的品牌编号 / 品名文本 / 弃权; <<#FFF1C9>>
+note right
+  本例：品牌=从候选选「拼奇积木」，
+  系列=「黄色校巴」（原文片段），
+  品名程序已定，不占模型。
+  候选是程序给的，模型只能选或弃权，
+  编不出字典外的品牌
+end note
+if (模型超时 / 返回坏 JSON？) then (是)
+  :降级：程序已定的字段保留，
+  其余留空并记原因;
+else (否)
+endif
+
+|#LightSalmon| 阶段6：硬校验 + 输出 |
+:硬校验：品牌编号在快照内、
+品名在品名表内、开放字段是原文连续片段、
+各字段区间不重叠;
+:校验不过的字段留空、写明原因；
+输出八字段 + 逐字段状态、候选证据、字典版本;
+note right
+  本例输出：
+  品牌=拼奇积木（模型选），品名=积木（程序定），
+  系列=黄色校巴，数量=1、单位=个，
+  口味/功能/工艺=留空（原文没有）。
+  每步留候选和原因，可全量回放：
+  错了分得清是「没召回」还是「选错了」
+end note
+:建品页回填，运营核对修正
+→ 支撑跨渠道商品匹配;
+stop
+@enduml

@@ -1,0 +1,75 @@
+@startuml
+title 方案一 · 模型先读原文抽片段，程序再对回字典（每条 1 次模型调用）
+
+skinparam defaultFontName PingFang SC
+skinparam defaultFontSize 14
+skinparam defaultFontColor #293B47
+skinparam shadowing false
+skinparam ArrowColor #607782
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #899EA5
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #899EA5
+skinparam PartitionBorderColor #ACBDC2
+skinparam NoteBackgroundColor #FFFDF5
+skinparam NoteBorderColor #C3BCA7
+
+start
+partition "数据准备（启动时和定时做，不占请求时间）" #F1F5FA {
+  :拉品牌 / 品名 / 单位三张表;
+  :每个品牌生成几条写法放进查找表，
+  另建简称反查表;
+  note right
+    快照（建好才整体替换，失败留旧版）
+    查找表：写法 → 品牌
+    　pepsi → Pepsi/百事
+    　百事 → Pepsi/百事
+    　talas → TALA'S
+    简称反查表：tims → Tim Hortons
+    品名表：茶饮料、积木…（只有文本，没有编号）
+    单位表：ml → 毫升
+    和方案二的区别：不建「扫商品名」的
+    自动机，这里是拿模型抽出的词来查表
+  end note
+}
+:输入商品名
+例「三得利乌龙茶无糖原味茶饮料350ml*6」;
+:规格由代码先算：350ml × 6 = 2,100 毫升
+（解析过程见 06-含量与单位解析）;
+:调模型（每条 1 次）
+读原文，输出疑似品牌片段、品名片段，
+以及口味 / 功能 / 工艺 / 系列的原文片段; <<#FFF1C9>>
+note right
+  输出长这样（示意）
+  {"品牌": "三得利", "品名": "茶饮料",
+   "口味": "原味", "功能": "无糖",
+   "工艺": "", "系列": ""}
+end note
+partition "片段对回字典（程序）" #EFF6F1 {
+  :品牌片段按顺序查：
+  登记名 → 斜杠半边 → 符号变体 → 简称反查;
+  note right
+    三得利 → suntory/三得利（斜杠中文半边）
+  end note
+  :品名片段对品名表：
+  全等或互为包含就命中，回填文本;
+  note right
+    品名没有编号，回填的就是文本：
+    茶饮料 → 品名表有「茶饮料」→ 回填
+    没对上 → 留空，原因写「品名字典里没有」
+  end note
+  if (品牌片段对上了吗？) then (对上)
+    :回填品牌编号、名称、等级;
+  else (没对上)
+    :品牌留空，原因写「字典里没有」;
+    note right
+      例「迷你罐装310ml」：
+      模型没抽品牌 → 留空
+    end note
+  endif
+}
+:硬校验：开放字段是原文连续片段，
+编号在字典内;
+:输出八个字段 + 置空原因;
+stop
+@enduml

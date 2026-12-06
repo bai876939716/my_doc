@@ -1,0 +1,68 @@
+@startuml
+title 方案四 · 模型先抽片段，向量对字典（对照方案，不进线上主干）
+
+skinparam defaultFontName PingFang SC
+skinparam defaultFontSize 14
+skinparam defaultFontColor #293B47
+skinparam shadowing false
+skinparam ArrowColor #607782
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #899EA5
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #899EA5
+skinparam PartitionBorderColor #ACBDC2
+skinparam NoteBackgroundColor #FFFDF5
+skinparam NoteBorderColor #C3BCA7
+
+start
+:输入商品名，归一化（记原文位置）
+例「三得利乌龙茶无糖原味茶饮料350ml*6」;
+:含量与单位由代码先算（同方案一/二，见 06 图）;
+:调模型抽片段（第 1 次）
+输出疑似品牌片段、品名片段，
+和四个开放字段的原文片段; <<#FFF1C9>>
+note right
+  输出长这样（示意）
+  {"品牌": "三得利", "品名": "茶饮料",
+   "口味": "原味", "功能": "无糖", …}
+  片段必须是原文连续片段，能校验；
+  但漏抽、抽偏没法在校验里发现
+  ——这是第一个模糊环节
+end note
+partition "向量对字典（第二个模糊环节）" #FDF3F3 {
+  :片段做 embedding，在字典向量里取 top-k：
+  品牌登记名 13,572 + 品名文本 2,868，
+  随字典快照离线重建;
+  :过相似度阈值才成为候选，
+  不过就留空;
+  note right
+    和方案一的区别：方案一按字面查表，
+    「三得利」必须和登记名/写法对上；
+    这里写得不一样也能对上
+    （简称、别名、译名）——
+    但"对上"没有字面证据，只有相似度
+  end note
+}
+if (向量最高分够高、且明显领先？) then (是)
+  :取最高分为候选;
+else (否)
+  :再调 1 次模型，
+  在 top-k 候选里选一个或弃权; <<#FFF1C9>>
+endif
+:硬校验：编号在快照内，
+开放字段是原文连续片段，区间不重叠;
+note right
+  为什么只做对照、不进线上主干：
+  1) 两个模糊环节相乘，错了分不清是
+     抽错片段还是对错字典，回放只能看终点；
+  2) 1 万条里 96.4% 字面对得上、错字 0 例，
+     模糊需求只有 3.6%（简称 1.6% + 无字面 2.1%），
+     让全部流量走双重模糊，把最稳的部分也变模糊；
+  3) 向量有歧义时每条要 2 次调用；
+  4) 方案三同样补这 3.6%，但主干不动、可回放。
+  用途：离线评测"向量接不接得住简称/别名"，
+  给方案三的阈值和门槛提供数字
+end note
+:输出八字段 + 置空原因（向量来源带分数）;
+stop
+@enduml
