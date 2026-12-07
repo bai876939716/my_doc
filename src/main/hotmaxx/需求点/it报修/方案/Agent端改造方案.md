@@ -44,7 +44,7 @@
 | 6 | category 报修类别 | ENUM | 恒问（现状） | enum_card（现状） | OnChange 加 `invalidates=["sn"]`；加 `literal_block=("手机号", "手机号码")`（见 3.7） |
 | 7 | photos 现场照片 | MEDIA | 恒问（现状） | photo_guide（现状） | 拍摄清单加 电脑 / 手机 / 显示器 三个键 |
 | 8 | **sn 设备序列号**（新） | TEXT | 类别是 IT | `card_tool` → sn_card；手势 `sn`（值 或 `missing:true`） | 必填；`detector=serial_no`；`llm_writable`；`allow_missing` |
-| 9 | phone 联系电话 | CONTEXT | 恒问（现状） | phone_confirm（现状） | 别名去掉「手机」改「手机号」（见 3.7） |
+| 9 | phone 联系电话 | CONTEXT | 有可用默认号不问（确认单里核对）；没号发文字要 | phone_confirm 卡下线；保留 phone 手势 / use_default（确认单改号路径）；别名去掉「手机」改「手机号」（见 3.7） |
 
 IT 的判定：`it_devices.device_of(category 原值)`——类别以「IT设备类 - 」开头且细分在 DEVICES 里才算；不靠模型判断。
 
@@ -101,7 +101,7 @@ IT 的判定：`it_devices.device_of(category 原值)`——类别以「IT设备
 | 确认单上 IT → IT 换设备 | OnChange 清 sn → 重发序列号卡（位置提示、怎么找按新设备） |
 | 序列号格式不对 | 手势校验不过 → 说 `sn_invalid`（「看着不像序列号，请核对设备标签」）、重挂卡；仍可点「找不到，继续」 |
 | 打字说"序列号找不到" | `missing_words` → 标记缺失，下一项电话 |
-| 降级（fallback） | 全是结构化手势：IT 卡 → 设备 Top3 → 故障情况卡 → 排查卡 → 照片 → 序列号卡 → 电话确认卡 → 确认单 → 提交，0 LLM 走完。「其他」在降级下只重挂卡（打字被拦，提示照旧） |
+| 降级（fallback） | 全是结构化手势：IT 卡 → 设备 Top3 → 故障情况卡 → 排查卡 → 照片 → 序列号卡 → 确认单（默认号直接采用） → 提交，0 LLM 走完。「其他」在降级下只重挂卡（打字被拦，提示照旧） |
 | 已解决，不报修 | `Close` → 终态 resolved：回「好的，这次就不建单了。问题再出现随时来报。」+ 只带「再报一单」的卡；归档 status=resolved；重进 = 新单 |
 
 ### 3.4 建单分流与落库

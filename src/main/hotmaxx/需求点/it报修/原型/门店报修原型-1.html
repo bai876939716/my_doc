@@ -535,7 +535,7 @@ const T={
  askSn:'能找到{device}的序列号吗？找不到也没关系。',                          //【新增】位置提示放在卡上，不在话里重复
  snBad:'「{value}」看着不像序列号——请核对设备标签后再发一次。',           //【新增】
  snNotFound:'已标记找不到，运维会协助核对',                                 //【新增】
- askPhone:'联系电话就用你本人的 {phone} 吗？帮别人报修就换个号。',
+ askPhoneNone:'留个联系电话吧，方便运维联系你——直接发 11 位手机号就行。',
  confirm:'核对一下没问题就提交：',
  echo:'记下了：{fields}。',
  echoCat:'类别按你说的登记为「{value}」——不对就说「改类别」重新选。',
@@ -548,7 +548,7 @@ const T={
  pullProgress:'进度得问维修师傅——我先把你的报修单填完。',
  pullInject:'指令我看不懂也不执行——咱只管报修，说故障吧。'
 };
-const PH={detail:'描述一下门店遇到的问题…',category:'也可以打字描述，我来帮你归类…',photos:'可先拍照，也可继续文字补充…',sn:'可直接输入序列号，找不到就点上方按钮…',phone:'需要改电话可直接输入新号码…'};
+const PH={detail:'描述一下门店遇到的问题…',category:'也可以打字描述，我来帮你归类…',photos:'可先拍照，也可继续文字补充…',sn:'可直接输入序列号，找不到就点上方按钮…',phone:'直接发 11 位手机号就行…'};
 const FL={category:'报修类别',detail:'故障描述',photos:'现场照片',sn:'设备序列号',phone:'联系电话'};
 
 /* ---------- 现场 ---------- */
@@ -556,7 +556,7 @@ const store='11522 安徽商之都OK店',reporter='白云翔',basePhone='1380000
 const mask=s=>String(s).replace(/^(\d{3})\d{4}(\d{4})$/,'$1****$2');
 const today=()=>new Date().toLocaleDateString('sv-SE');
 const newOrderNo=()=>'#BX'+today().replace(/-/g,'')+'007';
-const newDraft=()=>({group:'',leaf:'',catSrc:'',detail:'',detailSrc:'',photos:[],sn:'',snState:'',selfCheck:'',phone:basePhone,phoneOk:false});   // selfCheck 只是流程状态（'' 没走过 / pending 排查卡挂着 / failed 没解决继续报 / resolved 已解决），不随单带给运维（2026-11-30 定：不要门店自查标记）
+const newDraft=()=>({group:'',leaf:'',catSrc:'',detail:'',detailSrc:'',photos:[],sn:'',snState:'',selfCheck:'',phone:basePhone,phoneOk:!!basePhone});   // 带出号码直接采用不再中间确认（2026-12-07 定） · selfCheck 只是流程状态（'' 没走过 / pending 排查卡挂着 / failed 没解决继续报 / resolved 已解决），不随单带给运维（2026-11-30 定：不要门店自查标记）
 let page='home',inited=false,d,st='collecting',nominees=[],forceCat=false,cardMode=false,pending='',orderNo='',fileTarget='form';
 let fd={group:'',leaf:'',desc:'',photos:[],sn:'',snState:'',phone:''};
 const isIT=()=>d.group===IT;
@@ -583,7 +583,7 @@ function showPage(id){page=id;document.querySelectorAll('.page').forEach(x=>x.cl
  if(id==='form')form();if(id==='result')renderResult()}
 function navBack(){if(page==='home')return;showPage('home')}
 
-/* ================= 对话：按引擎的议程推进（detail → category → photos → [sn] → phone → 确认单） ================= */
+/* ================= 对话：按引擎的议程推进（detail → category → photos → [sn] → 确认单；电话带出即用不中间确认，没带出才补问） ================= */
 function stage(){
  if(st==='done')return 'done';
  if(forceCat){forceCat=false;return 'category'}
@@ -609,7 +609,7 @@ function ask(o){o=o||{};const s=o.force||stage();
  if(s==='fix'){if(!o.quiet)bot(T.askFix);fixCard();return ui('collecting','detail')}
  if(s==='photos'){if(!o.quiet)bot((o.ack?o.ack+'，':'')+T.askPhotos);photoCard();return ui('collecting','photos')}
  if(s==='sn'){if(!o.quiet)bot(fmt(T.askSn,{device:d.leaf}));snCard();return ui('collecting','sn')}
- if(s==='phone'){bot(fmt(T.askPhone,{phone:mask(d.phone)}));phoneCard();return ui('collecting','phone')}
+ if(s==='phone'){bot(T.askPhoneNone);return ui('collecting','phone')}
 }
 function initChat(){d=newDraft();st='collecting';nominees=[];forceCat=false;cardMode=false;pending='';orderNo='';inited=true;
  $('messages').innerHTML='<div class="date">今天 · 门店报修</div>';
@@ -647,7 +647,6 @@ function photoCard(){const t=SHOTS[d.leaf]||SHOTS.default;
 function snCardHtml(){   // 2026-12-01 定：卡上不放示例小图，图只放「怎么找」弹窗和填写框
  return '<div class="avatar">✦</div><div class="bubble snb"><div class="snhead"><strong>🏷 设备序列号</strong><button type="button" class="snhow" data-act="snHow" data-from="card"><i>?</i>怎么找</button></div><div class="snloc">'+esc(d.leaf)+' · '+esc(SN_LOC[d.leaf]||'')+'</div><div class="actions" data-live="1"><button type="button" class="primary" data-act="snFill">填写序列号</button><button type="button" class="outline" data-act="snNone">找不到，继续</button></div></div>'}
 function snCard(){push(node('msg',snCardHtml()))}
-function phoneCard(){push(node('msg','<div class="avatar">✦</div><div class="bubble"><strong>📞 '+mask(d.phone)+'</strong><div class="actions" data-live="1"><button type="button" class="primary" data-act="phoneUse">✓ 用本人号码</button><button type="button" class="outline" data-act="phoneEdit">换个号码</button></div></div>'))}
 function thumbs(list){return list.map(n=>'<span class="athumb">'+(previews.has(n)?'<img alt="'+esc(n)+'" src="'+esc(previews.get(n))+'">':'▧')+'</span>').join('')}
 function confirmCard(){
  document.querySelectorAll('#messages .confirmwrap').forEach(n=>n.classList.add('stale'));
@@ -808,8 +807,6 @@ document.addEventListener('click',e=>{
   case 'snImg':{const im=SN_IMG[snGuideLeaf]||{},ex=im.extra||{},k=b.dataset.k,src=k==='steps'?im.steps[+b.dataset.i]:k==='photos'?im.photos[+b.dataset.i]:k==='extra'?ex.img:k==='extraPhoto'?ex.photo:im.close;if(src)showLB(src,/photo/i.test(k)?SN_PHOTO_CAP:SN_IMG_CAP);break}
   case 'snHowFill':closeModal();snModal();break;
   case 'snHowBack':closeModal();snModal(snDraft);break;
-  case 'phoneUse':{lock();user('📞 使用本人号码');d.phoneOk=true;ask();break}
-  case 'phoneEdit':phoneModal(true);break;
   case 'ctxPhone':phoneModal(false);break;
   case 'edit':editField(b.dataset.f);break;
   case 'pickFile':closeModal();$('file').click();break;
