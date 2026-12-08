@@ -260,7 +260,7 @@ section{margin-top:32px}
 <tr><td>inventory-middle</td><td>10 / 14</td><td>仓储侧由 biz-scm 发出入库、预占和释放指令，base-scm 也直接发预占。门店侧有独立的 HTTP 和 MQ 流量。</td></tr>
 <tr><td>base-ivm</td><td>12 / 6</td><td>按 IVM 上游计，inventory-middle 调新记账接口 123,581 次，biz-scm 直调老记账接口 4,088 次、批量预占接口 4,256 次。边界服务 wd-ops-brd 的主要流量是查询。</td></tr>
 </tbody></table></div>
-<p class="prose"><a href="../05-中台方案/仓储中台-生产调用拓扑与接口清单.html#topo">项目拓扑</a> · <a href="../05-中台方案/仓储中台-生产调用拓扑与接口清单.html#biz">业务拓扑</a> · <a href="../05-中台方案/仓储中台-生产调用拓扑与接口清单.html#api">按服务、接口或 Topic 查生产记录</a> · <a href="../05-中台方案/仓储中台-生产调用拓扑与接口清单.html#code">源码接口声明</a></p>
+<p class="prose"><a href="../05-中台方案/仓储中台-生产调用拓扑与接口清单-阿里云数据罗列.html#topo">项目拓扑</a> · <a href="../05-中台方案/仓储中台-生产调用拓扑与接口清单-阿里云数据罗列.html#biz">业务拓扑</a> · <a href="../05-中台方案/仓储中台-生产调用拓扑与接口清单-阿里云数据罗列.html#api">按服务、接口或 Topic 查生产记录</a> · <a href="../05-中台方案/仓储中台-生产调用拓扑与接口清单-阿里云数据罗列.html#code">源码接口声明</a></p>
 <p class="note">6 张接口表共 20 页、325 行，234 行有服务和接口名，按调用方、被调方和接口去重得到 222 条关系。其余 91 行名称显示为 0 或 0.000。两个应用分别观测到的同一条边可能计数略有差异，不能相加；单据级时序仍需用 Trace 或单号核对。</p>
 </section>
 
@@ -372,7 +372,7 @@ section{margin-top:32px}
 <dt>记账规则在哪</dt><dd><code>storage</code> 包三个类：入库 <code>InOperationServiceImpl.java</code>（136 行）、出库 <code>OutOperationServiceImpl.java</code>（154 行）、预占 <code>LockingOperationServiceImpl.java</code>（65 行）。单据类型枚举（<code>provider-biz-inventory-layer/…/InventoryOperationConstant.java</code>）：10 采购、20 配货、30 调拨、40 库存调整、50 门店退货、60 退供、70 仓位调拨、80 差异单、90 差异判责、100 库存转移、520 冻结；库位类型 10 在库、20 调拨在途、30 调拨差异、40 配货在途、50 配货差异。出库时会按「出库仓 + 库位类型」去 base-ivm 取在途仓位（<code>getWarehouseLocationByType</code>）。<strong>每条规则逐条核过之前，治理与风险里的（推测）标记先别摘。</strong></dd>
 <dt>库</dt><dd>用门店侧的库配置 <code>hotmaxx-biz-mysql.yaml</code>，不是 ERP 的 <code>htm-erp-base-mysql.yaml</code>。自己的表都是 <code>hotmaxx_shop_* / hotmaxx_inv_shop_* / hotmaxx_district_*</code>（门店盘点、临期、健康分），没有一张 <code>htm_*</code>，XML 里也不写 ERP 表。</dd>
 <dt>调用谁</dt><dd>base-ivm（记账：3 个客户端 5 个方法）；其余 base-shop、biz-scms、base-shop-inventory、biz-dc、biz-shop、commodity、data-sync 等 15 个服务、27 个客户端，绝大多数是门店侧的。</dd>
-<dt>被谁调</dt><dd>仓储指令来自 biz-scm 和 base-scm。另有门店 App、网关、订单和库存服务等上游，见<a href="../05-中台方案/仓储中台-生产调用拓扑与接口清单.html#topo">库存中间层拓扑</a>。</dd>
+<dt>被谁调</dt><dd>仓储指令来自 biz-scm 和 base-scm。另有门店 App、网关、订单和库存服务等上游，见<a href="../05-中台方案/仓储中台-生产调用拓扑与接口清单-阿里云数据罗列.html#topo">库存中间层拓扑</a>。</dd>
 <dt>定时任务</dt><dd>35 个，全是门店侧的（临期、盘点任务、健康分、消息处理）。</dd>
 <dt>维护</dt><dd>近一年 254 次提交，近 90 天 8 次。</dd>
 <dt>生产调用</dt><dd>按本服务上游计，biz-scm 的出入库记账 123,646 次、预占 15,605 次、释放 55,072 次。另有 base-scm 发起的预占，以及 biz-tdc 经 <code>SHOP_INVENTORY_MIDDLE_OFFICE_TOPIC</code> 的门店库存消息。</dd>
@@ -550,13 +550,13 @@ section{margin-top:32px}
 <tr><td>CRM（Go）、算法、商品中心</td><td>wd-ops-brd、biz-scm、base-rule、mms-ops</td><td>采购、配货计划、商品</td><td>上游怎么发单、虚拟仓清单怎么维护</td></tr>
 <tr><td>provider-biz-bidding、provider-miniapp-bidding</td><td>base-fio</td><td>招标、竞价（按名字推测）</td><td>管理后台的招标列表、明细导出从哪取数</td></tr>
 </tbody></table></div>
-<p class="prose">生产中还出现了仓储仓库清单以外的上游。以 inventory-middle 为例，<code>prod-java-backend-gateway</code> 调 POS 库存与流水查询，<code>provider-biz-shopapp</code> 调库存健康和盘点接口，<code>provider-biz-tdc</code> 通过 MQ 传递门店库存消息。另有 <code>provider-biz-hk-scms</code> 的 832 次上游请求，接口表未辨认出对应路径。完整范围见<a href="../05-中台方案/仓储中台-生产调用拓扑与接口清单.html#api">所有服务关系与请求数</a>。</p>
+<p class="prose">生产中还出现了仓储仓库清单以外的上游。以 inventory-middle 为例，<code>prod-java-backend-gateway</code> 调 POS 库存与流水查询，<code>provider-biz-shopapp</code> 调库存健康和盘点接口，<code>provider-biz-tdc</code> 通过 MQ 传递门店库存消息。另有 <code>provider-biz-hk-scms</code> 的 832 次上游请求，接口表未辨认出对应路径。完整范围见<a href="../05-中台方案/仓储中台-生产调用拓扑与接口清单-阿里云数据罗列.html#api">所有服务关系与请求数</a>。</p>
 <p class="prose"><code>provider-base-warehouse</code> 在 Codeup 上是空仓库（只有默认 README，2025-01-20 建的），已拉到本地，没有代码可读。</p>
 </section>
 
 <footer class="foot">
 <p><strong>相关文档</strong></p>
-<ul><li><a href="../05-中台方案/仓储中台-生产调用拓扑与接口清单.html">生产调用拓扑与接口清单</a><span>三个核心应用的上下游、业务拓扑和源码对照</span></li><li><a href="表关系.md">表关系.md</a><span>按域的表清单、关联字段、哪些服务在直接写同一张表</span></li><li><a href="单据字典.md">单据字典.md</a><span>状态值的含义，同数不同义的对照</span></li><li><a href="../04-治理与风险/治理与风险.md">治理与风险.md</a><span>核心问题按优先级的清单，带验证 SQL</span></li><li><a href="../02-业务现状/业务内容.md">业务内容.md</a><span>测试讲出来的 8 张单据怎么流转</span></li><li><a href="../diagrams/INDEX.md">图表索引</a><span>全部图的源文件、渲染状态和修改规则</span></li></ul>
+<ul><li><a href="../05-中台方案/仓储中台-生产调用拓扑与接口清单-阿里云数据罗列.html">生产调用拓扑与接口清单</a><span>三个核心应用的上下游、业务拓扑和源码对照</span></li><li><a href="表关系.md">表关系.md</a><span>按域的表清单、关联字段、哪些服务在直接写同一张表</span></li><li><a href="单据字典.md">单据字典.md</a><span>状态值的含义，同数不同义的对照</span></li><li><a href="../04-治理与风险/治理与风险.md">治理与风险.md</a><span>核心问题按优先级的清单，带验证 SQL</span></li><li><a href="../02-业务现状/业务内容.md">业务内容.md</a><span>测试讲出来的 8 张单据怎么流转</span></li><li><a href="../diagrams/INDEX.md">图表索引</a><span>全部图的源文件、渲染状态和修改规则</span></li></ul>
 <p>行号约定：<code>仓库简称 路径:行号</code> 都相对 <code>haotemai/wms/</code>，提交之后会漂移，用之前先按方法名搜一下。</p>
 </footer>
 
