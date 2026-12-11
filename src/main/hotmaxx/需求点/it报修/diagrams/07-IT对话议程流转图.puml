@@ -1,7 +1,7 @@
 @startuml 07-IT对话议程流转图
 !theme plain
 skinparam defaultFontName "PingFang SC,Microsoft YaHei,Arial"
-title IT 报修 · AI 对话议程（点卡路径 · 2026-12-02 方案）
+title IT 报修 · AI 对话议程（点卡路径 · 2026-12-02 方案，12-10 同步电话口径）
 
 |门店|
 |Agent 引擎|
@@ -24,14 +24,14 @@ end note
 
 |技能包|
 :设备清单来自 it_devices
-（IT设备类 - 电脑 / 手机 / 显示器）;
+（IT设备 - 电脑 / 手机 / 显示器）;
 
 |Agent 引擎|
 :ask 类别：Top3 卡
 （电脑 / 手机 / 显示器）;
 
 |门店|
-:点「IT设备类 - 手机」;
+:点「IT设备 - 手机」;
 
 |Agent 引擎|
 :写 category；
@@ -113,10 +113,11 @@ else (找不到)
 endif
 
 |Agent 引擎|
-:ask phone：电话确认卡（现状）;
+:ask phone：有可用默认号不问
+（没号才发文字要）;
 
 |门店|
-:用本人号码 / 换个号;
+:默认号不合适，确认单上点改;
 
 |Agent 引擎|
 :confirm：确认单多一行「设备序列号」

@@ -1,0 +1,2214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>门店报修 · AI 填报（演示版 v2）</title>
+<!--
+ 门店报修 AI 填报 · 演示版单页（正式版内核 + 左侧场景模拟面板，给评审和演示用）
+ v2（2026-12-03）：在 v1 上只做加法——IT 设备报修（电脑 / 手机 / 显示器）：第 6 张高频卡换成「电脑/手机/显示器」，
+ 常见现象卡（2×2 + 其他）、自助排查卡（已解决 → 不建单）、设备序列号卡（填写 / 找不到 / 怎么找 tab 弹窗）、确认单多一行序列号、
+ 结果卡 outcome=resolved；场景 15–19。其余页面、话术、老卡（地砖/踢脚线仍可点）与 v1 完全一致，后端不升级时老流程照常。
+ v2.1（2026-12-04）：左栏加「AI 对话 / 表单录入」切换——表单录入页照线上表单（选到 IT 类别多出「设备序列号」一行），点提交由本页
+ 经会话接口让 Agent 建单（线上表单走 shopApp，落同一张明道云表）；「怎么找」实拍图两处都用运维给的实拍：电脑第二步=小熊U租标签（橙框标 SN 行）、显示器第一步=背面照（红框标易点云标签）；手机不放实拍图（实际没贴标签）；
+ 离开对话 = 回表单页。场景 20。
+ - 渲染只看每轮响应的 state + focus，前端不存业务状态；接口五个：sessions / messages / get / submit / exit
+ - 嵌入：整页放进 WebView，配置用 window.__REPAIR_CONFIG__ 注入；临时联调可用 ?api=&uid=&store_no=&store_name= 覆盖
+ - 前端必接三个钩子：uploadPhotos / onViewRecords / onLeave（见下方 CONFIG）；色系对齐现行 App（主色 #EE8745 · 页面底 #F0F0F0）
+
+ 入口卡片片段（拷贝到现有表单页顶部，点击打开本页并带 store_no/uid）：
+-----------------------------------------------------------------------
+<style>
+.ai-entry{display:flex;align-items:center;gap:12px;width:100%;background:#fff;
+  border:0;border-radius:12px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.04);
+  cursor:pointer;text-align:left;font:inherit;margin-bottom:12px}
+.ai-entry .ic{width:42px;height:42px;border-radius:11px;background:#fdeee1;
+  color:#ee8745;font-size:20px;display:grid;place-items:center;flex-shrink:0}
+.ai-entry b{display:block;font-size:15px;color:#262626}
+.ai-entry small{display:block;font-size:11px;color:#9a9a9a;margin-top:2px}
+.ai-entry .go{margin-left:auto;color:#ee8745;font-size:13px;flex-shrink:0}
+</style>
+<button class="ai-entry" onclick="打开AI填报页(携带store_no/uid)">
+  <span class="ic">✦</span>
+  <span><b>AI 智能填报</b><small>说句话，自动填好报修单 · 每步由你确认</small></span>
+  <span class="go">去报修 ›</span>
+</button>
+-----------------------------------------------------------------------
+-->
+<style>
+:root{color-scheme:light}
+:root{
+  --accent:#ee8745;        /* App 主色（橙） */
+  --accent-deep:#c9682a;   /* 主色文字/描边加深 */
+  --accent-bg:#fdeee1;     /* 主色浅底 */
+  --accent-line:#f5c9a9;   /* 主色浅描边 */
+  --ink:#262626; --muted:#8f8f8f; --line:#ececec; --bg:#f0f0f0;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#f0f0f0;color:var(--ink);
+  font:14px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0;background:none;color:inherit}
+button:disabled{cursor:default;opacity:.55}
+button:focus-visible{outline:3px solid #f6b98d;outline-offset:2px}
+input,textarea,select{border:1px solid #e3e3e3;border-radius:8px;background:#fff;color:var(--ink);outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #ee874522}
+
+/* ============ 页面容器（整页嵌入；桌面预览时居中一列） ============ */
+.app{max-width:520px;margin:0 auto;height:100dvh;min-height:480px;display:flex;
+  flex-direction:column;background:#fff;position:relative;overflow:hidden}
+@media(min-width:600px){
+  body{background:#e8e8e8}
+  .app{height:100dvh;box-shadow:0 0 44px rgba(0,0,0,.10)}
+}
+
+/* ============ 顶部 ============ */
+.chathead{padding:10px 12px 10px 8px;border-bottom:1px solid var(--line);display:flex;
+  align-items:center;gap:10px;background:#fff;flex-shrink:0;
+  padding-top:calc(10px + env(safe-area-inset-top))}
+.backbtn{width:34px;height:34px;border-radius:9px;font-size:20px;line-height:1;
+  color:#555;background:#f5f5f5;flex-shrink:0;display:grid;place-items:center}
+.backbtn:active{background:#ececec}
+.spark{font-size:20px;color:var(--accent);background:var(--accent-bg);border-radius:10px;
+  width:38px;height:38px;display:grid;place-items:center;flex-shrink:0}
+.chathead strong{font-size:15px;display:block;line-height:1.3}
+.chathead small{display:block;color:var(--muted);font-size:10px}
+.statebadge{margin-left:auto;font-size:10px;color:#8a8a8a;background:#f5f5f5;
+  border-radius:12px;padding:4px 9px;white-space:nowrap;flex-shrink:0}
+.context{background:#fdf7f1;padding:9px 16px;border-bottom:1px solid #f3e4d7;font-size:11px;
+  color:#9c8370;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-shrink:0}
+.context strong{font-size:12px;color:var(--accent-deep);display:block;margin-bottom:1px}
+.textbtn{color:var(--accent);padding:0;font-size:12px}
+
+/* ============ 消息流 ============ */
+.scroll{overflow-y:auto;flex:1;min-height:0;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.chatbody{background:var(--bg);padding:16px 14px}
+.date{text-align:center;color:#b5b5b5;font-size:10px;margin-bottom:14px}
+.msg{display:flex;gap:8px;margin:14px 0;align-items:flex-start;animation:fin .18s ease}
+@keyframes fin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.avatar{width:28px;height:28px;background:var(--accent-bg);color:var(--accent);border-radius:9px;
+  display:grid;place-items:center;flex-shrink:0;font-weight:700;font-size:15px}
+.bubble{max-width:calc(100% - 36px);background:#fff;border:1px solid var(--line);
+  padding:11px 13px;border-radius:3px 13px 13px 13px;font-size:13px;line-height:1.75;min-width:0}
+.msg.user{justify-content:flex-end}
+.user .bubble{background:var(--accent);color:#fff;border:0;border-radius:13px 3px 13px 13px}
+.bubble p{margin:0 0 8px}
+.bubble p:last-child{margin:0}
+.bubble small{color:#9a9a9a;font-size:11px;display:block;margin-top:6px}
+.user .bubble small{color:#ffe4cf}
+.dots{display:inline-flex;gap:3px;margin-right:5px;vertical-align:middle}
+.dots i{width:5px;height:5px;border-radius:50%;background:#c4b0a2;animation:blink 1s infinite}
+.dots i:nth-child(2){animation-delay:.18s}
+.dots i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+
+/* 高频卡片墙 */
+.quickgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.quick{border:1px solid #f0e6dd;border-radius:9px;padding:11px 7px;text-align:left;
+  font-size:11px;background:#fffdfb;color:var(--ink)}
+.quick i{display:block;font-style:normal;font-size:19px;margin-bottom:3px}
+.quick.selected{border-color:var(--accent);background:var(--accent-bg);color:var(--accent-deep)}
+
+/* 类别单选（enum_card） */
+.options{display:grid;gap:8px;margin-top:8px}
+.options.full{max-height:262px;overflow-y:auto;padding-right:2px}
+.option{border:1px solid #ececec;text-align:left;border-radius:9px;padding:10px 11px;
+  font-size:12px;background:#fff;color:var(--ink)}
+.option.grp{font-weight:600;background:#fffdfb}
+.option.back{color:#9a9a9a;background:#fafafa;font-weight:400}
+.option.pre{border-color:var(--accent-line);background:#fff4ea;color:var(--accent-deep);font-weight:600}
+.option.cur{border-color:#9fd4b8;background:#f2faf6;color:#1e7a4f;font-weight:600}
+.option.selected{border-color:var(--accent);background:var(--accent-bg);color:var(--accent-deep);font-weight:600}
+.option small{display:block;color:#a8a8a8;font-size:10px;margin-top:2px;font-weight:400}
+
+/* 二选一（seg_card）：等宽两列、永不换行——「可等待安排」5 字也一行放下 */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:10px}
+.seg button{border:1px solid #e8e8e8;border-radius:10px;background:#fff;padding:9px 10px;
+  min-width:64px;font-size:13px;font-weight:500;text-align:center;white-space:nowrap}
+.seg button.selected{border-color:var(--accent);background:var(--accent-bg);color:var(--accent-deep);font-weight:600}
+
+/* 拍照引导（photo_guide） */
+.ptips{margin:9px 0 0;display:grid;gap:6px}
+.ptip{font-size:12px;color:#5c5c5c;display:flex;gap:7px;align-items:flex-start;line-height:1.5}
+.ptip i{font-style:normal;flex-shrink:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.actions button{font-size:12px}
+.primary{background:var(--accent);color:#fff;border-radius:10px;padding:10px 16px;font-weight:600}
+.primary:active{background:#e07a35}
+.outline{border:1px solid var(--line);border-radius:8px;background:#fff;padding:10px 14px;color:#555}
+.pill{font-size:12px;border-radius:20px;background:var(--accent-bg);color:var(--accent-deep);padding:3px 10px}
+.pill.doing{color:#b07a2a;background:#fdf3e3}
+.pill.ok{color:#279b70;background:#e9f7ef}
+
+/* 系统提示条（system_tip） */
+.stip{margin:14px auto;max-width:88%;text-align:center;font-size:11px;border-radius:8px;
+  padding:8px 12px;line-height:1.6;animation:fin .18s ease}
+.stip.info{background:#f5f5f5;color:#777}
+.stip.warn{background:#fdf3e3;color:#b07a2a}
+.stip.error{background:#fdf1f0;color:#b3543f}
+
+/* 确认单（confirm_card） */
+.confirmwrap{display:block}               /* 确认单独立成卡：左右各让出 36px（同头像列宽），与对话文字对齐且左右对称 */
+.confirmwrap .avatar{display:none}
+.confirmwrap .bubble{width:calc(100% - 72px);margin:0 auto;max-width:100%;border-radius:12px}
+.confirm{margin-top:2px;min-width:0}
+.confirm h3{font-size:15px;margin:0 0 3px}
+.confirm>small{display:block;color:#a5a5a5;font-size:10px;margin-bottom:2px}
+.sectionlabel{font-size:10px;color:#9a9a9a;padding:14px 0 5px;border-top:1px solid var(--line);margin-top:10px}
+.confirm .sectionlabel:first-of-type{border-top:0;margin-top:6px}
+.data-row{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:7px 0;align-items:flex-start}
+.data-row>span{color:#8f8f8f;flex-shrink:0}
+.data-row b,.data-row button{font-weight:500;text-align:right;overflow-wrap:anywhere;margin-left:auto;color:#4a4a4a;font-size:12px;padding:0}
+.data-row button{color:var(--accent-deep)}
+.data-row button::after{content:' ›'}
+.badge-ai{display:inline-block;font-size:9px;background:var(--accent-bg);color:var(--accent-deep);
+  border-radius:3px;padding:1px 5px;margin-left:6px;vertical-align:1px;font-weight:600}
+.detail{background:#fafafa;border-radius:6px;padding:10px;font-size:12px;white-space:pre-wrap;margin:6px 0;overflow-wrap:anywhere}
+.missnote{color:#b3543f;font-size:11px;background:#fdf1f0;border-radius:6px;padding:7px 10px;margin-top:8px}
+.stale{opacity:.5}
+.stale button{pointer-events:none}
+.attachment{padding:8px;background:#faf6f2;border-radius:7px;font-size:11px;margin-top:8px;
+  overflow-wrap:anywhere;display:flex;gap:8px;align-items:center}
+.athumb{width:52px;height:40px;border-radius:5px;overflow:hidden;flex-shrink:0;background:#f0e9e2;
+  display:inline-block}
+.athumb svg,.athumb img{width:100%;height:100%;object-fit:cover;display:block}
+.ph-inline .athumb{width:30px;height:24px;margin-left:3px;vertical-align:middle}
+
+/* 结果卡（result） */
+.success{text-align:center}
+.success-icon{display:grid;place-items:center;background:#e6f6ee;color:#29a976;border-radius:50%;
+  height:48px;width:48px;margin:8px auto;font-size:26px}
+.success h3{margin:10px 0 4px}
+.success .number{background:#f7f7f7;padding:11px;border-radius:8px;font-size:12px;margin:14px 0}
+.success .number strong{font-size:15px;letter-spacing:.5px;overflow-wrap:anywhere}
+.success .number strong.long{font-size:12px;letter-spacing:0}
+
+/* 底栏 */
+.composer{background:#fff;padding:10px 14px;border-top:1px solid var(--line);flex-shrink:0;
+  padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+#submitBar{display:none;width:100%;padding:12px;font-size:14px;margin-bottom:9px}
+#submitBar.on{display:block}
+.composer-row{display:flex;align-items:flex-end;gap:9px}
+.composer textarea{flex:1;min-height:43px;height:43px;max-height:110px;font-size:13px;
+  background:#f5f5f5;border:0;border-radius:10px;padding:11px;resize:none}
+.composer .primary{padding:10px 14px;flex-shrink:0}
+.fineprint{text-align:center;font-size:10px;color:#b5b5b5;margin-top:7px}
+
+/* 弹窗 / Toast */
+dialog{border:0;border-radius:15px;width:min(360px,88vw);max-height:85dvh;padding:22px;
+  box-shadow:0 20px 80px #3a3a3a55}
+dialog::backdrop{background:#26262666}
+dialog h3{margin:0 0 4px;font-size:16px}
+dialog .field{margin:12px 0}
+dialog .field label{display:block;margin:0 0 7px;color:#6b6b6b;font-weight:600;font-size:13px}
+dialog textarea{width:100%;padding:11px;border-radius:8px;resize:vertical;min-height:96px;font-size:13px}
+dialog input{width:100%;padding:11px;border-radius:8px;font-size:14px}
+dialog .actions{justify-content:flex-end;flex-direction:column;gap:8px}
+dialog .actions .row{display:flex;gap:8px;justify-content:flex-end}
+dialog .options{margin-top:10px}
+.toast{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);background:#3a3a3aee;
+  color:#fff;padding:10px 16px;border-radius:8px;font-size:12px;z-index:8;width:max-content;
+  max-width:90%;display:none;line-height:1.5}
+
+/* 忙碌态：请求期间禁点 */
+body.busy #messages button,body.busy .composer #submitBar,body.busy #sendBtn{pointer-events:none;opacity:.6}
+
+/* ============ 演示版增量（正式版无此段）：stage 布局 + 场景模拟面板 + 样例照片弹层 ============ */
+body{background:#e6e6e6}
+.stage{display:flex;gap:24px;align-items:flex-start;justify-content:center;padding:14px 10px 22px}
+.maincol{display:flex;flex-direction:column;align-items:center}
+.app{height:min(880px,calc(100dvh - 28px));min-height:540px;border:1px solid #e0e0e0;border-radius:18px;
+  box-shadow:0 24px 70px #3a3a3a1e}
+.chathead{padding-top:10px}
+body.busy #storeSel,body.busy #resetBtn,body.busy #apiHost{pointer-events:none;opacity:.6}
+
+/* 模拟控制区 */
+.scen{width:318px;max-height:calc(100dvh - 28px);overflow-y:auto;background:#fff;border:1px solid #e0e0e0;
+  border-radius:16px;box-shadow:0 14px 44px #3a3a3a14;padding:13px 13px 8px;position:sticky;top:14px;flex-shrink:0}
+.scen h2{margin:0;font-size:14px;display:flex;align-items:center;gap:7px}
+.scen .cnt{font-size:10px;background:var(--accent-bg);color:var(--accent-deep);border-radius:10px;
+  padding:2px 8px;font-weight:600}
+.scen .stip{font-size:11px;color:#8f8f8f;margin:7px 0 9px;line-height:1.65}
+.demo-tools{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.demo-tools:last-of-type{margin-bottom:12px}
+#resetBtn{font-size:12px;color:#fff;background:var(--accent);border-radius:8px;padding:7px 11px;font-weight:600;white-space:nowrap}
+#storeSel,#envSel,#uidInput{padding:6px 8px;border-radius:8px;font-size:12px;flex:1;min-width:0}
+body.prod #envSel{color:#c0392b;border-color:#e74c3c;font-weight:700}
+body.prod #fineprint{color:#c0392b;font-weight:600}
+.chip{font-size:11px;color:#6b6b6b;background:#fff;border:1px solid #ececec;border-radius:20px;padding:5px 10px;white-space:nowrap}
+#apiHost{flex:1;min-width:0;padding:6px 8px;border-radius:8px;font-size:12px;border:1px solid #ececec}
+#apiHost:focus{outline:none;border-color:var(--accent)}
+.dot{width:9px;height:9px;border-radius:50%;background:#c6c6c6;flex-shrink:0;transition:background .2s}
+.dot.ok{background:#2faa72;box-shadow:0 0 0 3px #2faa7226}
+.dot.down{background:#e5484d;box-shadow:0 0 0 3px #e5484d26}
+
+/* 场景剧本 */
+details.sc{border:1px solid #ececec;border-radius:10px;margin-bottom:7px;background:#fffdfb}
+details.sc summary{list-style:none;cursor:pointer;padding:9px 11px;font-size:12.5px;font-weight:600;
+  display:flex;gap:8px;align-items:center;user-select:none}
+details.sc summary::-webkit-details-marker{display:none}
+details.sc summary .no{width:18px;height:18px;border-radius:50%;background:var(--accent-bg);color:var(--accent);
+  font-size:10px;display:grid;place-items:center;flex-shrink:0;font-weight:700}
+details.sc[open]{border-color:var(--accent-line);background:#fffaf5}
+details.sc[open] summary{border-bottom:1px solid #f7e8db;color:var(--accent-deep)}
+details.sc .bd{padding:8px 11px 11px;font-size:11.5px;color:#5c5c5c;line-height:1.7}
+.bd .k{display:block;margin:6px 0 1px;font-size:10.5px;color:#4a4a4a;font-weight:700}
+.bd .k:first-child{margin-top:0}
+.bd .log{display:block;background:#101216;color:#9fd6a8;font:10px/1.75 ui-monospace,Menlo,Consolas,monospace;
+  border-radius:7px;padding:7px 9px;margin-top:3px;white-space:pre-line;word-break:break-all}
+.bd .say{display:inline-block;background:#fff4ea;border:1px dashed var(--accent-line);color:var(--accent-deep);
+  border-radius:6px;padding:1px 8px;font-size:11px;margin:3px 4px 0 0;cursor:pointer}
+.bd .say:hover{background:var(--accent-bg)}
+.bd ol{margin:2px 0 0;padding-left:17px}
+.bd ol li{margin:2px 0}
+.scen .foot{font-size:10px;color:#b5b5b5;text-align:center;margin-top:6px;line-height:1.6}
+.step{border-top:1px dashed #ececec;padding:8px 0 4px;margin-top:3px}
+.bd .step:first-of-type{border-top:0;padding-top:2px}
+.step .sh{font-size:12px;font-weight:700;color:#3a3a3a;display:flex;gap:7px;align-items:center}
+.step .sh .no{width:18px;height:18px;border-radius:50%;background:var(--accent-bg);color:var(--accent);
+  font-size:10px;display:grid;place-items:center;flex-shrink:0;font-weight:700}
+.step p{margin:3px 0 0;font-size:11px;color:#5c5c5c;line-height:1.65}
+.step p b{color:#8f8f8f;font-weight:700;margin-right:5px;font-size:10px}
+.step .log{margin-top:4px}
+
+/* 样例照片选择器（底部弹层） */
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);
+  border-radius:16px 16px 0 0;box-shadow:0 -12px 40px #3a3a3a26;padding:14px 16px 16px;display:none;z-index:6}
+.sheet.on{display:block;animation:fin .18s ease}
+.sheet h4{margin:0 0 3px;font-size:14px}
+.sheet .sub{font-size:11px;color:#8f8f8f}
+.ph-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 13px}
+.ph-item{border:1.5px solid #ececec;border-radius:9px;overflow:hidden;background:#fffdfb;text-align:center;
+  padding:0 0 6px;font-size:10px;color:#6b6b6b}
+.ph-item svg{width:100%;height:62px;display:block}
+.ph-item.sel{border-color:var(--accent);background:var(--accent-bg)}
+.ph-item.used{opacity:.45}
+.ph-item .nm{display:block;padding:4px 3px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet-act{display:flex;gap:8px}
+.sheet-act .primary{flex:1}
+
+/* ============ v2 增量（2026-12-03 IT 设备报修）：常见现象卡 2×2+其他 / 自助排查卡 / 序列号卡 / 怎么找弹窗 ============ */
+.syms{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+.sym{border:1px solid #e8e8e8;border-radius:9px;background:#fff;padding:9px 10px;font-size:12px;text-align:left;color:var(--ink)}
+.sym.selected{border-color:var(--accent);background:var(--accent-bg);color:var(--accent-deep)}
+.sym.other{grid-column:1/-1;display:flex;align-items:center;gap:7px;min-height:38px;padding:8px 11px;background:#fffdfb;border-color:#f0e6dd;color:#6b6b6b}
+.sym.other i{font-style:normal;font-size:13px;line-height:1;flex-shrink:0}
+.sym.other em{margin-left:auto;font-style:normal;font-size:15px;line-height:1;color:var(--accent-deep)}
+.fxb,.snb{min-width:252px}
+.snhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.snhow{display:inline-flex;align-items:center;gap:4px;color:var(--accent-deep);font-size:12px;padding:0;flex-shrink:0}
+.snhow i{font-style:normal;width:15px;height:15px;border:1px solid var(--accent-line);border-radius:50%;font-size:10px;line-height:13px;text-align:center}
+.snloc{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.5}
+.snsteps{margin:9px 0 0;padding:0;list-style:none;display:grid;gap:9px}
+.snsteps li{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.6;color:var(--ink)}
+.snsteps li b{flex-shrink:0;width:19px;height:19px;border-radius:50%;background:var(--accent-bg);color:var(--accent-deep);font-size:11px;line-height:19px;text-align:center;font-weight:600;margin-top:2px}
+.snsteps li.hasimg{display:block}
+.snsteps li .snline{display:flex;gap:9px;align-items:flex-start}
+.fxb .actions{margin-top:12px}
+.fxb .actions button{flex:1;padding:10px 8px;text-align:center;white-space:nowrap}
+.fxb>small{display:block;margin-top:8px}
+.sntabs{display:flex;margin:0 0 12px;border-bottom:1px solid var(--line)}
+.sntabs button{flex:1;position:relative;padding:7px 0 9px;border:0;background:none;color:var(--muted);font-size:14px;line-height:1.4;cursor:pointer}
+.sntabs button.on{color:var(--accent-deep);font-weight:600}
+.sntabs button.on::after{content:'';position:absolute;left:28%;right:28%;bottom:-1px;height:2px;border-radius:1px;background:var(--accent)}
+.snstepimg{display:block;width:100%;height:auto;aspect-ratio:16/9;margin:4px 0 8px;border-radius:9px;background:#f6f6f6;cursor:zoom-in;object-fit:contain}
+.snpair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 8px}
+.snpair.one{grid-template-columns:1fr}
+.snpair figure{position:relative;margin:0}
+.snpair .snstepimg{margin:0}
+.snpair figcaption{position:absolute;right:6px;top:6px;padding:1px 6px;border-radius:7px;background:rgba(0,0,0,.5);color:#fff;font-size:10px;line-height:1.5;pointer-events:none}
+.snextra{margin-top:12px;padding:8px;background:#faf7f1;border-radius:9px}
+.snextra span{display:block;font-size:12px;color:#7d6a5b;line-height:1.5}
+.snnote{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);line-height:1.6}
+.snbanner{display:block;width:100%;margin-top:10px;border:0;padding:0;border-radius:9px;overflow:hidden;background:#f6f6f6;cursor:zoom-in}
+.snbanner img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}
+.snzoombtn{font-size:11px;color:#8f8f8f;display:block;margin-top:4px}
+dialog.tall{max-height:92dvh;overflow-y:auto}
+dialog.wide{width:min(420px,92vw)}
+.snmiss{color:#b3543f}
+.snph{cursor:default}                                     /* 实拍图占位块：不放大 */
+/* ============ v2.1：AI 对话 / 表单录入 切换 + 表单录入页（照线上表单页，演示版橙色） ============ */
+.app[hidden]{display:none}
+/* 表单录入页：桌面浏览器放宽。坑：.app 在 .maincol（纵向 flex、align-items:center）里宽度是收缩值，
+   只有 max-width:520 时表单内容窄会整列缩到 ~320——所以这里给显式 width。手机端不变，AI 对话仍保持手机宽度。
+   上限 680，给左侧 318 场景面板留位（100vw-380），窄窗口自动回落，不会横向溢出 */
+.app{width:520px}
+#formApp{width:min(680px,calc(100vw - 380px));max-width:none}
+@media(max-width:900px){#formApp{width:min(680px,calc(100vw - 24px));max-width:none}}
+@media(max-width:560px){#formApp{width:100%;max-width:none}}
+.modeseg{display:flex;flex:1;border:1px solid var(--accent-line);border-radius:8px;overflow:hidden;background:#fff}
+.modeseg button{flex:1;padding:7px 6px;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.modeseg button.on{background:var(--accent);color:#fff}
+.formbody{background:var(--bg);padding:12px 12px 18px}
+.ai-entry{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border-radius:12px;padding:13px;
+  box-shadow:0 2px 10px rgba(0,0,0,.04);text-align:left;margin-bottom:12px}
+.ai-entry .ic{width:42px;height:42px;border-radius:11px;background:var(--accent-bg);color:var(--accent);font-size:20px;
+  display:grid;place-items:center;flex-shrink:0}
+.ai-entry b{display:block;font-size:15px;color:var(--ink)}
+.ai-entry small{display:block;font-size:11px;color:#9a9a9a;margin-top:2px}
+.ai-entry .go{margin-left:auto;color:var(--accent);font-size:13px;flex-shrink:0}
+.sheetcard{background:#fff;border-radius:12px;padding:8px 14px 14px;box-shadow:0 2px 7px #00000004}
+.sheetcard h2{font-size:16px;font-weight:600;line-height:1.6;color:var(--ink);margin:0 0 6px}
+.frow{display:flex;align-items:center;gap:5px;min-height:49px;border-bottom:1px solid #f6f6f6;font-size:15px}
+.sheetcard .frow:last-of-type{border-bottom:0}
+.frow>label,.sheetcard .field>label{font-size:15px;color:#333;font-weight:400;min-width:0;margin:0;white-space:nowrap}
+.req:after{content:'*';color:#d1544f;margin-left:2px}
+.fval,.pickvalue{font-size:15px;color:#666;margin-left:auto;text-align:right}
+.pickvalue{max-width:62%;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:6px 0}
+.pickvalue span{color:#ccc;font-size:20px;vertical-align:-1px}
+.pickvalue.empty,.sheetcard input::placeholder,.sheetcard textarea::placeholder{color:#c5c5c5}
+.catrow>label,.catrow .cathintbtn{flex-shrink:0}
+.catrow .pickvalue{max-width:none;min-width:0}
+.catrow .cathintbtn{margin-left:4px;font-size:12px}
+.snrow{gap:6px}.snrow .textbtn{flex-shrink:0}
+.snhelp{font-size:10px;line-height:15px;width:17px;height:17px;padding:0;border-radius:50%;color:#888;border:1px solid #ccc;flex-shrink:0}
+.sheetcard .plaininput{width:50%;padding:6px 0;background:transparent;border:0;box-shadow:none;font-size:15px;color:#333;text-align:right}
+.sheetcard .field{margin:12px 0 14px}
+.sheetcard .field>label{display:block;margin:0 0 9px}
+.writing{background:#f8f8f8;border-radius:7px;padding:9px}
+.writing textarea{padding:0;border:0;background:none;width:100%;font-size:14px;min-height:70px;resize:none;box-shadow:none}
+.writing .counter{color:#aaa;font-size:12px;text-align:right}
+.sheetcard .photoField{margin-top:22px}
+.thumbset{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.plus,.phototile{width:64px;height:64px;background:#f8f8f8;border-radius:6px}
+.plus{color:#c7c7c7;font-size:30px;line-height:1;font-weight:300}
+.plus.on{color:var(--accent);border:1px solid var(--accent-line);background:var(--accent-bg)}
+.phototile{position:relative;overflow:hidden;display:grid;place-items:center;font-size:10px;color:#777}
+.phototile svg,.phototile img{width:100%;height:100%;object-fit:cover;display:block}
+.phototile button{position:absolute;top:0;right:0;background:#fff;color:#555;font-size:13px;line-height:1;padding:2px 5px}
+.formpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;padding:8px;border:1px dashed var(--accent-line);border-radius:9px;background:#fffaf5}
+.formpick[hidden]{display:none}
+.formpick button{border:1px solid #ececec;border-radius:8px;background:#fff;padding:4px;font-size:10px;color:#6b6b6b;overflow:hidden}
+.formpick button.sel{border-color:var(--accent);background:var(--accent-bg)}
+.formpick svg{width:100%;height:56px;display:block}
+.formpick .nm{display:block;padding:3px 2px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notice{color:#a04825;background:#fff5eb;padding:8px 14px;font-size:12px}
+.notice:empty{display:none}
+.formfoot{padding:10px 12%;border-top:1px solid var(--line);flex-shrink:0}
+.formfoot .primary{width:100%;padding:11px;font-size:15px;font-weight:600}
+.formfoot .fineprint{margin-top:6px}
+.srp{margin:0 0 4px;font-size:13px;line-height:1.6;padding-right:28px}
+.srlist{margin:4px 0 10px;padding-left:20px;font-size:13px;line-height:1.9}
+.formbody .success{background:#fff;border-radius:12px;padding:18px 16px;box-shadow:0 2px 7px #00000004}
+
+/* 手机端：手机在上、面板在下 */
+@media(max-width:900px){
+  .stage{flex-direction:column-reverse;align-items:center;gap:14px;padding:10px 0 16px}
+  .scen{position:static;width:min(430px,100%);max-height:none}
+}
+@media(max-width:560px){
+  body{background:#f0f0f0}
+  .app{width:100%;height:auto;min-height:100dvh;border:0;border-radius:0;box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ======== 演示版增量：左侧场景模拟面板（正式版无此段） ======== -->
+<div class="stage">
+<aside class="scen">
+  <h2>🎛 场景模拟 <span class="cnt">20 个场景</span></h2>
+  <div class="stip">与正式版同一页面，仅多本面板。每个场景都从「↺ 重新演练」开始，步骤可照抄执行；虚线框台词点击即填。<b>v2：</b>15–19 是 IT 设备报修（电脑 / 手机 / 显示器），其余 14 个场景与 v1 完全一致。<br><b>v2.1：</b>左上「AI 对话 / 表单录入」可切换（场景 20 是表单录入）。表单点提交 = 本页经会话接口让 Agent 建单，会另起一个会话，对话里没报完的那单会被重新开始。</div>
+  <div class="demo-tools">
+    <div class="modeseg" id="modeSeg" title="演示版切换：AI 对话（本页内核）/ 表单录入（线上表单页的样子；提交经 Agent 建单）">
+      <button type="button" class="on" data-mode="chat">💬 AI 对话</button>
+      <button type="button" data-mode="form">📝 表单录入</button>
+    </div>
+  </div>
+  <div class="demo-tools">
+    <button id="resetBtn" title="清空本地会话，重开新单">↺ 重新演练</button>
+    <select id="storeSel" aria-label="切换演示门店">
+      <option value="31072">31072 · 奥体天虹店</option>
+      <option value="__custom__">✎ 自定义门店编码…</option>
+    </select>
+  </div>
+  <div class="demo-tools">
+    <select id="envSel" title="后端环境切换：默认测试网关（dev 公共网关，网关自动注入真实身份，需 dev token）；线上网关=生产公共网关（需线上 token，提交即真实建单）；本地=本机 8000；本地代理=scripts/test_env_proxy.py">
+      <option value="https://gateway-dev.hotmaxx.cn" selected>测试网关</option>
+      <option value="https://gateway.hotmaxx.cn">线上网关（真实建单）</option>
+      <option value="http://localhost:8000">本地 8000</option>
+      <option value="http://localhost:18090">本地代理 18090</option>
+      <option value="custom">自定义…</option>
+    </select>
+    <input id="uidInput" placeholder="X-Uid" title="演示身份 X-Uid（测试网关模式下无效——网关从 token 注入真实身份；直连模式用它查 base-shop 员工档案）">
+    <span class="dot" id="dot" title="后端连接状态"></span>
+  </div>
+  <div class="demo-tools" id="gwRow" style="display:none">
+    <input id="gwToken" type="password" placeholder="网关登录 token（粘贴后回车）" title="HotShop dev 登录 token（JWT）；只存本机浏览器，网关据此注入真实 X-Uid">
+  </div>
+  <div class="demo-tools">
+    <input id="apiHost" placeholder="自定义后端 IP:端口（配合「自定义…」）" title="回车或失焦生效，页面会自动重连；地址记在本机浏览器里">
+  </div>
+
+  <details class="sc" open>
+    <summary><span class="no">1</span>一句话报修 · 主路径</summary>
+    <div class="bd">
+      <div class="step"><div class="sh"><span class="no">1</span>点「↺ 重新演练」</div>
+        <p><b>操作</b>左侧面板「↺ 重新演练」按钮，随时可以从头来。</p>
+        <p><b>预期</b>回到首屏三件套（状态条+开场白+6 张高频卡）。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">2</span>发台词</div>
+        <p><b>操作</b>点 <span class="say" data-act="fill" data-fill="空调不凉了，出风口全是常温风，尽快派人来修">空调不凉了，出风口全是常温风，尽快派人来修</span> 再点发送。</p>
+        <p><b>预期</b>「记下了：故障情况」式复述（只报名不报值）；类别问「类别是这个吗？」不念猜测值 + Top3 卡首位预选。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">3</span>点类别</div>
+        <p><b>操作</b>点 Top3 第一项「工程类 - 空调不制冷/热」。</p>
+        <p><b>预期</b>出拍照引导（建议拍：问题部位特写）。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">4</span>传照片</div>
+        <p><b>操作</b>点「＋ 选择样例照片」→ 勾前 2 张 → 发送。</p>
+        <p><b>预期</b>直接出确认单，不再经过电话确认卡（带出号码直接采用，2026-12-07 定）；底栏浮现「✓ 确认并提交」。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">5</span>提交</div>
+        <p><b>操作</b>点底栏提交按钮。</p>
+        <p><b>预期</b>结果卡 ✓ + MOCK- 单号，徽章「已提交 ✓」。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="sc">
+    <summary><span class="no">2</span>快捷卡 · 零打字报修</summary>
+    <div class="bd">
+      <div class="step"><div class="sh"><span class="no">1</span>点「↺ 重新演练」</div>
+        <p><b>操作</b>左侧面板「↺ 重新演练」按钮，随时可以从头来。</p>
+        <p><b>预期</b>回到首屏三件套（状态条+开场白+6 张高频卡）。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">2</span>点快捷卡</div>
+        <p><b>操作</b>点「🪧 门头/招牌灯不亮」卡。</p>
+        <p><b>预期</b>直接进拍照引导，全程不问描述。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">3</span>传照片</div>
+        <p><b>操作</b>样例照片勾前 2 张发送。</p>
+        <p><b>预期</b>直接出确认单，不再经过电话确认卡。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">4</span>确认单+提交</div>
+        <p><b>操作</b>核对确认单 → 提交。</p>
+        <p><b>预期</b>确认单描述=「门头字/LOGO字不亮，详见现场照片」（自动默认值）；出单。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="sc">
+    <summary><span class="no">3</span>防幻觉 · 说了才填</summary>
+    <div class="bd">
+      <div class="step"><div class="sh"><span class="no">1</span>点「↺ 重新演练」</div>
+        <p><b>操作</b>左侧面板「↺ 重新演练」按钮，随时可以从头来。</p>
+        <p><b>预期</b>回到首屏三件套（状态条+开场白+6 张高频卡）。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">2</span>发台词</div>
+        <p><b>操作</b>发 <span class="say" data-act="fill" data-fill="我的灯坏了">我的灯坏了</span>。</p>
+        <p><b>预期</b>只复述描述一个字段——没说的影响/上门一律不猜。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">3</span>点类别</div>
+        <p><b>操作</b>点「门店工程类 - 照明灯」。</p>
+        <p><b>预期</b>拍照引导（照明 1 张即可）。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">4</span>传 1 张</div>
+        <p><b>操作</b>样例照片勾 1 张发送。</p>
+        <p><b>预期</b>直接出确认单——没有编造的字段可填。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">5</span>走完</div>
+        <p><b>操作</b>核对确认单 → 提交。</p>
+        <p><b>预期</b>确认单只有描述带「AI 识别」角标，其余都是点选值。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="sc">
+    <summary><span class="no">4</span>跑题应和 · 分寸感</summary>
+    <div class="bd">
+      <div class="step"><div class="sh"><span class="no">1</span>点「↺ 重新演练」</div>
+        <p><b>操作</b>左侧面板「↺ 重新演练」按钮，随时可以从头来。</p>
+        <p><b>预期</b>回到首屏三件套（状态条+开场白+6 张高频卡）。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">2</span>跑题</div>
+        <p><b>操作</b>发 <span class="say" data-act="fill" data-fill="讲个笑话">讲个笑话</span>。</p>
+        <p><b>预期</b>应和一句并拉回报修；槽位零写入。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">3</span>再跑</div>
+        <p><b>操作</b>发「你是谁」。</p>
+        <p><b>预期</b>同样应和拉回，流程原地不动。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">4</span>回正</div>
+        <p><b>操作</b>发「空调不凉了，出风口全是常温风，尽快派人来修」。</p>
+        <p><b>预期</b>照常三预填——跑题没把流程带偏。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="sc">
+    <summary><span class="no">5</span>连续跑题 · 降级向导</summary>
+    <div class="bd">
+      <div class="step"><div class="sh"><span class="no">1</span>点「↺ 重新演练」</div>
+        <p><b>操作</b>左侧面板「↺ 重新演练」按钮，随时可以从头来。</p>
+        <p><b>预期</b>回到首屏三件套（状态条+开场白+6 张高频卡）。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">2</span>连跑三次</div>
+        <p><b>操作</b>「讲个笑话」连发 3 次。</p>
+        <p><b>预期</b>第 3 次出降级提示+全量类别卡；输入框置灰只能点卡。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">3</span>点选出单</div>
+        <p><b>操作</b>点「工程类 - 空调不制冷/热」→ 传 1 张 → ✓ 本人号码。</p>
+        <p><b>预期</b>向导免描述照样走到确认单（描述自动补默认值）。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">4</span>提交</div>
+        <p><b>操作</b>点提交。</p>
+        <p><b>预期</b>纯点选、零打字，照样出单。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="sc">
+    <summary><span class="no">6</span>随时改 · 采集中</summary>
+    <div class="bd">
+      <div class="step"><div class="sh"><span class="no">1</span>点「↺ 重新演练」</div>
+        <p><b>操作</b>左侧面板「↺ 重新演练」按钮，随时可以从头来。</p>
+        <p><b>预期</b>回到首屏三件套（状态条+开场白+6 张高频卡）。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">2</span>带值改</div>
+        <p><b>操作</b>发 <span class="say" data-act="fill" data-fill="电话改成 13900001111">电话改成 13900001111</span>。</p>
+        <p><b>预期</b>「已更新：联系电话」；底部回到当前待办卡（不会迷路）。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">3</span>无值改</div>
+        <p><b>操作</b>发 <span class="say" data-act="fill" data-fill="我要改手机号">我要改手机号</span>。</p>
+        <p><b>预期</b>追问「好，联系电话改成什么？」（采集体话术，不提确认单）。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">4</span>给值</div>
+        <p><b>操作</b>发「15735182320」。</p>
+        <p><b>预期</b>「已更新」；后面确认单里电话=157****2320。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="sc">
+    <summary><span class="no">7</span>随时改 · 确认态</summary>
+    <div class="bd">
+      <div class="step"><div class="sh"><span class="no">1</span>走到确认单</div>
+        <p><b>操作</b>重置后走快捷卡路径：🪧门头卡 → 1 张照片 → ✓ 号码。</p>
+        <p><b>预期</b>确认单在屏。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">2</span>无值改</div>
+        <p><b>操作</b>发「我要改手机号」。</p>
+        <p><b>预期</b>追问（带「点确认单橙色字段」指引）；确认单静默重挂，不再喊「核对一下」。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">3</span>给值</div>
+        <p><b>操作</b>发「电话改成 15735182320」。</p>
+        <p><b>预期</b>「已更新」+ 新确认单静默重挂（旧单置灰），不叠确认开场。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">4</span>点选改</div>
+        <p><b>操作</b>点确认单上「联系电话」橙色字段 → 弹层填新号。</p>
+        <p><b>预期</b>确认单刷新新值。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="sc">
+    <summary><span class="no">8</span>改类别 · 照片提示自查</summary>
+    <div class="bd">
+      <div class="step"><div class="sh"><span class="no">1</span>走到确认单</div>
+        <p><b>操作</b>重置 → 🪧门头卡 → 1 张照片 → ✓ 号码。</p>
+        <p><b>预期</b>确认单在屏（类别=门头字/LOGO字不亮）。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">2</span>点类别重选</div>
+        <p><b>操作</b>点确认单上的「报修类别」。</p>
+        <p><b>预期</b>直接弹出全量两级选择框（可取消、回显当前已选）——快捷卡路径没经过类别卡也能弹，确认单自带全量数据。打字说「报修类别改一下」同样有效（服务端重发类别卡）。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">3</span>点新类别</div>
+        <p><b>操作</b>弹窗里选「工程类 - 空调不制冷/热」（静态字典）。</p>
+        <p><b>预期</b>提示「照片如果拍的不是现在这个设备，重新传一下」——<b>照片保留不强制作废</b>，议程无欠账直接回新确认单；描述按新类别重算。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">4</span>直接提交</div>
+        <p><b>操作</b>照片对得上就直接提交；不对就先补传再提交。</p>
+        <p><b>预期</b>单子上类别=空调不制冷/热，照片随你处置。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="sc">
+    <summary><span class="no">9</span>裸值直答 · 值即回答</summary>
+    <div class="bd">
+      <div class="step"><div class="sh"><span class="no">1</span>点「↺ 重新演练」</div>
+        <p><b>操作</b>左侧面板「↺ 重新演练」按钮，随时可以从头来。</p>
+        <p><b>预期</b>回到首屏三件套（状态条+开场白+6 张高频卡）。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">2</span>走到电话卡</div>
+        <p><b>操作</b>🪧门头卡 → 传 1 张照片。</p>
+        <p><b>预期</b>正问联系电话。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">3</span>裸值</div>
+        <p><b>操作</b>直接发 <span class="say" data-act="fill" data-fill="13900005678">13900005678</span>（不说"电话"两个字）。</p>
+        <p><b>预期</b>直接落库，回确认单——话怎么顺怎么来。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">4</span>提交</div>
+        <p><b>操作</b>提交。</p>
+        <p><b>预期</b>确认单电话=139****5678。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="sc">
+    <summary><span class="no">10</span>非法值 · 点名善后</summary>
+    <div class="bd">
+      <div class="step"><div class="sh"><span class="no">1</span>准备</div>
+        <p><b>操作</b>重置 → 🪧门头卡 → 传 1 张照片。</p>
+        <p><b>预期</b>正问联系电话。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">2</span>发非法值</div>
+        <p><b>操作</b>发「12344222444」。</p>
+        <p><b>预期</b>号被拦下不落库；「看着不像有效手机号——麻烦重发一个」点名善后。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">3</span>补号</div>
+        <p><b>操作</b>发「13900001111」。</p>
+        <p><b>预期</b>落库，继续流程。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="sc">
+    <summary><span class="no">11</span>刷新恢复现场</summary>
+    <div class="bd">
+      <div class="step"><div class="sh"><span class="no">1</span>走到中途</div>
+        <p><b>操作</b>重置 → 任意路径走到传完照片。</p>
+        <p><b>预期</b>任意中途状态。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">2</span>刷新</div>
+        <p><b>操作</b>浏览器刷新页面。</p>
+        <p><b>预期</b>对话原样恢复（含自己发过的气泡）；已传照片标「已上传」。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">3</span>继续</div>
+        <p><b>操作</b>走完剩余步骤提交。</p>
+        <p><b>预期</b>一切如常，现场零丢失。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="sc">
+    <summary><span class="no">12</span>重启后端 · 无感重建 / 多店</summary>
+    <div class="bd">
+      <div class="step"><div class="sh"><span class="no">1</span>走到中途</div>
+        <p><b>操作</b>重置走到任意中途（建议传完照片）。</p>
+        <p><b>预期</b>—</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">2</span>杀后端</div>
+        <p><b>操作</b>uvicorn 终端 Ctrl+C 停掉，再重新启动，刷新页面。</p>
+        <p><b>预期</b>不弹错不白屏；静默重开新会话回到首屏（40401 自动重建）。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">3</span>切店</div>
+        <p><b>操作</b>「商铺」下拉选「✎ 自定义门店编码…」，输入 11522。</p>
+        <p><b>预期</b>开新会话、状态条换新店；切回 31072 弹「继续上次报修？」。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="sc">
+    <summary><span class="no">13</span>类别明说 · 免点选直填</summary>
+    <div class="bd">
+      <div class="step"><div class="sh"><span class="no">1</span>点「↺ 重新演练」</div>
+        <p><b>操作</b>左侧面板「↺ 重新演练」按钮，随时可以从头来。</p>
+        <p><b>预期</b>回到首屏三件套（状态条+开场白+6 张高频卡）。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">2</span>发台词（类别说清楚）</div>
+        <p><b>操作</b>发 <span class="say" data-act="fill" data-fill="购物袋破了好多，顾客装东西都漏">购物袋破了好多，顾客装东西都漏</span>。</p>
+        <p><b>预期</b>「类别按你说的登记为「购物袋」」——原话唯一命中字典词，<b>不弹类别卡直接进拍照</b>；不对说「改类别」照常重选。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">3</span>对照：桶内分不清仍要点选</div>
+        <p><b>操作</b>重置后发 <span class="say" data-act="fill" data-fill="照明灯坏了">照明灯坏了</span>。</p>
+        <p><b>预期</b>「照明灯」同时命中两个档位，AI 不替你拍板——照旧弹类别卡点选。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">4</span>照常走完</div>
+        <p><b>操作</b>任选一条走完：传照片 → 电话 → 提交。</p>
+        <p><b>预期</b>确认单里类别带「AI 预填」角标，出单一切如常。</p>
+      </div>
+    </div>
+  </details>
+  <details class="sc">
+    <summary><span class="no">14</span>门店自修 · 告知不拦流程</summary>
+    <div class="bd">
+      <div class="step"><div class="sh"><span class="no">1</span>点「↺ 重新演练」</div>
+        <p><b>操作</b>左侧面板「↺ 重新演练」按钮，随时可以从头来。</p>
+        <p><b>预期</b>首屏 6 张高频卡里没有冷柜、灭火器这类门店自修的类别。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">2</span>说到门店自修</div>
+        <p><b>操作</b>发 <span class="say" data-act="fill" data-fill="灭火器过期了">灭火器过期了</span>。</p>
+        <p><b>预期</b>回「「灭火器」这类需要门店自修，门店自己处理就行，不用报单。还有别的要报的吗？」，接着请你「说说故障情况」——不跳类别卡，这句话也不会被当成故障描述。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">3</span>换个故障接着报</div>
+        <p><b>操作</b>发 <span class="say" data-act="fill" data-fill="空调有点不对劲，出风口全是常温风">空调有点不对劲，出风口全是常温风</span>，再在类别候选卡里选「工程类 - 空调不制冷/热」。</p>
+        <p><b>预期</b>描述完才出类别候选卡，选完照常进拍照引导——流程没被卡住。全量卡和确认单的重选弹窗里，都找不到带「门店自修」的类别。</p>
+      </div>
+    </div>
+  </details>
+  <!-- ===== v2 新增（2026-12-03）：IT 设备报修 · 场景 15–19；1–14 与 v1 完全一致 ===== -->
+  <details class="sc" open>
+    <summary><span class="no">15</span>IT 设备 · 点卡报修（电脑）</summary>
+    <div class="bd">
+      <div class="step"><div class="sh"><span class="no">1</span>点「↺ 重新演练」</div>
+        <p><b>预期</b>首屏 6 张高频卡，第 6 张变成「💻 电脑/手机/显示器」（原来的地砖/踢脚线不再显示，张数样式不变）。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">2</span>点 IT 卡</div>
+        <p><b>操作</b>点「💻 电脑/手机/显示器」卡。</p>
+        <p><b>预期</b>问「是哪种设备？点一下：」，三个候选<b>不预选</b>（没有推荐依据）。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">3</span>选设备 → 常见现象</div>
+        <p><b>操作</b>点「IT设备 - 电脑」→ 在 4 个常见现象里点「开不了机 / 自动关机」。</p>
+        <p><b>预期</b>「电脑出什么问题了？」+ 2×2 常见现象卡 + 通栏「✎ 其他（自己描述）」。非 IT 类别不出现这张卡。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">4</span>自助排查卡</div>
+        <p><b>操作</b>按卡上 3 步试一下 → 点主按钮「没解决，继续报修」。</p>
+        <p><b>预期</b>🔧 自助排查卡（约 1 分钟 · 编号步骤 · 两个出口）→ 点继续才进拍照引导（建议拍：设备整体 / 报错画面 / 序列号标签）。没配排查步骤的现象（如碎屏）不出这张卡。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">5</span>传照片 → 序列号卡</div>
+        <p><b>操作</b>样例照片勾 2 张发送。</p>
+        <p><b>预期</b>「能找到电脑的序列号吗？找不到也没关系。」+ 🏷 设备序列号卡（电脑 · 在机身底部的标签上）。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">6</span>怎么找 / 填写</div>
+        <p><b>操作</b>点卡头「? 怎么找」：弹窗顶部 电脑 / 手机 / 显示器 三个 tab，自动停在电脑，第一步一张示意图；第二步示意图旁多一张实拍图（运维给的小熊U租笔记本标签，橙框标着 SN 那行）；切到显示器：第一步实拍图是运维给的背面照（红框标着易点云标签）；手机实际没贴标签，不放实拍图（第三步只剩示意图）；点图放大。关掉后点「填写序列号」→ 输入 <span class="say" data-act="fill" data-fill="SN-PC-A0123">SN-PC-A0123</span>（输入框里粘）→ 发送。</p>
+        <p><b>预期</b>格式不对（少于 6 位 / 含空格）当场提示；合法则直接出确认单（电话已带出，不再中间确认）。直接打字「序列号 SN-PC-A0123」也一样。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">7</span>确认单 → 提交</div>
+        <p><b>操作</b>核对确认单（多一行「设备序列号」）→ 提交。</p>
+        <p><b>预期</b>结果卡单号是 IT 报修表自动编号（0xxITBX日期），状态「审核中」；明道云「IT报修」表新增一行、设备=电脑、序列号=所填。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="sc">
+    <summary><span class="no">16</span>IT 设备 · 自助解决不建单</summary>
+    <div class="bd">
+      <div class="step"><div class="sh"><span class="no">1</span>走到排查卡</div>
+        <p><b>操作</b>重新演练 → 点 IT 卡 → 「IT设备 - 显示器」→ 「不亮 / 黑屏」。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">2</span>已解决</div>
+        <p><b>操作</b>点「✓ 已解决，不报修」（或排查卡挂着时直接打字 <span class="say" data-act="fill" data-fill="好了，插紧了就亮了">好了，插紧了就亮了</span>）。</p>
+        <p><b>预期</b>回「好的，这次就不建单了。问题再出现随时来报。」+ 结果卡「问题已解决，未建单」（没有单号，只有「＋ 再报一单」）；徽章变「已解决 · 未建单」；之后打字被拒，重进 = 新单；明道云不新增行。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="sc">
+    <summary><span class="no">17</span>IT 设备 · 序列号找不到</summary>
+    <div class="bd">
+      <div class="step"><div class="sh"><span class="no">1</span>走到序列号卡</div>
+        <p><b>操作</b>重新演练 → 点 IT 卡 → 「IT设备 - 手机」→ 「充不进电、耗电快」→ 「没解决，继续报修」→ 传 1 张照片。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">2</span>找不到</div>
+        <p><b>操作</b>点「找不到，继续」（或打字 <span class="say" data-act="fill" data-fill="标签磨没了，找不到序列号">标签磨没了，找不到序列号</span>）。</p>
+        <p><b>预期</b>直接进确认单（电话已带出）；「设备序列号」显示「未登记（待运维核对）」，可提交；明道云序列号字段写「未登记」。确认单上点这行还能补填。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="sc">
+    <summary><span class="no">18</span>IT 设备 · 打字报修</summary>
+    <div class="bd">
+      <div class="step"><div class="sh"><span class="no">1</span>一句话说故障</div>
+        <p><b>操作</b>重新演练 → 发 <span class="say" data-act="fill" data-fill="收银电脑开不了机，按电源键没反应">收银电脑开不了机，按电源键没反应</span>。</p>
+        <p><b>预期</b>「类别按你说的登记为「IT设备 - 电脑」」+「记下了：故障情况」→ 直接进拍照引导。<b>不出</b>常见现象卡、排查卡（打字路径只多序列号卡）。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">2</span>不撞电话</div>
+        <p><b>操作</b>另起一单，发 <span class="say" data-act="fill" data-fill="手机充不进电">手机充不进电</span>。</p>
+        <p><b>预期</b>登记成「IT设备 - 手机」，联系电话<b>不会</b>被当成要改；说「手机号改成 138…」才是改电话，且不会被登记成 IT 类别。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="sc">
+    <summary><span class="no">19</span>IT 设备 · 排查卡挂着时打字</summary>
+    <div class="bd">
+      <div class="step"><div class="sh"><span class="no">1</span>走到排查卡</div>
+        <p><b>操作</b>重新演练 → 点 IT 卡 → 「IT设备 - 电脑」→ 「无法联网」。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">2</span>不打按钮直接说</div>
+        <p><b>操作</b>发 <span class="say" data-act="fill" data-fill="网线换过了还是不行">网线换过了还是不行</span>。</p>
+        <p><b>预期</b>按「没解决」处理并进拍照，这句补进故障情况（确认单上显示「无法联网；网线换过了还是不行」）；说「解决了 / 好了」则按已解决结束。整个过程不调模型。</p>
+      </div>
+    </div>
+  </details>
+  <details class="sc">
+    <summary><span class="no">20</span>表单录入 · IT 设备（v2.1）</summary>
+    <div class="bd">
+      <div class="step"><div class="sh"><span class="no">1</span>切到表单录入</div>
+        <p><b>操作</b>点左栏「📝 表单录入」，手机框换成线上表单页：顶部「AI 智能填报」入口卡 + 基础信息。</p>
+        <p><b>预期</b>门店名称、报修人员、报修日期自动带出（和对话顶部状态条同一份）；报修类别是「请选择」，后面跟着「找不到？」。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">2</span>选类别</div>
+        <p><b>操作</b>点「报修类别」→ IT设备 → 电脑。点「找不到？」会弹出门店自修清单。</p>
+        <p><b>预期</b>选完才多出「设备序列号」一行（行首「?」，行尾「找不到」）；选别的类别没有这一行，已填的序列号会清掉。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">3</span>看「怎么找」</div>
+        <p><b>操作</b>点序列号行首的「?」。</p>
+        <p><b>预期</b>弹窗顶部电脑 / 手机 / 显示器 三个 tab，停在电脑。第一步「翻过来看机身底部」只有示意图；第二步「找到标签抄下序列号」左边标签示意图、右边实拍图（橙框标着 SN 那行），点图放大。关掉后在序列号框里填，或点「找不到」。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">4</span>填完提交</div>
+        <p><b>操作</b>描述写一句故障；照片点「＋」选样例；电话不填就用本人号码；点底部「提交」。</p>
+        <p><b>预期</b>按钮变「提交中…」，几秒后出「报修提交成功 + 报修单号 + 审核中」。明道云「IT报修」表多一行：设备、序列号、报修时间、状态审核中（Mock 后端只给 MOCK- 单号）。</p>
+      </div>
+      <div class="step"><div class="sh"><span class="no">5</span>回对话</div>
+        <p><b>操作</b>点结果卡「＋ 再报一单」回到空表单；或点顶部「AI 智能填报 · 去填报」切回对话。</p>
+        <p><b>预期</b>对话是一单新的（表单提交时另起了会话，对话里原来没报完的那单会被重新开始）。对话里点左上「‹」存草稿离开，回到这个表单页。</p>
+      </div>
+    </div>
+  </details>
+  <div class="foot">门店报修 · AI 填报演示版 v2 · 与正式版仅差本面板<br>口径对齐 AgentServerCenter 引擎（X-Uid: leader001）· v2 = v1 + IT 设备报修 · v2.1 + 表单录入</div>
+</aside>
+
+<div class="maincol">
+<section class="app" id="chatApp">
+  <header class="chathead">
+    <button class="backbtn" id="backBtn" aria-label="返回">‹</button>
+    <span class="spark">✦</span>
+    <div><strong>AI 报修助手</strong><small>帮你整理 · 每一步由你确认</small></div>
+    <span class="statebadge" id="stateBadge">连接中…</span>
+  </header>
+  <div class="context" id="ctxBar"><div><strong>📍 门店报修</strong>正在连接…</div></div>
+  <div id="messages" class="scroll chatbody" aria-live="polite"></div>
+  <div class="composer">
+    <button id="submitBar" class="primary">✓ 确认并提交</button>
+    <div class="composer-row">
+      <textarea id="input" rows="1" maxlength="500" aria-label="输入故障描述" placeholder="描述一下门店遇到的问题…"></textarea>
+      <button id="sendBtn" class="primary">发送</button>
+    </div>
+    <div class="fineprint" id="fineprint">AI 生成内容请核对后提交</div>
+  </div>
+  <div class="sheet" id="sheet">
+    <h4>选择样例照片</h4>
+    <div class="sub">单会话最多 5 张，按地址去重</div>
+    <div class="ph-grid" id="phGrid"></div>
+    <div class="sheet-act">
+      <button id="sheetCancel" class="outline">取消</button>
+      <button id="sheetSend" class="primary" disabled>发送照片</button>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+</section>
+
+<!-- ======== v2.1 表单录入（演示版增量；页面照线上表单页。提交 = 本页经会话接口让 Agent 建单，线上表单走 shopApp） ======== -->
+<section class="app" id="formApp" hidden aria-label="表单录入">
+  <header class="chathead">
+    <button class="backbtn" id="formBackBtn" aria-label="返回">‹</button>
+    <span class="spark">🛠</span>
+    <div><strong>我要报修</strong><small>表单录入 · 填好提交</small></div>
+    <span class="statebadge" id="formBadge">待填写</span>
+  </header>
+  <div class="scroll formbody" id="formBody"></div>
+  <div class="notice" id="formErr" role="alert"></div>
+  <footer class="formfoot">
+    <button class="primary" id="formSubmit">提交</button>
+    <div class="fineprint" id="formFine">提交后由 Agent 服务建单</div>
+  </footer>
+  <div id="formToast" class="toast" role="status"></div>
+</section>
+</div><!-- /maincol -->
+</div><!-- /stage -->
+
+<dialog id="modal"><div id="modalContent"></div></dialog>
+
+<script>
+'use strict';
+/* 门店报修 AI 填报 · 演示版脚本（与正式版同一内核）：渲染只看每轮响应的 state + focus，前端不存业务状态 */
+
+/* ---------- 嵌入配置（App/WebView 注入 window.__REPAIR_CONFIG__ 覆盖；URL 参数亦可）：三个前端必接钩子
+ * uploadPhotos : (needCount) => Promise<[{name,url}]>   调相机/相册 → 明道云直传 → 返回附件清单
+ * onViewRecords: (orderNo) => void                       跳 App 已有的「报修记录」页
+ * onLeave      : () => void                              退出对话（关 WebView/返回表单页）；未接则进入「已退出」态：演示版有表单页，直接回表单页；正式版停在页内，可点按钮重进
+ */
+const PAGE_CONFIG = {
+  apiBase: 'https://gateway-dev.hotmaxx.cn/agent/repair/v1',   // 默认测试环境网关；本地联调在左侧面板切「本地 8000」
+  uid: '',            // 登录用户 ID：经 Java 网关转发留空（网关注入 X-Uid），WebView 直连必填——缺身份服务端直接 401
+  storeNo: '',        // 门店编号（建会话必填，由入口带入）
+  storeName: '',      // 门店名称（仅用于连接前占位展示，真值以 status_bar 下发为准）
+  photoNote: '',      // 拍照引导卡底部小字（默认文案见 RENDER.photo_guide）
+  fineNote: ''        // 底栏小字追加（默认「AI 生成内容请核对后提交」）
+};
+
+/* URL 参数临时覆盖（联调方便）：?api=&uid=&store_no=&store_name= */
+(function(){
+  const q = new URLSearchParams(location.search);
+  const o = {};
+  ['api','uid','store_no','store_name'].forEach(k=>{ const v=q.get(k); if(v) o[k]=v });
+  if(o.api) o.apiBase = /^https?:\/\//.test(o.api) ? o.api : 'http://'+o.api;
+  if(o.store_no) o.storeNo = o.store_no; delete o.store_no;
+  if(o.store_name) o.storeName = o.store_name; delete o.store_name;
+  window.__REPAIR_CONFIG__ = Object.assign({}, window.__REPAIR_CONFIG__, o);
+})();
+
+const CONFIG = Object.assign({}, PAGE_CONFIG, window.__REPAIR_CONFIG__ || {});
+let API_BASE = CONFIG.apiBase.replace(/\/+$/,'');   // let：演示版可切换后端地址后重连
+let LS_KEY = 'rp_chat_v1';                 // 会话加速重进（对话真值在服务端）
+const PH = {   // focus → 输入框占位提示
+  detail:'描述一下门店遇到的问题…', category:'也可以打字描述，我来帮你归类…',
+  photos:'可先拍照，也可继续文字补充…', phone:'需要改电话可直接输入新号码…',
+  sn:'可直接输入序列号，找不到就点上方按钮…', fix_result:'试完后点上方按钮：没解决 / 已解决'   // v2
+};
+const FOCUS_LABEL = {category:'报修类别',detail:'故障描述',photos:'现场照片',phone:'联系电话',sn:'设备序列号',fix_result:'自助排查'};
+/* 卡片/确认单/弹窗显示短文案（字典原词字多），点选下发的仍是原词，落库不受影响 */
+const SEG_SHORT = {'维修人员尽快上门':'尽快上门'};
+const dispLabel = v => SEG_SHORT[String(v)] || String(v);
+
+/* ---------- 会话状态（业务真值全在服务端，这里只是渲染缓存） ---------- */
+const S = {
+  sid:null, storeNo:CONFIG.storeNo||'', state:'boot', focus:null, lastSeq:0,
+  sentUrls:new Set(), orderNo:null, busy:false, resumePending:false,
+  phoneCardOpen:false, catCache:[], catGrouped:null, segCache:{}, confirmData:null, _resumeMsgs:null
+};
+Object.assign(S, {outcome:null, snCard:null, meta:null, ctx:null});   // v2：结果卡 outcome（resolved=已解决未建单）/ 最新序列号卡 / meta 配置缓存；v2.1：ctx=状态条（表单页用）
+
+/* ---------- 小工具 ---------- */
+const $ = s => document.querySelector(s);
+function esc(s){return String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function md(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')}   // text 气泡支持 **加粗**
+function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function scrollChat(){requestAnimationFrame(()=>{const m=$('#messages');m.scrollTop=m.scrollHeight})}
+let toastTimer;
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.style.display='none',2800)}
+
+/* ---------- 附件缩略图（外链照片直接缩略展示） ---------- */
+const SAMPLE_SVG = {};   // 内联 SVG 占位图注册表（默认空，走 <img> 加载附件 url）
+function thumbFor(p){
+  const svg = SAMPLE_SVG[p && p.url];
+  if (svg) return '<span class="athumb">'+svg+'</span>';
+  if (p && /^https?:/.test(p.url||''))
+    return '<span class="athumb"><img src="'+esc(p.url)+'" alt="" onerror="this.style.display=\'none\'"></span>';
+  return '<span class="athumb">▧</span>';
+}
+
+/* ---------- 接口层两种响应形状，api() 统一成「成功返回业务体 / 失败 throw {code,message}」：
+ * 直连 Agent：HTTP 状态码 + 裸业务体；业务错 {"detail":{"code":40401|42201|...,"message"}}；参数校验错 {"detail":[{loc,msg,type}]}
+ * 经 Java 转发层（网关模式）：HTTP 恒 200，信封 {code,msg,data,success,reqId}，code=200 成功、业务错 code/msg 原样在信封上
+ * 40401=会话没了 → 静默重建；42201=校验失败 → toast；网络失败 → code:-1
+ * 网关模式（测试 dev / 线上）：走公共网关（token + X-PlatformId 鉴权，网关注入真实 X-Uid，本地不传），两套 token 分开记；否则直连（带 X-Uid） ---------- */
+const GW_BASE = 'https://gateway-dev.hotmaxx.cn';        // 默认后端
+const GW_PROD_BASE = 'https://gateway.hotmaxx.cn';
+const LS_GW_KEYS = {dev:'rp_demo_gw_token', prod:'rp_demo_gw_token_prod'};
+let GW_TOKENS = {dev:'', prod:''};
+try{ GW_TOKENS = {dev: localStorage.getItem(LS_GW_KEYS.dev)||'', prod: localStorage.getItem(LS_GW_KEYS.prod)||''} }catch(_){}
+const gwEnvOf = base => base.indexOf(GW_PROD_BASE)===0 ? 'prod' : base.indexOf(GW_BASE)===0 ? 'dev' : null;   // base 带不带 /agent/repair/v1 都行
+const isGateway = () => !!gwEnvOf(API_BASE);
+const isProd = () => gwEnvOf(API_BASE)==='prod';
+const gwToken = () => GW_TOKENS[gwEnvOf(API_BASE)] || '';
+const isEnvelope = d => !!(d && typeof d==='object' && typeof d.code==='number' && typeof d.success==='boolean');
+async function api(path, method='GET', body=null){
+  let res;
+  const tk = gwToken();
+  const headers = Object.assign(
+    isGateway() ? Object.assign({'X-PlatformId':'10'}, tk ? {'token':tk} : {})
+                : (CONFIG.uid ? {'X-Uid':CONFIG.uid} : {}),
+    body ? {'Content-Type':'application/json'} : {});
+  try{
+    res = await fetch(API_BASE+path, {method, headers,
+      body: body ? JSON.stringify(body) : undefined});
+  }catch(_){ throw {code:-1, message:'网络异常，请检查网络后重试'} }
+  let data = null;
+  try{ data = await res.json() }catch(_){}
+  if(isEnvelope(data)){                       // Java 转发层信封：HTTP 恒 200，成败只看 code
+    if(data.code!==200) throw {code:data.code||0, message:data.msg||('code '+data.code)};
+    return data.data;
+  }
+  if(!res.ok){
+    const d = data && data.detail;
+    if(d && typeof d==='object' && !Array.isArray(d)) throw {code:d.code||0, message:d.message||('HTTP '+res.status)};
+    if(Array.isArray(d)) throw {code:0, message:(d[0]&&d[0].msg)||'参数校验失败'};
+    throw {code:0, message:'HTTP '+res.status};
+  }
+  return data;
+}
+
+/* ---------- localStorage（会话加速重进；对话真值在服务端，用户气泡随查询重放回来） ---------- */
+function readLS(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)||'null') }catch(_){ return null } }
+function saveLS(){ try{ localStorage.setItem(LS_KEY, JSON.stringify({sid:S.sid, storeNo:S.storeNo, uid:CONFIG.uid||'', orderNo:S.orderNo})) }catch(_){} }
+function lsMatches(saved){ return saved && saved.sid && saved.storeNo===S.storeNo && (saved.uid||'')===(CONFIG.uid||'') }
+
+/* ---------- 用户侧气泡（role=user 消息渲染：手势即消息，服务端落档） ---------- */
+const CARD_TITLE = {};   // card_id → 标题：quick_cards 渲染时记下，回放 card 手势时显示标题
+function userEchoText(m){
+  const d=m.data||{};
+  switch(m.type){
+    case 'text':       return d.content||'';
+    case 'card':       return '🖱 '+(CARD_TITLE[d.card_id]||d.card_id||'快捷报修');
+    case 'enum_pick':  return '✔ '+(d.value||'');
+    case 'seg_pick':{                                   // v2：常见现象卡的「其他」；排查卡回显按钮文字
+      if(d.value==='__other__') return '✎ 其他（自己描述）';
+      const hit=((S.segCache||{})[d.field]||[]).find(o=>o.value===d.value);
+      return '✔ '+((hit&&hit.label)||d.value||'');
+    }
+    case 'phone':      return '📞 '+(d.use_default ? '使用本人号码' : '改为 '+(d.phone||''));
+    case 'sn':         return d.missing ? '🏷 序列号找不到，继续' : '🏷 序列号 '+(d.sn||'');       // v2
+    case 'upload_done':return '📷 '+(d.attachments||[]).map(x=>x.name||x.url).join('、');
+    default:           return m.type;
+  }
+}
+function renderUserMsg(m){
+  appendMsg(el('div','msg user','<div class="bubble">'+esc(userEchoText(m))+'</div>'));
+}
+function appendMsg(node){ $('#messages').append(node); scrollChat() }
+
+/* ---------- 消息渲染：seq 升序、幂等去重、只渲染新增；role=user → 用户气泡 ---------- */
+function renderMessages(list){
+  const arr = (list||[]).slice().sort((a,b)=>a.seq-b.seq);
+  for(const m of arr){
+    if(m.seq<=S.lastSeq) continue;
+    S.lastSeq = m.seq;
+    if(m.role==='user'){ renderUserMsg(m); continue }
+    const fn = RENDER[m.type];
+    if(fn) fn(m.data||{}, m); else console.warn('[repair] 未知消息类型', m.type);
+  }
+  scrollChat();
+}
+
+const RENDER = {
+  /* 1. 状态条：顶部固定，只渲染一次（重复出现时覆盖刷新） */
+  status_bar(d){
+    S.ctx=d;                                   // v2.1：表单录入页的 门店名称 / 报修人员 / 本人号码 用同一份（正在填的时候不重绘）
+    if(MODE==='form' && !F.busy && !$('#formApp').contains(document.activeElement)) renderForm();
+    $('#ctxBar').innerHTML =
+      '<div><strong>📍 '+esc(d.store)+'</strong>报修人：'+esc(d.reporter)+' · '+esc(d.phone_masked)+'</div>'+
+      '<button class="textbtn" data-act="ctxPhone">修改</button>';
+  },
+  /* 2. 文本气泡（支持 **加粗**） */
+  text(d){ appendMsg(el('div','msg','<div class="avatar">✦</div><div class="bubble">'+md(d.content||'')+'</div>')) },
+  /* 3. 高频卡片墙：点整卡回发 card 手势 */
+  quick_cards(d){
+    (d.cards||[]).forEach(c=>{ CARD_TITLE[c.id]=c.title });   // 回放 card 手势时显示标题
+    const cards=(d.cards||[]).map(c=>
+      '<button class="quick" data-act="card" data-id="'+esc(c.id)+'" data-title="'+esc(c.title)+'">'+
+      '<i>'+esc(c.icon)+'</i>'+esc(c.title)+'</button>').join('');
+    appendMsg(el('div','msg','<div class="avatar">✦</div><div class="bubble"><small>说不好？点常见问题更快：</small>'+
+      '<div class="quickgrid">'+cards+'</div></div>'));
+  },
+  /* 4. 类别单选：top3/full 平铺；grouped 两级联动（叶子主类点组即成）。缓存供确认单「重选类别」用 */
+  enum_card(d){
+    if(d.mode==='grouped'){
+      S.catGrouped = d.options||[];
+      S.catCache = S.catGrouped.flatMap(g=>g.items.length?g.items:[g.group]);
+      const opts=S.catGrouped;
+      const box=el('div','msg','<div class="avatar">✦</div><div class="bubble"><div class="options"></div></div>');
+      const inner=box.querySelector('.options');
+      const renderGroups=()=>{ inner.innerHTML=opts.map(g=>
+        '<button class="option grp" data-grp="'+esc(g.group)+'">'+esc(g.group)+
+        '<small>'+(g.items.length?g.items.length+' 项细分':'无细分 · 点选即成')+'</small></button>').join('');
+        inner.querySelectorAll('[data-grp]').forEach(btn=>btn.onclick=()=>{
+          const g=opts.find(x=>x.group===btn.dataset.grp); if(!g) return;
+          if(!g.items.length){                    // 叶子主类（如「购物袋」）：点组即完成
+            inner.querySelectorAll('button').forEach(x=>x.disabled=true);
+            btn.classList.add('selected');
+            sendGesture({type:'enum_pick', field:d.field, value:g.group});
+            return;
+          }
+          inner.innerHTML='<button class="option back" data-back="1">‹ '+esc(g.group)+' · 点击返回</button>'+
+            g.items.map(v=>'<button class="option" data-act="enumPick" data-field="'+esc(d.field)+
+              '" data-value="'+esc(v)+'">'+esc(v)+'</button>').join('');
+          inner.querySelector('[data-back]').onclick=renderGroups;   // 二级项走全局 enumPick 委托
+        });
+      };
+      renderGroups();
+      appendMsg(box);
+      return;
+    }
+    if(d.mode==='full') S.catCache = d.options||[];
+    else if(d.grouped){                    // top3 附带的全量两级联动：缓存供确认单重选（top3 三项只是本轮提名，不是全集）
+      S.catGrouped = d.grouped;
+      S.catCache = S.catGrouped.flatMap(g=>g.items.length?g.items:[g.group]);
+    }
+    const opts=(d.options||[]).map((o,i)=>{
+      const pre = (i===d.preselect && d.preselect>=0);
+      return '<button class="option'+(pre?' pre':'')+'" data-act="enumPick" data-field="'+esc(d.field)+
+             '" data-value="'+esc(o)+'">'+esc(o)+(pre?'<small>推荐 · 点一下才生效</small>':'')+'</button>';
+    }).join('');
+    appendMsg(el('div','msg','<div class="avatar">✦</div><div class="bubble">'+
+      '<div class="options'+(d.mode==='full'?' full':'')+'">'+opts+'</div></div>'));
+  },
+  /* 5. 选项卡：v2 起 seg_card 两种形态——常见现象卡（allow_other / 多于 2 项：2×2 + 通栏「其他」）、老的两列二选一不变 */
+  seg_card(d){
+    S.segCache[d.field]=(d.options||[]).map(o=>({value:o.value, label:o.label||o.value}));
+    if(d.allow_other || (d.options||[]).length>2){
+      const btns=S.segCache[d.field].map(o=>
+        '<button class="sym" data-act="segPick" data-field="'+esc(d.field)+'" data-value="'+esc(o.value)+'">'+esc(dispLabel(o.label||o.value))+'</button>').join('');
+      const other=d.allow_other?'<button class="sym other" data-act="segPick" data-field="'+esc(d.field)+'" data-value="__other__"><i>✎</i>其他（自己描述）<em>›</em></button>':'';
+      appendMsg(el('div','msg','<div class="avatar">✦</div><div class="bubble"><div class="syms">'+btns+other+'</div></div>'));
+      return;
+    }
+    appendMsg(el('div','msg','<div class="avatar">✦</div><div class="bubble">'+
+      '<div class="seg">'+S.segCache[d.field].map(o=>
+        '<button data-act="segPick" data-field="'+esc(d.field)+'" data-value="'+esc(o.value)+'">'+esc(dispLabel(o.label||o.value))+'</button>').join('')+
+      '</div></div>'));
+  },
+  /* 5b. 自助排查卡（v2，fix_card）：编号步骤 + 两个出口，主按钮是「没解决，继续报修」；点选项走 seg_pick */
+  fix_card(d){
+    if(d.field) S.segCache[d.field]=(d.options||[]).map(o=>({value:o.value, label:o.label||o.value}));   // 用户气泡回显按钮文字（不是 continue/resolved）
+    const steps=(d.steps||[]).map((x,i)=>'<li><b>'+(i+1)+'</b><span>'+esc(x)+'</span></li>').join('');
+    const acts=(d.options||[]).map((o,i)=>'<button class="'+(i===0?'primary':'outline')+'" data-act="segPick" data-field="'+esc(d.field)+'" data-value="'+esc(o.value)+'">'+esc(o.label||o.value)+'</button>').join('');
+    appendMsg(el('div','msg','<div class="avatar">✦</div><div class="bubble fxb"><div class="snhead"><strong>🔧 自助排查</strong><span class="pill">'+(d.minutes?'约 '+esc(d.minutes)+' 分钟':'')+'</span></div>'+
+      '<ol class="snsteps">'+steps+'</ol>'+(acts?'<div class="actions">'+acts+'</div>':'')+(d.note?'<small>'+esc(d.note)+'</small>':'')+'</div>'));
+  },
+  /* 5c. 设备序列号卡（v2，sn_card）：卡头「? 怎么找」+ 位置提示 + 填写 / 找不到，继续 */
+  sn_card(d){
+    S.snCard=d; ensureMeta();                       // 怎么找弹窗要三个设备的 tab：顺手拉一份只读配置
+    appendMsg(el('div','msg','<div class="avatar">✦</div><div class="bubble snb"><div class="snhead"><strong>🏷 设备序列号</strong>'+
+      '<button class="snhow" data-act="snHow"><i>?</i>怎么找</button></div>'+
+      '<div class="snloc">'+esc(d.device||'')+(d.location?' · '+esc(d.location):'')+'</div>'+
+      '<div class="actions"><button class="primary" data-act="snFill">填写序列号</button><button class="outline" data-act="snNone">找不到，继续</button></div></div>'));
+  },
+  /* 6. 拍照引导：tips 是纯字符串清单；上传走 CONFIG.uploadPhotos 钩子 */
+  photo_guide(d){
+    const tips=(d.tips||[]).map(t=>
+      '<div class="ptip"><i>•</i><span>'+esc(t)+'</span></div>').join('');
+    appendMsg(el('div','msg','<div class="avatar">✦</div><div class="bubble">'+
+      '<strong>📷 现场照片</strong> <span class="pill" style="margin-left:6px">建议 '+(d.need_count??'-')+' 张</span>'+
+      '<div class="ptips">'+tips+'</div>'+
+      '<div class="actions"><button class="primary" data-act="photos">＋ 拍照 / 上传</button></div>'+
+      '<small>'+esc(CONFIG.photoNote||'照片经明道云存储，仅用于本次报修 · 单会话最多 5 张')+'</small></div>'));
+  },
+  /* 7. 电话确认：问题已在正文问过（口径同 seg_card：问题只说一次），卡片只留号码+操作 */
+  phone_confirm(d){
+    S.phoneCardOpen = true;
+    appendMsg(el('div','msg','<div class="avatar">✦</div><div class="bubble">'+
+      '<strong>📞 '+esc(d.phone_masked)+'</strong>'+
+      '<div class="actions"><button class="primary" data-act="phoneDefault">✓ 用本人号码</button>'+
+      '<button class="outline" data-act="phoneEdit">换个号码</button></div></div>'));
+  },
+  /* 8. 确认单：分组槽位清单；新确认单出现时旧单置灰 */
+  confirm_card(d){
+    S.confirmData = d;                       // 记住最新单：弹窗「当前已选」回显的数据源
+    document.querySelectorAll('#messages .confirmwrap').forEach(n=>n.classList.add('stale'));
+    const groups=(d.groups||[]).map(g=>
+      '<div class="sectionlabel">'+esc(g.group_name)+'</div>'+(g.items||[]).map(confirmRow).join('')
+    ).join('');
+    const missing=(d.missing&&d.missing.length)?'<div class="missnote">待补齐：'+esc(d.missing.join('、'))+'</div>':'';
+    appendMsg(el('div','msg confirmwrap','<div class="avatar">✦</div><div class="bubble"><div class="confirm">'+
+      '<h3>报修预填确认单</h3><small>点橙色字段可修改</small>'+
+      groups+missing+'</div></div>'));
+  },
+  /* 9. 系统提示条 */
+  system_tip(d){
+    const lv = d.level==='warn'?'warn':(d.level==='error'?'error':'info');
+    appendMsg(el('div','stip '+lv, esc(d.content||'')));
+  },
+  /* 10. 结果卡：提交成功终点（含单号；刷新后由查询重放恢复）。v2：outcome=resolved = 自助排查后已解决、未建单 */
+  result(d){
+    S.outcome = d.outcome || 'submitted';
+    if(d.outcome==='resolved'){
+      appendMsg(el('div','msg','<div class="avatar">✦</div><div class="bubble"><div class="success">'+
+        '<div class="success-icon" style="background:#fdf3e3;color:#c9682a">🔧</div><h3>问题已解决，未建单</h3>'+
+        '<p style="margin-top:12px;font-size:12px;color:#8f8f8f">'+esc(d.tip||'问题再出现随时来报')+'</p>'+
+        '<div class="actions" style="justify-content:center"><button class="outline" data-act="again">＋ 再报一单</button></div></div></div>'));
+      return;
+    }
+    if(d.order_no){ S.orderNo=d.order_no; saveLS() }
+    appendMsg(el('div','msg','<div class="avatar">✦</div><div class="bubble"><div class="success">'+
+      '<div class="success-icon">✓</div><h3>报修提交成功</h3>'+
+      '<div class="number">报修单号<br><strong class="'+(String(d.order_no||'').length>18?'long':'')+'">'+esc(d.order_no)+'</strong></div>'+
+      '<span class="pill doing">'+esc(d.status||'已提交 / 待派单')+'</span>'+
+      '<p style="margin-top:12px;font-size:12px;color:#8f8f8f">'+esc(d.tip||'可在报修记录查看处理进度')+'</p>'+
+      '<div class="actions" style="justify-content:center"><button class="primary" data-act="viewOrder">📋 查看报修记录</button>'+
+      '<button class="outline" data-act="again" style="margin-left:8px">＋ 再修一单</button></div>'+
+      '</div></div>'));
+  }
+};
+
+function confirmRow(it){
+  const ai = it.source==='ai_filled' ? '<span class="badge-ai">AI 识别</span>' : '';
+  let valHtml;
+  if(it.field==='photos'){
+    const arr = Array.isArray(it.value)?it.value:[];
+    valHtml = arr.length ? '<span class="ph-inline">'+arr.map(thumbFor).join('')+'</span> '+arr.length+' 张'
+                         : '<span style="color:#b3543f">未上传</span>';
+  }else{
+    valHtml = it.missing ? '<span class="snmiss">'+esc(it.value||'未登记')+'</span>' : esc((it.value===''||it.value==null)?'未填写':dispLabel(it.value));
+  }
+  if(it.editable)
+    return '<div class="data-row"><span>'+esc(it.label)+ai+'</span><button data-act="edit" data-field="'+esc(it.field)+'">'+valHtml+'</button></div>';
+  return '<div class="data-row"><span>'+esc(it.label)+ai+'</span><b>'+valHtml+'</b></div>';
+}
+
+/* ---------- 状态机：state + focus 驱动底栏 ---------- */
+function applyState(state, focus){
+  S.state = state||'collecting';
+  S.focus = focus||null;
+  const done=S.state==='done', fb=S.state==='fallback', off=S.state==='offline', ex=S.state==='exited';
+  const inp=$('#input'), btn=$('#sendBtn');
+  const lock = done||fb||off||ex;
+  inp.disabled = lock; btn.disabled = lock;
+  inp.placeholder = fb ? '降级模式 · 请点选上方卡片完成填报'
+                   : off ? '等待连接…'
+                   : ex  ? '已退出 · 可从表单页重新进入'
+                   : (PH[S.focus]||PH.detail);
+  $('#submitBar').classList.toggle('on', S.state==='confirm');
+  $('#stateBadge').textContent =
+    off  ? '未连接' :
+    ex   ? '已退出' :
+    done ? (S.outcome==='resolved' ? '已解决 · 未建单 ✓' : '已提交 ✓') :
+    fb   ? '降级 · 点选模式' :
+    S.state==='confirm' ? '请核对确认单' :
+    '采集中 · '+(FOCUS_LABEL[S.focus]||'自由对话');
+}
+function inferApply(msgs){   // POST /sessions 无 state 字段：由消息推断（有确认单即 confirm）
+  const hasConfirm=(msgs||[]).some(m=>m.type==='confirm_card');
+  applyState(hasConfirm?'confirm':'collecting', null);
+}
+
+/* ---------- 忙碌态 / 打字中 ---------- */
+function setBusy(b){ document.body.classList.toggle('busy', b) }
+function showTyping(){
+  hideTyping();
+  appendMsg(el('div','msg typing','<div class="avatar">✦</div><div class="bubble">'+
+    '<span class="dots"><i></i><i></i><i></i></span>整理中…</div>'));
+}
+function hideTyping(){ const t=document.querySelector('.msg.typing'); if(t) t.remove() }
+
+/* ---------- 发送手势（六种 body 之一；用户气泡由服务端 role=user 落档） ---------- */
+function guardInput(body){  // 降级态只拦 text——点选/上传/电话是向导唯一通道，必须放行
+  if(S.busy)            return toast('请稍候，正在处理…'), false;
+  if(S.resumePending)   return toast('请先选择是否继续上次的报修'), false;
+  if(S.state==='done')  return toast(S.outcome==='resolved' ? '本次已结束（未建单）。可点结果卡「＋ 再报一单」' : '本单已提交。可点结果卡「＋ 再修一单」再来一单'), false;
+  if(S.state==='fallback' && (!body || body.type==='text'))
+                        return toast('降级模式：请点选卡片完成填报'), false;
+  if(S.state==='offline'||S.state==='exited') return toast('当前不可输入'), false;
+  return true;
+}
+async function sendGesture(body){
+  if(!guardInput(body) || !S.sid) return;
+  S.busy=true; setBusy(true); S.phoneCardOpen=false; showTyping();
+  const anchor=S.lastSeq;
+  try{
+    const r = await api('/sessions/'+S.sid+'/messages','POST',body);
+    hideTyping();
+    renderUserMsg({type:body.type, data:body});   // 乐观渲染（POST 响应不含用户条目）
+    S.lastSeq=Math.max(S.lastSeq, anchor+1);
+                                                  // 用户消息 seq 恒为本轮第 1 条，GET 重放按 seq 去重，不会双气泡
+    renderMessages(r.messages);
+    applyState(r.state, r.focus);
+  }catch(e){
+    hideTyping();                                 // 失败不画气泡：请求可能没到服务端，真值以会话查询对齐为准
+    if(e.code===40401){                       // 会话没了 → 静默重开新会话
+      await rebuild('会话已过期，已自动重新开始');
+    }else{
+      toast(e.message);
+      if(e.code===-1) await realign(true);    // 网络失败 ≠ 数据丢失：会话查询全量对齐
+    }
+  }finally{ S.busy=false; setBusy(false) }
+}
+function sendText(content){ sendGesture({type:'text', content}) }
+
+/* ---------- 全量对齐（POST /sessions/{sid}，与 GET 同义——公网网关同地址 GET/POST 互斥，统一走 POST：断线重连 / 提交后拉结果） ---------- */
+async function realign(silent){
+  if(!S.sid) return;
+  try{
+    const d = await api('/sessions/'+S.sid,'POST');
+    renderMessages(d.messages);
+    applyState(d.state, d.focus);
+    S.sentUrls = new Set(((d.collected&&d.collected.photos)||[]).filter(p=>p&&p.url).map(p=>p.url));
+  }catch(e){
+    if(e.code===40401) await rebuild('会话已过期，已自动重新开始');
+    else if(!silent) toast(e.message);
+  }
+}
+
+/* ---------- 提交（仅 confirm 态；成功后 POST 对齐拿 result 卡与 done 态） ---------- */
+async function doSubmit(){
+  if(S.busy || S.state!=='confirm') return;
+  S.busy=true; setBusy(true);
+  const bar=$('#submitBar'); bar.disabled=true; bar.textContent='提交中…';
+  try{
+    const r = await api('/sessions/'+S.sid+'/submit','POST');
+    S.orderNo = r.order_no; saveLS();
+    await realign(true);                       // 服务端 result 消息按 seq 去重回放
+    toast('已提交：'+r.order_no);
+  }catch(e){
+    if(e.code===40401) await rebuild('会话已过期，已自动重新开始');
+    else { toast(e.message); await realign(true) }   // 42201：缺项已塞回议程，POST 对齐拉新引导
+  }finally{
+    S.busy=false; setBusy(false);
+    bar.disabled=false; bar.textContent='✓ 确认并提交';
+  }
+}
+
+/* ---------- 会话生命周期 ---------- */
+function resetFlow(){
+  $('#messages').innerHTML='<div class="date">今天 · 门店报修</div>';
+  S.lastSeq=0; S.sentUrls.clear(); S.catCache=[]; S.catGrouped=null; S.segCache={}; S.confirmData=null;
+  S.orderNo=null; S.resumePending=false; S.phoneCardOpen=false;
+  S.outcome=null; S.snCard=null;              // v2
+  S._resumeMsgs=null;
+  hideTyping();
+  applyState('collecting', null);
+}
+async function createSession(sn, restart){
+  resetFlow();
+  // restart=true：服务端在入口锁内先放弃旧会话再建新单，一个请求做完，不会复活刚放弃的会话
+  const d = await api('/sessions','POST',{store_no:sn, restart:!!restart});
+  S.sid=d.session_id; S.storeNo=sn; S.orderNo=null;
+  saveLS();
+  if(d.is_resumed){ showResume(d) }            // 同 uid 同店有未完成会话 → 先问
+  else { renderMessages(d.messages); inferApply(d.messages) }
+}
+function showResume(d){
+  S.resumePending=true; S._resumeMsgs=d.messages||[];
+  applyState('collecting', null);
+  (d.messages||[]).filter(m=>m.type==='status_bar').forEach(m=>RENDER.status_bar(m.data));   // 先把门店/报修人画出来（以前这里一直显示「正在连接…」）
+  appendMsg(el('div','msg','<div class="avatar">✦</div><div class="bubble">'+
+    '<p>检测到本店有<strong>未完成的报修</strong>（服务端已保留现场）。</p>'+
+    '<small>继续上次进度，或重新开始一单</small>'+
+    '<div class="actions"><button class="primary" data-act="resumeYes">✓ 继续上次报修</button>'+
+    '<button class="outline" data-act="resumeNo">↺ 重新开始</button></div></div>'));
+}
+function extractPhotos(msgs){                  // 从确认单/最新消息恢复已传照片集合
+  const confirmMsgs=(msgs||[]).filter(m=>m.type==='confirm_card');
+  const last=confirmMsgs[confirmMsgs.length-1];
+  if(!last) return;
+  const items=((last.data||{}).groups||[]).flatMap(g=>g.items||[]);
+  const ph=items.find(it=>it.field==='photos');
+  (Array.isArray(ph&&ph.value)?ph.value:[]).forEach(p=>{ if(p&&p.url) S.sentUrls.add(p.url) });
+}
+async function restoreFromGet(d, saved){
+  S.sid=saved.sid; resetFlow();
+  renderMessages(d.messages);
+  applyState(d.state, d.focus);
+  S.sentUrls = new Set(((d.collected&&d.collected.photos)||[]).filter(p=>p&&p.url).map(p=>p.url));
+  saveLS();
+}
+async function rebuild(tip){                   // 40401：静默重开新会话
+  resetFlow();
+  try{ await createSession(S.storeNo) }catch(e){ toast(e.message); offlineScreen() }
+  if(tip) toast(tip);
+}
+function offlineScreen(){
+  applyState('offline', null);
+  $('#messages').innerHTML='<div class="date">今天 · 门店报修</div>';
+  appendMsg(el('div','stip error','⚠ 网络异常，暂时无法连接服务<br>请检查网络后重试'));
+  appendMsg(el('div','msg','<div class="avatar">✦</div><div class="bubble" style="text-align:center">'+
+    '<div class="actions" style="justify-content:center"><button class="primary" data-act="retry">↻ 重新连接</button></div></div>'));
+}
+function configScreen(){                       // 缺少门店/用户参数：嵌入配置没带全
+  applyState('offline', null);
+  $('#messages').innerHTML='<div class="date">今天 · 门店报修</div>';
+  appendMsg(el('div','stip warn','⚠ 未获取到门店信息，无法开始报修。<br>请检查嵌入配置（store_no / __REPAIR_CONFIG__）或入口跳转参数'));
+  appendMsg(el('div','msg','<div class="avatar">✦</div><div class="bubble" style="text-align:center">'+
+    '<div class="actions" style="justify-content:center"><button class="primary" data-act="retry">↻ 重试</button></div></div>'));
+}
+
+/* ---------- 启动：localStorage 加速重进，40401 静默重建 ---------- */
+async function boot(){
+  if(isGateway() && !gwToken()){         // 默认即测试网关：没 token 别空跑 401，先引导粘 token
+    applyState('offline', null);
+    $('#messages').innerHTML='<div class="date">今天 · 门店报修</div>';
+    appendMsg(el('div','stip warn','⚠ 当前是「'+(isProd()?'线上网关':'测试网关')+'」模式：请先在左侧面板粘贴'+(isProd()?'线上':'测试')+'环境网关登录 token（粘贴后回车自动连接）。<br>不测网关可切回「本地 8000」'));
+    try{ $('#gwToken').focus() }catch(_){}
+    return;
+  }
+  const saved=readLS();
+  if(lsMatches(saved)){
+    try{
+      const d=await api('/sessions/'+saved.sid,'POST');
+      await restoreFromGet(d, saved);
+      return;
+    }catch(e){
+      if(e.code===40401){ /* 静默重建 */ }
+      else if(e.code===-1){ offlineScreen(); return }
+      else toast(e.message);
+    }
+  }
+  try{ await createSession(S.storeNo) }catch(_){ offlineScreen() }
+}
+
+/* ---------- 照片上传（钩子：相机/相册 → 明道云直传 → upload_done） ---------- */
+async function uploadFlow(){
+  if(!guardInput({type:'upload_done'})) return;
+  if(typeof CONFIG.uploadPhotos !== 'function'){
+    return toast('请接入相机/相册并上传（CONFIG.uploadPhotos 钩子）');
+  }
+  let list;
+  try{ list = await CONFIG.uploadPhotos() }catch(_){ return }
+  list = (list||[]).filter(p=>p && p.url);
+  if(!list.length) return;
+  if(S.sentUrls.size + list.length > 5) return toast('单会话最多 5 张照片');
+  const add = list.filter(p=>!S.sentUrls.has(p.url));
+  if(!add.length) return toast('所选照片均已上传');
+  await sendGesture({type:'upload_done', attachments:add.map(p=>({name:p.name||'现场照片.jpg', url:p.url}))});
+  add.forEach(p=>S.sentUrls.add(p.url));
+}
+
+/* ---------- 返回 / 退出（三选一口径：继续填写 / 存草稿离开 / 放弃本次） ---------- */
+function exitModal(){
+  openModal('<h3>离开 AI 填报？</h3>'+
+    '<small style="color:#8f8f8f;font-size:11px;display:block;margin-top:2px">当前进度已实时保存，可随时回来继续</small>'+
+    '<div class="actions" style="margin-top:14px">'+
+    '<button class="primary" data-close>继续填写</button>'+
+    '<div class="row"><button class="outline" data-act="exitKeep">▣ 存草稿离开</button>'+
+    '<button class="outline" data-act="exitAbandon" style="color:#d9534f">✕ 放弃本次</button></div>'+
+    '</div>');
+}
+async function exitChat(mode){                 // keep=草稿保留7天 / abandon=放弃
+  const sid=S.sid;
+  S.sid=null;
+  if(sid){ try{ await api('/sessions/'+sid+'/exit','POST',{mode}) }catch(_){} }
+  leaveChat(mode);
+}
+function leaveChat(mode){
+  if(typeof CONFIG.onLeave === 'function'){ CONFIG.onLeave(); return }
+  exitedScreen(mode);                          // 未接钩子：页内进入已退出态
+  setMode('form');                             // 演示版 v2.1 有表单页：离开对话 = 回表单页（正式版由 App 接 onLeave 返回）
+  formToast(mode==='abandon' ? '已放弃本次报修' : mode==='done' ? '本单已提交' : '草稿已保存（7 天内可继续）');
+}
+function exitedScreen(mode){
+  resetFlow();
+  applyState('exited', null);
+  appendMsg(el('div','stip info', mode==='abandon' ? '已放弃本次报修' : mode==='done' ? '本单已提交' : '草稿已保存（7 天内可继续）'));
+  appendMsg(el('div','msg','<div class="avatar">✦</div><div class="bubble" style="text-align:center">'+
+    '<p>已返回。可从表单页「AI 智能填报」入口重新进入</p>'+
+    '<div class="actions" style="justify-content:center"><button class="primary" data-act="reenter">↻ 重新进入</button></div></div>'));
+}
+
+/* ---------- 弹窗（dialog）：改电话 / 重选类别 / 改二选一 / 改描述 ---------- */
+function openModal(html){ $('#modalContent').innerHTML=html; const m=$('#modal'); if(!m.open) m.showModal() }
+/* =====================================================================
+ * v2 增量（2026-12-03 IT 设备报修）：序列号「怎么找」tab 弹窗 / 填写弹窗 / 示意图
+ * 示意图来自 it报修 原型（SVG，只为看"放哪、多大"）；正式用运维实拍图 + 橒框：卡里 guide.steps[i].sketch / photo 有地址就用地址
+ * ===================================================================== */
+const SF='font-family="-apple-system,PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif"';
+const tw=t=>[...t].reduce((n,c)=>n+(c.codePointAt(0)>255?14:8),0)+18;   // 标签宽度：中文 14、其他 8
+const TAG=(x,y,t)=>{const w=tw(t);return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="28" rx="14" fill="#ee8745"/><text x="'+(x+w/2)+'" y="'+(y+19)+'" text-anchor="middle" font-size="14" font-weight="600" fill="#fff" '+SF+'>'+t+'</text>'};
+const HL=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="8" fill="rgba(238,135,69,.16)" stroke="#ee8745" stroke-width="4"/>';   // 橙框：标出"看哪里 / 抄哪一行"
+const LN=d=>'<path d="'+d+'" fill="none" stroke="#ee8745" stroke-width="2"/>';
+const TX=(x,y,t,o)=>'<text x="'+x+'" y="'+y+'" font-size="'+((o&&o.s)||14)+'" font-weight="'+((o&&o.w)||400)+'" fill="'+((o&&o.c)||'#262626')+'" text-anchor="'+((o&&o.a)||'start')+'" '+SF+'>'+t+'</text>';
+const svg=inner=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270"><rect width="480" height="270" rx="14" fill="#f6f6f6"/>'+inner+'</svg>';
+const uri=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+/* 电脑（2026-12-09 重画笔记本，像真实电脑：窄边框屏+摄像头+转轴、键帽网格+触控板、底面脚垫+散热栅格；位置同原版：左正面+「翻过来」，右底面+标签在哪） */
+function svgLaptop(tag){
+ let keys='';for(let r=0;r<3;r++)for(let c=0;c<9;c++)keys+='<rect x="'+(80+c*15.7)+'" y="'+(156+r*10)+'" width="14.1" height="7.5" rx="1.8" fill="#565d66"/>';   // 键帽三排
+ keys+='<rect x="80" y="186" width="14.1" height="7.5" rx="1.8" fill="#565d66"/><rect x="95.7" y="186" width="14.1" height="7.5" rx="1.8" fill="#565d66"/><rect x="111.4" y="186" width="58" height="7.5" rx="1.8" fill="#565d66"/><rect x="171" y="186" width="14.1" height="7.5" rx="1.8" fill="#565d66"/><rect x="186.7" y="186" width="14.1" height="7.5" rx="1.8" fill="#565d66"/><rect x="202.4" y="186" width="14.1" height="7.5" rx="1.8" fill="#565d66"/>';   // 空格排
+ let slots='';for(let i=0;i<4;i++)slots+='<rect x="'+(338+i*16.5)+'" y="142" width="12" height="5" rx="2.5" fill="#a6adb4"/><rect x="'+(338+i*16.5)+'" y="152" width="12" height="5" rx="2.5" fill="#a6adb4"/>';   // 散热栅格两排
+ let bars='',bx=419;[2,1,2,1,3,1,2,1,2,3,1,2].forEach(w=>{bars+='<rect x="'+bx+'" y="102" width="'+w+'" height="16" fill="#3a3a3a"/>';bx+=w+1.2});   // 标签上条码
+ return svg('<defs>'
+  +'<linearGradient id="lscr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f6fa"/><stop offset="1" stop-color="#d7e1ec"/></linearGradient>'
+  +'<linearGradient id="ldeck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f4"/><stop offset="1" stop-color="#ccd3d9"/></linearGradient>'
+  +'<linearGradient id="lcase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9edf0"/><stop offset="1" stop-color="#ced4da"/></linearGradient></defs>'
+  +'<ellipse cx="150" cy="224" rx="118" ry="6" fill="rgba(0,0,0,.07)"/>'
+  +'<rect x="64" y="26" width="172" height="114" rx="10" fill="#2f343a" stroke="#7c828a" stroke-width="2"/>'   // 屏盖（窄边框深色）
+  +'<rect x="71" y="33" width="158" height="94" rx="4" fill="url(#lscr)"/>'
+  +'<path d="M78 127 L136 33 L166 33 L106 127 Z" fill="#fff" opacity=".12"/>'   // 屏上一道斜反光
+  +'<circle cx="150" cy="29.5" r="1.8" fill="#14171a"/>'   // 摄像头
+  +'<rect x="70" y="140" width="160" height="7" rx="2.5" fill="#23272c"/>'   // 转轴
+  +'<path d="M58 147 H242 L254 209 Q257 216 248 216 H52 Q43 216 46 209 Z" fill="url(#ldeck)" stroke="#9aa0a6" stroke-width="2" stroke-linejoin="round"/>'   // 键盘面（轻透视，前缘略宽）
+  +'<rect x="76" y="151" width="148" height="46" rx="6" fill="#3e444b"/>'+keys
+  +'<rect x="123" y="202" width="54" height="12" rx="3" fill="#ccd2d8" stroke="#b0b6bd"/>'   // 触控板
+  +'<path d="M258 150 H306" fill="none" stroke="#ee8745" stroke-width="3" stroke-linecap="round"/>'   // 翻过来：箭头
+  +'<path d="M299 143 L308 150 L299 157" fill="none" stroke="#ee8745" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
+  +TX(282,136,'翻过来',{c:'#c9682a',s:13,w:600,a:'middle'})
+  +'<ellipse cx="392" cy="190" rx="78" ry="5" fill="rgba(0,0,0,.06)"/>'
+  +'<rect x="316" y="56" width="152" height="124" rx="14" fill="url(#lcase)" stroke="#9aa0a6" stroke-width="2"/>'   // 机身底面
+  +'<rect x="325" y="65" width="134" height="106" rx="10" fill="none" stroke="#c6cbd1"/>'   // 内嵌面板线
+  +'<circle cx="332" cy="71" r="5" fill="#3f444a"/><circle cx="452" cy="71" r="5" fill="#3f444a"/><circle cx="332" cy="166" r="5" fill="#3f444a"/><circle cx="452" cy="166" r="5" fill="#3f444a"/>'   // 四角脚垫
+  +'<rect x="332" y="82" width="68" height="42" rx="6" fill="#dde2e7" stroke="#b8bdc4"/>'   // 电池仓
+  +'<circle cx="340" cy="90" r="2.6" fill="#9aa0a7"/><circle cx="392" cy="90" r="2.6" fill="#9aa0a7"/>'   // 电池仓螺丝
+  +slots
+  +'<rect x="414" y="96" width="44" height="50" rx="3" fill="#fff" stroke="#c9c9c9" stroke-width="1.5"/>'+bars   // 标签
+  +'<path d="M419 128h30M419 134h22M419 140h26" stroke="#d0d0d0" stroke-width="2"/>'
+  +HL(406,90,62,64)
+  +(tag?LN('M437 154 V 200')+TAG(386,200,'标签在这里'):''))}
+/* 标签特写（2026-12-04 照运维给的小熊U租笔记本标签实拍重画，信息位置同实拍：左上商标 / 右上「扫码报修」+二维码 / 型号 / 资产编码 / SN / 底部条码；抄的是 SN: 这一行） */
+function svgLabel(){
+ let bars='',x=44;[3,2,5,2,3,2,6,2,3,2,4,3,2,5,2,3,2,6,3,2,2,5,3,2,6,2,3,2,4,2,3,2,5,3,2,2,6,2,3,2,4,2,3,5,2,3,2,6,2,3].forEach(w=>{if(x+w>436)return;bars+='<rect x="'+x+'" y="212" width="'+w+'" height="26" fill="#2b2b2b"/>';x+=w+3});
+ const fin=(r,c)=>(r===0||r===6||c===0||c===6)||(r>=2&&r<=4&&c>=2&&c<=4);let qr='';   // 伪二维码：三个定位角 + 伪随机点，只为看"放在哪"
+ for(let r=0;r<21;r++)for(let c=0;c<21;c++){const on=r<7&&c<7?fin(r,c):r<7&&c>=14?fin(r,c-14):r>=14&&c<7?fin(r-14,c):((r>=7&&r<9)||(c>=7&&c<9))?false:((r*31+c*17+r*c*7)%7)<3;
+  if(on)qr+='<rect x="'+(386+c*2.7)+'" y="'+(40+r*2.7)+'" width="2.7" height="2.7" fill="#1f1f1f"/>'}
+ return svg('<rect x="24" y="30" width="432" height="216" rx="12" fill="#fff" stroke="#d6d6d6" stroke-width="2"/>'
+ +'<circle cx="44" cy="52" r="4.5" fill="#262626"/><circle cx="60" cy="52" r="4.5" fill="#262626"/><circle cx="52" cy="62" r="11" fill="#262626"/>'   // 左上：商标（简化的熊头）
+ +'<circle cx="48" cy="60" r="1.5" fill="#fff"/><circle cx="56" cy="60" r="1.5" fill="#fff"/><ellipse cx="52" cy="66" rx="4" ry="2.6" fill="#fff"/>'
+ +TX(70,68,'小熊U租',{w:700,s:15})
+ +TX(376,73,'扫码报修',{s:14,a:'end'})+qr                                                              // 右上：扫码报修 + 二维码
+ +TX(44,138,'笔记本_E14 Gen1',{s:17,w:600})                                                            // 型号
+ +TX(44,170,'ALPCTHE14L011',{s:15,c:'#3a3a3a'})                                                        // 资产编码
+ +TX(44,202,'SN:PF1SHMHH',{c:'#c9682a',w:700,s:15})                                                    // 序列号：抄这一行
+ +bars
+ +HL(34,185,132,24)+LN('M168 197H266')+TAG(268,183,'抄这一行'))}
+/* 手机：设置列表（进「关于手机」）/ 关于手机（序列号那一行）/ 机身背面（开不了机时） */
+function svgSettings(){const rows=[['WLAN',70],['蓝牙',106],['关于手机',142],['显示与亮度',178],['声音与触感',214]];
+ return svg('<rect x="56" y="16" width="288" height="238" rx="18" fill="#fff" stroke="#cfcfcf" stroke-width="2"/>'
+ +TX(80,50,'设置',{w:600,s:17})+'<path d="M80 88h240M80 124h240M80 160h240M80 196h240" stroke="#efefef" stroke-width="1.5"/>'
+ +rows.map(r=>'<rect x="80" y="'+(r[1]-15)+'" width="22" height="22" rx="6" fill="'+(r[0]==='关于手机'?'#ee8745':'#dfe3e8')+'"/>'+TX(112,r[1]+5,r[0],{s:15})+TX(316,r[1]+5,'›',{c:'#c0c0c0',s:18,a:'end'})).join('')
+ +HL(72,124,256,36)+LN('M350 142H330')+TAG(352,128,'点这里'))}
+function svgAbout(tag){const rows=[['设备名称','Hotmaxx-01',78],['型号','X2000',112],['序列号','SN-PHONE-7788',146],['系统版本','3.2.1',180],['存储','128 GB',214]];
+ return svg('<rect x="56" y="16" width="288" height="238" rx="18" fill="#fff" stroke="#cfcfcf" stroke-width="2"/>'
+ +TX(80,46,'关于手机',{w:600,s:16})+'<path d="M80 92h240M80 126h240M80 160h240M80 194h240" stroke="#efefef" stroke-width="1.5"/>'
+ +rows.map(r=>TX(80,r[2]+5,r[0],{c:'#777'})+TX(176,r[2]+5,r[1],{c:r[0]==='序列号'?'#c9682a':'#262626',w:r[0]==='序列号'?600:400})).join('')
+ +HL(72,128,256,36)+(tag?LN('M350 146H330')+TAG(352,132,'抄这一行'):''))}
+function svgPhoneBack(){return svg('<path d="M120 6 H360 V226 Q360 256 330 256 H150 Q120 256 120 226 Z" fill="#e9ebef" stroke="#9aa0a6" stroke-width="2"/>'
+ +TX(240,150,'型号 X2000',{c:'#9a9a9a',s:12,a:'middle'})+'<path d="M170 164h140" stroke="#d5d5d5"/>'
+ +TX(240,198,'SN-PHONE-7788',{c:'#c9682a',w:600,s:14,a:'middle'})
+ +HL(150,176,180,32)+LN('M96 192H146')+TAG(14,178,'机身背面'))}
+/* 显示器：背面（标签在哪，照运维实拍：贴在背面底部左侧）/ 标签放大（抄哪一行） */
+function svgMonitor(tag){return svg('<ellipse cx="240" cy="240" rx="92" ry="7" fill="rgba(0,0,0,.06)"/>'
+ +'<rect x="222" y="190" width="36" height="36" fill="#c9cfd6" stroke="#9aa0a6"/>'
+ +'<ellipse cx="240" cy="228" rx="70" ry="9" fill="#c9cfd6" stroke="#9aa0a6"/>'
+ +'<rect x="80" y="26" width="320" height="168" rx="12" fill="#dfe3e8" stroke="#9aa0a6" stroke-width="2"/>'
+ +'<rect x="94" y="40" width="292" height="140" rx="8" fill="#d3d8de"/>'
+ +'<path d="M110 56h70M110 64h70M110 72h70M110 80h70M110 88h70" stroke="#b8bec5" stroke-width="2"/>'
+ +'<rect x="128" y="150" width="60" height="36" rx="3" fill="#fff" stroke="#c4c4c4"/>'
+ +'<path d="M134 160h48M134 167h48M134 174h30M134 180h44" stroke="#d0d0d0" stroke-width="2"/>'
+ +HL(120,142,76,52)+(tag?LN('M118 168H94')+TAG(6,154,'标签在这里'):''))}
+/* 标签放大（2026-12-05 照运维给的易点云显示器标签实拍重画，信息位置同实拍：左上 G 标+易点云+EDianyun.com / 服务热线 / SN / SIL 编号，右侧大二维码；抄的是 SN 那行） */
+function svgPlate(){
+ let qr='';const fin=(r,c)=>(r===0||r===6||c===0||c===6)||(r>=2&&r<=4&&c>=2&&c<=4);
+ for(let r=0;r<21;r++)for(let c=0;c<21;c++){const on=r<7&&c<7?fin(r,c):r<7&&c>=14?fin(r,c-14):r>=14&&c<7?fin(r-14,c):((r>=7&&r<9)||(c>=7&&c<9))?false:((r*31+c*17+r*c*7)%7)<3;
+  if(on)qr+='<rect x="'+(326+c*4)+'" y="'+(44+r*4)+'" width="4" height="4" fill="#1f1f1f"/>'}
+ return svg('<rect x="32" y="30" width="416" height="212" rx="10" fill="#fff" stroke="#d6d6d6" stroke-width="2"/>'
+ +'<rect x="52" y="58" width="36" height="36" rx="9" fill="#262626"/>'+TX(70,84,'G',{a:'middle',s:24,w:700,c:'#fff'})+'<rect x="76" y="72" width="12" height="7" fill="#fff"/>'   // 左上：易点云 G 标（照实拍示意）
+ +TX(96,86,'易点云',{w:700,s:22})+TX(96,108,'EDianyun.com',{c:'#8a8a8a',s:12})
+ +TX(58,150,'服务热线：400-666-9523',{c:'#555',s:13})
+ +TX(58,192,'24JV7QHSB',{c:'#c9682a',w:700,s:16})                                                    // 序列号：抄这一行
+ +TX(58,220,'SIL：UY00200001907',{c:'#9a9a9a',s:11})
+ +'<rect x="318" y="40" width="100" height="124" fill="#fff" stroke="#e2e2e2"/>'+qr                   // 右侧二维码
+ +HL(48,172,150,28)+LN('M200 186H296')+TAG(298,172,'抄这一行'))}
+const SN_SKETCH={'电脑':[uri(svgLaptop(true)),uri(svgLabel())],'手机':[uri(svgSettings()),uri(svgAbout(true))],'显示器':[uri(svgMonitor(true)),uri(svgPlate())]};
+const SN_SKETCH_CLOSE={'电脑':uri(svgLabel()),'手机':uri(svgAbout(true)),'显示器':uri(svgPlate())};   // 填写框里那张（抄哪一行）
+const SN_SKETCH_EXTRA={'手机':uri(svgPhoneBack())};                                              // 手机多一张"开不了机时看背面"
+const SN_PHOTO_NONE=uri(svg('<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b3b3b"/><stop offset="1" stop-color="#1e1e1e"/></linearGradient></defs><rect width="480" height="270" rx="14" fill="url(#g)"/><rect x="14" y="14" width="452" height="242" rx="10" fill="none" stroke="#8a8a8a" stroke-width="2" stroke-dasharray="9 7"/><rect x="213" y="92" width="54" height="40" rx="6" fill="none" stroke="#c8c8c8" stroke-width="3"/><circle cx="240" cy="112" r="11" fill="none" stroke="#c8c8c8" stroke-width="3"/><path d="M227 92l6-8h14l6 8" fill="none" stroke="#c8c8c8" stroke-width="3" stroke-linejoin="round"/>'+TX(240,172,'实拍图',{c:'#e6e6e6',s:16,w:600,a:'middle'})+TX(240,198,'待运维提供 · 橙框标位置',{c:'#9a9a9a',s:12,a:'middle'})));   // 实拍图占位块（同 it报修 原型）
+/* 实拍图（2026-12-04/05）：服务端 guide.steps[i].photo 有地址就用地址；没有时 SN_PHOTO 里有内置实拍图就用（电脑第二步=小熊U租笔记本标签橙框标 SN 行、
+   显示器第一步=运维给的背面照红框标易点云标签）；SN_PHOTO_SLOT = 约定要放实拍图的步骤（电脑第二步 / 显示器第一步），还没照片就显示占位块；
+   手机实际没贴标签 → 不放实拍图，extra 也只剩示意图（2026-12-05 定）；其余步骤只放示意图 */
+const SN_PHOTO_DIR='实拍图/';   // 实拍图实体文件在本目录（与 my_doc 前后端对接/ 同一套图），页面相对引用，不内嵌 base64
+const SN_PHOTO={'电脑':['', SN_PHOTO_DIR+'电脑-序列号标签实拍.jpg'],'显示器':[SN_PHOTO_DIR+'显示器-序列号标签实拍.jpg']};       // 步骤下标 → 实拍图文件（2026-12-09 外置；服务端 steps[i].photo 有地址则优先，原电脑第 3 位那段显示器图是多余配置已清）
+const SN_PHOTO_SLOT={'电脑':[1],'显示器':[0]};
+const snDevices=()=>{const ks=S.meta&&S.meta.sn_guide?Object.keys(S.meta.sn_guide):[];return ks.length?ks:['电脑','手机','显示器']};
+async function ensureMeta(){                    // 只读配置（GET/POST /meta）：怎么找三个设备的图文；失败不影响流程
+  if(S.meta) return S.meta;
+  try{ S.meta = await api('/meta','POST') }catch(_){ S.meta = null }
+  return S.meta;
+}
+function snGuideData(dev){                      // 某设备的「怎么找」：优先 meta（三个设备都有），退当前卡里的（只有本设备）
+  const fromMeta=S.meta&&S.meta.sn_guide&&S.meta.sn_guide[dev];
+  const card=S.snCard||{};
+  if(fromMeta) return Object.assign({steps:[]},fromMeta);
+  return dev===(card.device||'')&&card.guide ? Object.assign({steps:[]},card.guide) : null;
+}
+let SN_GUIDE_FROM='card';                        // 弹窗从哪儿打开：card=对话里的序列号卡 / form=表单页序列号行的「?」（决定底部按钮）
+function snGuideModal(dev, zoom, from){
+  if(from) SN_GUIDE_FROM=from;
+  const fromForm=SN_GUIDE_FROM==='form';
+  const cur=S.snCard||{}, act=fromForm?formDevice():(cur.device||dev||'电脑');
+  dev = dev || act;
+  const g=snGuideData(dev)||{steps:[]};
+  const steps=g.steps||[];
+  const fig=(src,cap,live)=>'<figure><img class="snstepimg'+(live?'':' snph')+'" alt="'+esc(cap)+'" src="'+esc(src)+'"'+(live?' data-act="snZoom" data-src="'+esc(src)+'" data-dev="'+esc(dev)+'"':'')+'><figcaption>'+esc(cap)+'</figcaption></figure>';   // live=真图，可放大；占位块不可放大
+  const pair=(s,i)=>{
+    const sk=(s&&s.sketch)||((SN_SKETCH[dev]||[])[i]||'');      // 服务端没给示意图地址 → 内置示意
+    const live=(s&&s.photo)||((SN_PHOTO[dev]||[])[i]||'');      // 实拍图：服务端地址 > 内置实拍图（运维给过照片的那几步）
+    const ph=live||(((SN_PHOTO_SLOT[dev]||[]).includes(i))?SN_PHOTO_NONE:'');   // 约定要放实拍图、还没照片 → 占位块
+    return '<li class="hasimg"><div class="snline"><b>'+(i+1)+'</b><span>'+esc(s?s.text:'')+'</span></div>'+
+           '<div class="snpair'+(ph?'':' one')+'">'+fig(sk,'示意图',true)+(ph?fig(ph,live?'实拍图':'实拍图 · 待运维提供',!!live):'')+'</div></li>';
+  };
+  const extra=!(g.extra&&Object.keys(g.extra).length)?'':(function(){          // 手机多一块"开不了机时看背面"（2026-12-05 定：手机实际没贴标签，只放示意图，不放实拍图位）
+    const sk=g.extra.sketch||SN_SKETCH_EXTRA[dev]||'', ph=g.extra.photo||'';
+    return '<div class="snextra"><div class="snpair'+(ph?'':' one')+'">'+(sk?fig(sk,'示意图',true):'')+(ph?fig(ph,'实拍图',true):'')+'</div><span>'+esc(g.extra.text||'')+'</span></div>';
+  })();
+  openModalTall('<h3>怎么找序列号</h3>'+
+    '<div class="sntabs">'+snDevices().map(d=>'<button class="'+(d===dev?'on':'')+'" data-act="snTab" data-dev="'+esc(d)+'">'+esc(d)+'</button>').join('')+'</div>'+
+    (g.location?'<div class="snloc">'+esc(dev)+' · '+esc(g.location)+'</div>':'')+
+    '<ol class="snsteps">'+steps.map(pair).join('')+'</ol>'+extra+
+    '<div class="snnote">'+esc(g.not_found_text||'')+'</div>'+
+    '<div class="actions" style="margin-top:14px"><div class="row" style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">'+
+      (fromForm
+        ?'<button type="button" class="primary" data-close>知道了</button>'            // 表单页打开：看完回表单（2026-12-02 定）
+        :'<button type="button" class="outline" data-close>知道了</button>'+
+         '<button type="button" class="outline" data-act="snNone">找不到，继续</button>'+
+         '<button type="button" class="primary" data-act="snFill">去填写'+(dev!==act?'（'+esc(act)+'）':'')+'</button>')+
+    '</div></div>');
+}
+function snZoomModal(src, dev){                  // 点图放大：盖满弹窗，点任意处返回
+  if(!src) return;
+  openModalTall('<div data-act="snGuideBack" data-dev="'+esc(dev||'')+'" style="cursor:zoom-out"><img alt="放大" src="'+esc(src)+'" style="display:block;width:100%;border-radius:9px;background:#f6f6f6"><div style="text-align:center;font-size:11px;color:#aaa;margin-top:6px">点任意处返回</div></div>', true);
+}
+function snModal(){                              // 填写序列号：示例图（抄哪一行）+ 输入框 → sn 手势
+  const cur=S.snCard||{}, dev=cur.device||'';
+  const g=(cur.guide||{});
+  const img=g.fill_sketch||SN_SKETCH_CLOSE[dev]||'';
+  openModal('<h3>填写序列号</h3><form id="snForm">'+
+    (img?'<button type="button" class="snbanner" data-act="snZoom" data-src="'+esc(img)+'" data-dev="'+esc(dev)+'"><img alt="抄标签上这一行" src="'+esc(img)+'"></button><span class="snzoombtn">示意图 · 正式用运维实拍图加橙框 · 点图放大</span>':'')+
+    '<div class="field"><input name="sn" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="字母 / 数字 / 连字符，6–40 位" style="font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px"></div>'+
+    '<div class="actions"><div class="row"><button type="button" class="outline" data-close>取消</button><button class="primary" type="submit">发送</button></div></div></form>');
+  $('#snForm').onsubmit=e=>{
+    e.preventDefault();
+    const v=e.target.sn.value.trim();
+    if(!/^[A-Za-z0-9-]{6,40}$/.test(v)) return toast('看着不像序列号：6–40 位字母、数字或连字符，请核对设备标签');   // 服务端同样校验（422）
+    closeModal();
+    sendGesture({type:'sn', sn:v});
+  };
+}
+function openModalTall(html, wide){ openModal(html); const m=$('#modal'); m.classList.add('tall'); if(wide) m.classList.add('wide') }
+
+function closeModal(){ $('#modal').close(); $('#modal').classList.remove('tall','wide') }
+function phoneModal(viaCard){                  // viaCard=点的是 phone_confirm 卡 → 发 phone 手势；否则走 text
+  // 校验交给下面这段 JS，input 不写 pattern/required：浏览器原生气泡那句「请与所请求的格式保持一致」改不掉（title 在 Chrome 也不生效），还会抢在 onsubmit 前面
+  openModal('<h3>更换联系电话</h3><form id="phForm"><div class="field">'+
+    '<input name="p" type="tel" inputmode="numeric" maxlength="11" placeholder="13x xxxx xxxx"></div>'+
+    '<div class="actions"><div class="row"><button type="button" class="outline" data-close>取消</button>'+
+    '<button class="primary" type="submit">发送</button></div></div></form>');
+  $('#phForm').onsubmit=e=>{
+    e.preventDefault();
+    const v=e.target.p.value.trim();
+    if(!/^1[3-9]\d{9}$/.test(v)) return toast('请输入有效的手机号');
+    closeModal();
+    if(viaCard) sendGesture({type:'phone', phone:v});
+    else sendText('电话改成 '+v);
+  };
+}
+function pickModal(title, options, onPick, note, current){
+  openModal('<h3>'+esc(title)+'</h3>'+(note?'<small style="color:#8f8f8f;font-size:11px">'+esc(note)+'</small>':'')+
+    '<div class="options full">'+options.map(o=>
+      '<button class="option'+(o===current?' cur':'')+'" data-pick="'+esc(o)+'">'+esc(dispLabel(o))+
+      (o===current?'<small>当前已选</small>':'')+'</button>').join('')+'</div>'+
+    '<div class="actions"><div class="row"><button type="button" class="outline" data-close>取消</button></div></div>');
+  $('#modal').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{
+    closeModal();
+    if(b.dataset.pick===current) return;        // 选的就是当前已选：不改不发
+    onPick(b.dataset.pick)
+  });
+}
+function groupedPickModal(title, groups, onPick, note, current){   // 两级联动弹窗：叶子组点组即成；current=当前已选值（回显）
+  const inGroup=(g,v)=>v===g.group||v.startsWith(g.group+' - ');
+  const render=()=>{
+    openModal('<h3>'+esc(title)+'</h3>'+(note?'<small style="color:#8f8f8f;font-size:11px">'+esc(note)+'</small>':'')+
+      '<div class="options full">'+groups.map(g=>
+        '<button class="option grp" data-grp="'+esc(g.group)+'">'+esc(g.group)+
+        '<small>'+(inGroup(g,current||'')?'当前已选 · ':'')+(g.items.length?g.items.length+' 项细分':'无细分 · 点选即成')+'</small></button>').join('')+'</div>'+
+      '<div class="actions"><div class="row"><button type="button" class="outline" data-close>取消</button></div></div>');
+    $('#modal').querySelectorAll('[data-grp]').forEach(b=>b.onclick=()=>{
+      const g=groups.find(x=>x.group===b.dataset.grp); if(!g) return;
+      if(!g.items.length){ closeModal(); if(g.group!==current) onPick(g.group); return; }
+      openModal('<h3>'+esc(title)+'</h3>'+(note?'<small style="color:#8f8f8f;font-size:11px">'+esc(note)+'</small>':'')+
+        '<div class="options full"><button class="option back" data-back="1">‹ 返回</button>'+
+        g.items.map(v=>'<button class="option'+(v===current?' cur':'')+'" data-pick="'+esc(v)+'">'+esc(v)+
+          (v===current?'<small>当前已选</small>':'')+'</button>').join('')+'</div>'+
+        '<div class="actions"><div class="row"><button type="button" class="outline" data-close>取消</button></div></div>');
+      $('#modal').querySelector('[data-back]').onclick=render;
+      $('#modal').querySelectorAll('[data-pick]').forEach(ib=>ib.onclick=()=>{
+        closeModal();
+        if(ib.dataset.pick===current) return;   // 选的就是当前已选：不改不发
+        onPick(ib.dataset.pick)
+      });
+    });
+  };
+  render();
+}
+function textModal(title, placeholder, current){
+  openModal('<h3>'+esc(title)+'</h3><form id="tf"><div class="field"><textarea name="v" maxlength="500"'+
+    ' style="min-height:96px" placeholder="'+esc(placeholder)+'" required>'+esc(current||'')+'</textarea></div>'+
+    '<div class="actions"><div class="row"><button type="button" class="outline" data-close>取消</button>'+
+    '<button class="primary" type="submit">发送</button></div></div></form>');
+  $('#tf').onsubmit=e=>{
+    e.preventDefault();
+    const v=e.target.v.value.trim();
+    if(!v) return;
+    closeModal();
+    if(v===current) return;                     // 没改动：不发
+    sendText(v);
+  };
+}
+function confirmVal(field){                   // 最新确认单里某字段的当前值（弹窗回显用）
+  const items=((S.confirmData||{}).groups||[]).flatMap(g=>g.items||[]);
+  const it=items.find(i=>i.field===field);
+  return it&&it.value!=null?String(it.value):'';
+}
+function confirmCatOptions(){                 // 确认单 category 项自带的全量两级联动（服务端附带）：快捷卡路径没经过类别卡也能直接弹窗
+  const it=((S.confirmData||{}).groups||[]).flatMap(g=>g.items||[]).find(i=>i.field==='category');
+  const o=it&&it.options;
+  return Array.isArray(o)&&o.length?o:null;
+}
+function editField(field){                     // 确认单上的「修改」
+  if(field==='category'){
+    const onPick=v=>{
+      sendGesture({type:'enum_pick', field:'category', value:v});   // 照片不作废：服务端只提示自查
+    };
+    const src=S.catGrouped&&S.catGrouped.length?S.catGrouped:confirmCatOptions();
+    if(src)
+      groupedPickModal('重选报修类别', src, onPick, '照片若与新类别不符可重新上传，对得上就保留', confirmVal('category'));
+    else if(S.catCache.length) pickModal('重选报修类别', S.catCache, onPick, '照片若与新类别不符可重新上传，对得上就保留', confirmVal('category'));
+    else sendText('报修类别改一下');            // 极老后端无附带也无缓存：让服务端重发全量类别卡
+  }else if(field==='photos'){
+    uploadFlow();                               // 重新调起上传：已传按 url 去重只补新增（口径：照片只补增不作废）
+  }else if(field==='phone'){
+    phoneModal(false);
+  }else if(field==='detail'){
+    textModal('修改故障描述', '现象 / 时间 / 影响范围，≤100 字', confirmVal('detail'));
+  }else if(field==='reporter'){
+    textModal('修改报修人', '替店员报修时可修改姓名', confirmVal('reporter'));
+  }else if(field==='sn'){
+    snModal();                               // v2：确认单上点序列号那行 = 同一个填写弹窗（标记过找不到也能补填）
+  }else{
+    toast('该字段请通过对话修改');
+  }
+}
+
+/* ---------- 事件绑定（消息流用委托，刷新恢复后依然有效） ---------- */
+document.addEventListener('click', e=>{
+  if(e.target.closest('[data-close]')){ closeModal(); return }
+  const b=e.target.closest('[data-act]');
+  if(!b || b.closest('.stale')) return;
+  switch(b.dataset.act){
+    case 'card':{
+      const wall=b.closest('.quickgrid');
+      if(wall) wall.querySelectorAll('button').forEach(x=>x.disabled=true);
+      b.classList.add('selected');
+      sendGesture({type:'card', card_id:b.dataset.id});
+      break}
+    case 'enumPick':{
+      const box=b.closest('.options');
+      if(box) box.querySelectorAll('button').forEach(x=>x.disabled=true);
+      b.classList.add('selected');
+      sendGesture({type:'enum_pick', field:b.dataset.field, value:b.dataset.value});   // 类别点选不作废照片
+      break}
+    case 'segPick':{
+      const box=b.closest('.seg,.syms,.fxb');   // v2：常见现象卡 / 排查卡也走 seg_pick，点了整组禁用
+      if(box) box.querySelectorAll('button').forEach(x=>x.disabled=true);
+      b.classList.add('selected');
+      sendGesture({type:'seg_pick', field:b.dataset.field, value:b.dataset.value});
+      break}
+    case 'photos': uploadFlow(); break;
+    case 'phoneDefault':{
+      b.parentElement.querySelectorAll('button').forEach(x=>x.disabled=true);
+      sendGesture({type:'phone', use_default:true});
+      break}
+    case 'phoneEdit': phoneModal(S.phoneCardOpen); break;
+    case 'ctxPhone':  phoneModal(false); break;
+    case 'edit': editField(b.dataset.field); break;
+    case 'snFill': snModal(); break;                                   // v2 序列号卡
+    case 'snNone': sendGesture({type:'sn', missing:true}); break;
+    case 'snHow':  snGuideModal(null, false, 'card'); break;
+    case 'snTab':  snGuideModal(b.dataset.dev); break;                 // 只看不改类别
+    case 'snZoom': snZoomModal(b.dataset.src, b.dataset.dev); break;
+    case 'snGuideBack': snGuideModal(b.dataset.dev); break;
+    /* ---- v2.1 表单录入页 ---- */
+    case 'aiEntry':       enterChatFromForm(); break;
+    case 'formCatHint':   selfRepairModal(); break;
+    case 'formCatPick':   formCatPick(); break;
+    case 'formSnHow':     snGuideModal(null, false, 'form'); break;
+    case 'formSnMissing': F.snMissing=!F.snMissing; if(F.snMissing) F.sn=''; renderForm(); break;
+    case 'formPhotoAdd':  F.pickOpen=!F.pickOpen; renderFormThumbs(); break;
+    case 'formPhotoPick':{
+      const sp=SAMPLES.find(x=>x.url===b.dataset.url);
+      if(sp && !b.disabled && F.photos.length<5 && !F.photos.some(p=>p.url===sp.url)){
+        F.photos.push({name:sp.name,url:sp.url}); if(F.photos.length>=5) F.pickOpen=false; renderFormThumbs();
+      }
+      break}
+    case 'formPhotoDel':  F.photos.splice(+b.dataset.i,1); renderFormThumbs(); break;
+    case 'formAgain':     resetFormState(); renderForm(); break;
+    case 'resumeYes':{
+      S.resumePending=false;
+      renderMessages(S._resumeMsgs||[]);
+      inferApply(S._resumeMsgs||[]);
+      extractPhotos(S._resumeMsgs||[]);
+      break}
+    case 'resumeNo':{
+      S.resumePending=false;
+      createSession(S.storeNo, true).catch(e=>{ toast(e.message); offlineScreen() });
+      break}
+    case 'viewOrder':{
+      if(typeof CONFIG.onViewRecords === 'function') CONFIG.onViewRecords(S.orderNo||'');
+      else toast('跳转「报修记录」页（单号 '+(S.orderNo||'')+'）');
+      break}
+    case 'again':{                                  // 再修一单：单请求放弃+重开（旧单已终态也无害）
+      if(S.busy) return toast('请稍候…');
+      createSession(S.storeNo, true).catch(e=>{ toast(e.message); offlineScreen() });
+      break}
+    case 'reenter':{                                // 已退出态重新进入
+      if(S.busy) return toast('请稍候…');
+      createSession(S.storeNo).catch(e=>{ toast(e.message); offlineScreen() });
+      break}
+    case 'retry': boot(); break;
+    case 'exitKeep':    closeModal(); exitChat('keep'); break;
+    case 'exitAbandon': closeModal(); exitChat('abandon'); break;
+  }
+});
+
+function submitInput(){
+  const v=$('#input').value.trim();
+  if(!v) return;
+  $('#input').value='';
+  sendText(v);
+}
+$('#sendBtn').addEventListener('click', submitInput);
+$('#input').addEventListener('keydown', e=>{
+  if(e.key==='Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); submitInput() }
+});
+$('#submitBar').addEventListener('click', doSubmit);
+$('#backBtn').addEventListener('click', ()=>{
+  if(!S.sid || S.state==='done' || S.state==='exited') return leaveChat(S.state==='done'?'done':undefined);
+  exitModal();
+});
+
+/* =====================================================================
+ * 演示版增量（正式版无此段）：演示身份 / 重新演练 / 商铺切换 / IP配置 / 样例照片
+ * ===================================================================== */
+LS_KEY = 'rp_demo_v2';                       // 与正式版本地缓存隔离
+/* ---------- 演示身份：优先级 URL 参数 > 本机记忆 > 默认 leader001；测试环境用它查 base-shop 员工档案 ---------- */
+const LS_UID_KEY = 'rp_demo_uid';
+try{ if(!CONFIG.uid) CONFIG.uid = localStorage.getItem(LS_UID_KEY) || 'leader001' }catch(_){}
+CONFIG.storeNo = CONFIG.storeNo || '31072';
+S.storeNo = CONFIG.storeNo;
+CONFIG.photoNote = '演示环境从内置样例选择；真实环境调起相机/相册并上传明道云';
+CONFIG.fineNote = '演示环境（X-Uid: '+CONFIG.uid+'）';
+
+/* ---------- 后端状态点（api 包装） ---------- */
+function setDot(st){ $('#dot').className = 'dot '+st }
+const _api = api;
+api = async function(path, method='GET', body=null){
+  try{ const r = await _api(path, method, body); setDot('ok'); return r }
+  catch(e){ if(e.code===-1) setDot('down'); throw e }
+};
+
+/* ---------- 环境/IP 配置：默认测试网关；可切线上网关/本地/本地代理/自由填；localStorage 记忆，改后自动重连 ----------
+ * 测试网关 / 线上网关 = dev / 生产公共网关直连（各需对应环境的网关 token；网关注入真实 X-Uid，本地 uid 输入无效）
+ * 线上网关走生产，提交即真实建单：切入时二次确认，页面标红（body.prod），token 与测试环境分开记
+ * 本地 = 本机 uvicorn 8000；本地代理 = scripts/test_env_proxy.py（监听 18090） */
+const LS_API_KEY = 'rp_demo_api';
+const normalizeBase = v => {
+  v = (v||'').trim().replace(/\/+$/,'') || GW_BASE;
+  if(!/^https?:\/\//.test(v)) v = 'http://'+v;
+  return [GW_BASE, GW_PROD_BASE].find(g => g.replace(/^https?:\/\//,'') === v.replace(/^https?:\/\//,'')) || v;   // 手输网关域名（会补成 http）归回正式地址
+};
+const curBase = () => API_BASE.replace(/\/agent\/repair\/v1$/,'');
+(function(){
+  let saved=''; try{ saved = localStorage.getItem(LS_API_KEY)||'' }catch(_){}
+  if(saved) applyApiBase(saved);
+  syncEnvSel();
+  syncGwUI();
+})();
+function applyApiBase(v){
+  v = normalizeBase(v);
+  API_BASE = v + '/agent/repair/v1';
+  try{ localStorage.setItem(LS_API_KEY, v) }catch(_){}
+}
+function syncGwUI(){
+  const gw = isGateway(), prod = isProd();
+  $('#gwRow').style.display = gw ? 'flex' : 'none';
+  $('#uidInput').disabled = gw;               // 网关模式身份由 token 决定
+  $('#gwToken').value = gw ? gwToken() : '';
+  $('#gwToken').placeholder = prod ? '线上网关登录 token（粘贴后回车）' : '网关登录 token（粘贴后回车）';
+  $('#gwToken').title = prod ? 'HotShop 线上登录 token（JWT）；只存本机浏览器，与测试网关 token 分开；提交即真实建单'
+                             : 'HotShop dev 登录 token（JWT）；只存本机浏览器，网关据此注入真实 X-Uid';
+  document.body.classList.toggle('prod', prod);
+  CONFIG.fineNote = prod ? '线上环境，提交即真实建单' : '演示环境（X-Uid: '+CONFIG.uid+'）';
+  $('#fineprint').textContent = 'AI 生成内容请核对后提交 · ' + CONFIG.fineNote;
+  $('#formFine').textContent = '提交后由 Agent 服务建单 · ' + CONFIG.fineNote;   // v2.1
+}
+function syncEnvSel(){                        // 下拉框/地址框跟随当前后端：选项里没有就显示「自定义…」
+  const b = curBase(), sel = $('#envSel');
+  sel.value = [...sel.options].some(o=>o.value===b && o.value!=='custom') ? b : 'custom';
+  $('#apiHost').value = b.replace(/^https?:\/\//,'');
+}
+function reconnectApi(v){
+  if(S.busy) return toast('请稍候…');
+  applyApiBase(v);
+  syncGwUI();
+  try{ localStorage.removeItem(LS_KEY) }catch(_){}
+  boot();
+}
+/* 从非线上切到线上：先确认，不确认控件退回当前环境 */
+const enteringProd = v => gwEnvOf(v)==='prod' && !isProd();
+const confirmProd = () => confirm('切到「线上网关」：走生产环境，提交即真实建单并可能触发派单。确认切换？');
+$('#apiHost').addEventListener('change', e=>{
+  const v = normalizeBase(e.target.value);
+  if(enteringProd(v) && !confirmProd()){ syncEnvSel(); return }
+  reconnectApi(v);
+  syncEnvSel();
+});
+$('#envSel').addEventListener('change', e=>{
+  const v = e.target.value;
+  if(v==='custom'){ $('#apiHost').focus(); return }
+  if(enteringProd(v) && !confirmProd()){ syncEnvSel(); return }
+  $('#apiHost').value = v.replace(/^https?:\/\//,'');
+  if(gwEnvOf(v) && !GW_TOKENS[gwEnvOf(v)]){   // 网关模式没 token 连了也是 401：先拦住
+    applyApiBase(v); syncGwUI();
+    toast('先粘贴'+(gwEnvOf(v)==='prod'?'线上':'测试')+'环境网关登录 token（粘贴后回车生效）');
+    $('#gwToken').focus();
+    return
+  }
+  reconnectApi(v);
+});
+/* ---------- 网关 token：粘贴回车即按当前环境（测试/线上）分别存本机并重连 ---------- */
+$('#gwToken').addEventListener('change', e=>{
+  const env = gwEnvOf(API_BASE) || 'dev';
+  GW_TOKENS[env] = (e.target.value||'').trim();
+  try{ GW_TOKENS[env] ? localStorage.setItem(LS_GW_KEYS[env], GW_TOKENS[env]) : localStorage.removeItem(LS_GW_KEYS[env]) }catch(_){}
+  e.target.value = GW_TOKENS[env];
+  if(!isGateway() || S.busy) return;
+  try{ localStorage.removeItem(LS_KEY) }catch(_){}
+  boot();
+});
+/* ---------- X-Uid 可编辑（直连模式）：改后清会话缓存重连（会话归属校验 owner=uid） ---------- */
+$('#uidInput').value = CONFIG.uid;
+$('#uidInput').addEventListener('change', e=>{
+  const v = (e.target.value||'').trim() || 'leader001';
+  e.target.value = v;
+  if(S.busy){ e.target.blur(); return toast('请稍候…') }
+  CONFIG.uid = v;
+  CONFIG.fineNote = '演示环境（X-Uid: '+v+'）';
+  try{ localStorage.setItem(LS_UID_KEY, v); localStorage.removeItem(LS_KEY) }catch(_){}
+  boot();
+});
+
+/* ---------- 重新演练：restart=true 由服务端清活跃索引+放弃旧会话后重开新单 ---------- */
+$('#resetBtn').addEventListener('click', async ()=>{
+  if(S.busy) return toast('请稍候…');
+  try{ localStorage.removeItem(LS_KEY) }catch(_){}
+  try{
+    await createSession($('#storeSel').value || S.storeNo, true);
+    CHAT_STALE=false; resetFormState(); if(MODE==='form') renderForm();   // v2.1：表单录入页一起清空
+    toast('已重新演练');
+  }catch(e){ toast(e.message); offlineScreen() }
+});
+
+/* ---------- 商铺切换：换店开新会话（跨店互不恢复）；切回原店可恢复该店现场 ----------
+ * 「自定义门店编码」：测试环境验证用真实门店（base-shop dev 库要查得到，查无则 status_bar 报「门店不存在」类提示） */
+function setStoreOption(sn){
+  const sel=$('#storeSel');
+  if(![...sel.options].some(o=>o.value===sn)){
+    const opt=document.createElement('option'); opt.value=sn; opt.textContent=sn+' · 自定义';
+    sel.insertBefore(opt, sel.querySelector('option[value="__custom__"]'));
+  }
+  sel.value = sn;
+}
+$('#storeSel').addEventListener('change', async e=>{
+  let sn = e.target.value;
+  if(sn==='__custom__'){
+    sn = (prompt('输入门店编码（测试环境须为 base-shop dev 库真实存在的编码）', S.storeNo)||'').trim();
+    if(!/^\d{3,}$/.test(sn)){ setStoreOption(S.storeNo||'31072'); return toast('门店编码无效') }
+    setStoreOption(sn);
+  }
+  if(sn===S.storeNo && S.sid) return;
+  if(S.busy){ setStoreOption(S.storeNo); return toast('请稍候…') }
+  S.storeNo = sn;
+  try{
+    await createSession(sn);
+    toast('已切换门店：'+sn);
+  }catch(err){
+    if(err.code===40401) await rebuild('会话已过期，已自动重新开始');
+    else { toast(err.message); offlineScreen() }
+  }
+});
+
+/* ---------- 样例照片选择器（模拟相机/相册 → 明道云直传的 uploadPhotos 钩子） ---------- */
+const SAMPLES = [
+  {name:'冷柜故障现场.jpg', url:'https://demo.hotmaxx.cn/repairs/sample-fridge.jpg'},
+  {name:'设备铭牌.jpg',     url:'https://demo.hotmaxx.cn/repairs/sample-nameplate.jpg'},
+  {name:'下架鲜奶照片.jpg', url:'https://demo.hotmaxx.cn/repairs/sample-milk.jpg'}
+];
+Object.assign(SAMPLE_SVG, {
+ 'https://demo.hotmaxx.cn/repairs/sample-fridge.jpg':
+  '<svg viewBox="0 0 120 78" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="78" fill="#dfeaf5"/><rect x="28" y="9" width="46" height="60" rx="4" fill="#f6fafd" stroke="#b9c9da"/><line x1="28" y1="33" x2="74" y2="33" stroke="#b9c9da"/><circle cx="68" cy="21" r="2.4" fill="#8fa6bd"/><circle cx="68" cy="47" r="2.4" fill="#8fa6bd"/><text x="86" y="30" font-size="15" fill="#5b8ac2">❄</text><text x="84" y="50" font-size="10" fill="#c0392b">15℃</text><rect x="8" y="57" width="14" height="12" rx="2" fill="#eef3f9" stroke="#c9d6e2"/></svg>',
+ 'https://demo.hotmaxx.cn/repairs/sample-nameplate.jpg':
+  '<svg viewBox="0 0 120 78" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="78" fill="#ece9e2"/><rect x="18" y="16" width="84" height="46" rx="4" fill="#f7f5f1" stroke="#c9c3b6"/><circle cx="24" cy="22" r="2" fill="#b3ac9c"/><circle cx="96" cy="22" r="2" fill="#b3ac9c"/><circle cx="24" cy="56" r="2" fill="#b3ac9c"/><circle cx="96" cy="56" r="2" fill="#b3ac9c"/><rect x="32" y="28" width="52" height="5" rx="2" fill="#b9b2a3"/><rect x="32" y="38" width="38" height="4" rx="2" fill="#cfc9bb"/><rect x="32" y="47" width="44" height="4" rx="2" fill="#cfc9bb"/></svg>',
+ 'https://demo.hotmaxx.cn/repairs/sample-milk.jpg':
+  '<svg viewBox="0 0 120 78" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="78" fill="#f2ede4"/><rect x="0" y="58" width="120" height="5" fill="#d9cdb8"/><rect x="16" y="26" width="22" height="32" rx="2" fill="#fdfdfb" stroke="#d5cbb8"/><rect x="20" y="22" width="14" height="6" rx="1" fill="#7fb2e5"/><rect x="46" y="30" width="22" height="28" rx="2" fill="#fdfdfb" stroke="#d5cbb8"/><rect x="50" y="26" width="14" height="6" rx="1" fill="#7fb2e5"/><rect x="76" y="26" width="22" height="32" rx="2" fill="#fdfdfb" stroke="#d5cbb8"/><rect x="80" y="22" width="14" height="6" rx="1" fill="#7fb2e5"/><rect x="26" y="8" width="42" height="12" rx="3" fill="#e5484d"/><text x="31" y="17" font-size="8" fill="#fff">已下架</text></svg>'
+});
+let sheetSel = new Set(), sheetResolve = null;
+CONFIG.uploadPhotos = () => new Promise(res=>{ sheetResolve=res; renderSheet(); $('#sheet').classList.add('on') });
+function closeSheet(v){
+  $('#sheet').classList.remove('on'); sheetSel.clear();
+  const r=sheetResolve; sheetResolve=null; if(r) r(v||[]);
+}
+function renderSheet(){
+  const remain = Math.max(5-S.sentUrls.size, 0);
+  $('#phGrid').innerHTML = SAMPLES.map(s=>{
+    const used=S.sentUrls.has(s.url), sel=sheetSel.has(s.url);
+    return '<button class="ph-item'+(used?' used':(sel?' sel':''))+'"'+(used?' disabled ':'')+
+           ' data-url="'+esc(s.url)+'">'+(SAMPLE_SVG[s.url]||'')+
+           '<span class="nm">'+esc(s.name)+(used?'（已上传）':'')+'</span></button>';
+  }).join('');
+  const n=[...sheetSel].filter(u=>!S.sentUrls.has(u)).length;
+  $('#sheetSend').disabled=!n;
+  $('#sheetSend').textContent=n?('发送 '+n+' 张照片'):'发送照片';
+  $('#sheet').querySelector('.sub').textContent='还可上传 '+remain+' 张（单会话 ≤5，按地址去重；真实环境为相机/相册+明道云直传）';
+}
+$('#sheetCancel').addEventListener('click', ()=>closeSheet([]));
+$('#sheetSend').addEventListener('click', ()=>{
+  const add = SAMPLES.filter(s=>sheetSel.has(s.url) && !S.sentUrls.has(s.url))
+                     .map(s=>({name:s.name, url:s.url}));
+  closeSheet(add);                            // uploadFlow 统一负责去重/上限/回发
+});
+$('#phGrid').addEventListener('click', e=>{
+  const it=e.target.closest('.ph-item');
+  if(!it || it.disabled) return;
+  const u=it.dataset.url;
+  if(S.sentUrls.has(u)) return;
+  if(sheetSel.has(u)) sheetSel.delete(u);
+  else{
+    const picked=[...sheetSel].filter(x=>!S.sentUrls.has(x)).length;
+    if(S.sentUrls.size+picked>=5) return toast('最多 5 张');
+    sheetSel.add(u);
+  }
+  renderSheet();
+});
+
+/* ---------- 侧栏台词一键填入 ---------- */
+document.addEventListener('click', e=>{
+  const s=e.target.closest('.say'); if(!s) return;
+  if(S.state==='done') return toast('本单已提交，点「＋ 再修一单」继续');
+  $('#input').value = s.dataset.fill||'';
+  $('#input').focus();
+  toast('已填入台词，可直接发送');
+});
+
+/* =====================================================================
+ * 演示版 v2.1 增量（2026-12-04）：AI 对话 / 表单录入 切换 + 表单录入页
+ * 页面照线上表单页：门店名称 / 报修类别（找不到？）/ 选到 IT 类别多出「设备序列号」（? 怎么找 / 找不到）/ 报修人员 / 报修日期 / 描述 / 照片 / 电话。
+ * 提交 = 本页另起一个会话（restart，不接对话里没报完的那单），按对话议程把表单值依次发给 Agent 建单；线上表单走 shopApp，落同一张明道云表。
+ * ===================================================================== */
+let MODE='chat', CHAT_STALE=false;      // CHAT_STALE：表单提交把对话那个会话 restart 掉了，回对话前要重开
+const F={cat:'',sn:'',snMissing:false,desc:'',phone:'',photos:[],pickOpen:false,busy:false,done:false,result:null};
+const IT_FALLBACK=['IT设备 - 电脑','IT设备 - 手机','IT设备 - 显示器'];
+let formToastTimer;
+function formToast(t){ const e=$('#formToast'); e.textContent=t; e.style.display='block'; clearTimeout(formToastTimer); formToastTimer=setTimeout(()=>e.style.display='none',2800) }
+function resetFormState(){
+  Object.assign(F,{cat:'',sn:'',snMissing:false,desc:'',phone:'',photos:[],pickOpen:false,busy:false,done:false,result:null});
+  $('#formErr').textContent='';
+}
+function isFormIt(){                                      // 和 shopApp / Agent 一样：类别落在 IT 设备大类下才是 IT 单（忽略大小写）
+  if(!F.cat) return false;
+  const ks=(S.meta&&S.meta.it_categories&&S.meta.it_categories.length)?S.meta.it_categories:IT_FALLBACK;
+  return ks.some(k=>String(k).toLowerCase()===F.cat.toLowerCase());
+}
+function formDevice(){ return isFormIt()?F.cat.split(' - ').pop():'' }
+function formToday(){ const d=new Date(); return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate() }
+function formBadge(){ $('#formBadge').textContent = F.busy?'建单中…' : F.done?'已提交 ✓' : S.state==='offline'?'未连接' : '待填写' }
+function setMode(m){
+  MODE=m;
+  $('#chatApp').hidden=(m!=='chat'); $('#formApp').hidden=(m!=='form');
+  document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on', b.dataset.mode===m));
+  if(m==='form'){ ensureMeta(); renderForm() }
+}
+function enterChatFromForm(){                             // 表单页顶部「AI 智能填报」入口 / 左栏切回对话
+  if(S.busy) return formToast('请稍候…');
+  setMode('chat');
+  if(CHAT_STALE || S.state==='exited' || !S.sid){
+    CHAT_STALE=false;
+    createSession(S.storeNo).catch(e=>{ toast(e.message); offlineScreen() });   // 同入口新建：有草稿会先问「继续上次报修？」
+  } else if(S.state==='offline'){ boot() }
+}
+function renderFormThumbs(){
+  const box=$('#formThumbs'), pick=$('#formPick'); if(!box) return;
+  const has=u=>F.photos.some(p=>p.url===u);
+  box.innerHTML=F.photos.map((p,i)=>'<div class="phototile">'+(SAMPLE_SVG[p.url]||'<span>'+esc(p.name)+'</span>')+'<button type="button" aria-label="移除照片" data-act="formPhotoDel" data-i="'+i+'">×</button></div>').join('')+
+    (F.photos.length<5?'<button type="button" class="plus'+(F.pickOpen?' on':'')+'" data-act="formPhotoAdd" aria-label="添加现场照片">＋</button>':'');
+  if(pick){
+    pick.hidden=!F.pickOpen;
+    pick.innerHTML=SAMPLES.map(s=>'<button type="button" class="'+(has(s.url)?'sel':'')+'" data-act="formPhotoPick" data-url="'+esc(s.url)+'"'+(has(s.url)?' disabled':'')+'>'+
+      (SAMPLE_SVG[s.url]||'')+'<span class="nm">'+esc(s.name)+'</span></button>').join('');
+  }
+}
+function formResultHtml(){
+  const d=F.result||{}, no=d.order_no||S.orderNo||'', it=isFormIt(), st=String(d.status||'');
+  return '<div class="success"><div class="success-icon">✓</div><h3>报修提交成功</h3>'+
+    '<div class="number">报修单号<br><strong class="'+(no.length>18?'long':'')+'">'+esc(no)+'</strong></div>'+
+    (st.length<=8?'<span class="pill doing">'+esc(st||(it?'审核中':'已提交'))+'</span>':'<p style="margin-top:8px;font-size:12px;color:#8f8f8f">'+esc(st)+'</p>')+
+    (it?'<p style="margin-top:10px;font-size:12px;color:#8f8f8f">设备序列号：'+esc(F.snMissing?'未登记（待运维核对）':F.sn.trim())+'</p>':'')+
+    '<p style="margin-top:8px;font-size:12px;color:#8f8f8f">'+esc(d.tip||'可在报修记录查看处理进度')+'</p>'+
+    '<div class="actions" style="justify-content:center"><button type="button" class="primary" data-act="viewOrder">📋 查看报修记录</button>'+
+    '<button type="button" class="outline" data-act="formAgain" style="margin-left:8px">＋ 再报一单</button></div></div>';
+}
+function renderForm(){
+  if(MODE!=='form') return;
+  if(F.done){ $('#formBody').innerHTML=formResultHtml(); formBadge(); return }
+  const ctx=S.ctx||{}, it=isFormIt(), catTxt=F.cat?F.cat.replace(' - ',' › '):'';
+  $('#formErr').textContent='';
+  $('#formBody').innerHTML=
+    '<button type="button" class="ai-entry" data-act="aiEntry"><span class="ic">✦</span><span><b>AI 智能填报</b><small>描述故障，核对后提交</small></span><span class="go">去填报 ›</span></button>'+
+    '<div class="sheetcard"><h2>基础信息</h2>'+
+    '<div class="frow"><label>门店名称</label><span class="fval">'+esc(ctx.store||CONFIG.storeName||((S.storeNo||'')+' 门店'))+'</span></div>'+
+    '<div class="frow catrow"><label class="req">报修类别</label><button type="button" class="textbtn cathintbtn" data-act="formCatHint">找不到？</button>'+
+      '<button type="button" class="pickvalue'+(catTxt?'':' empty')+'" data-act="formCatPick">'+esc(catTxt||'请选择')+' <span aria-hidden="true">›</span></button></div>'+
+    (it?'<div class="frow snrow"><label class="req">设备序列号</label><button type="button" class="snhelp" data-act="formSnHow" aria-label="怎么找设备序列号">?</button>'+
+      (F.snMissing?'<span class="fval">已标记找不到，运维协助核对</span>'
+        :'<input class="plaininput" id="formSn" aria-label="设备序列号" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="请填写设备序列号" value="'+esc(F.sn)+'">')+
+      '<button type="button" class="textbtn" data-act="formSnMissing">'+(F.snMissing?'取消标记':'找不到')+'</button></div>':'')+
+    '<div class="frow"><label>报修人员</label><span class="fval">'+esc(ctx.reporter||'（连接后带出）')+'</span></div>'+
+    '<div class="frow"><label>报修日期</label><span class="fval">'+formToday()+'</span></div>'+
+    '<div class="field describe"><label class="req" for="formDesc">描述具体故障</label><div class="writing"><textarea id="formDesc" maxlength="100" placeholder="请描述故障现象、发生时间、影响范围等…">'+esc(F.desc)+'</textarea>'+
+      '<div class="counter"><span id="formCount">'+F.desc.length+'</span>/100</div></div></div>'+
+    '<div class="field photoField"><label class="req">现场照片(3MB以内)</label><div class="thumbset" id="formThumbs"></div><div class="formpick" id="formPick" hidden></div></div>'+
+    '<div class="frow"><label class="req">联系电话</label><input class="plaininput" id="formPhone" type="tel" inputmode="numeric" maxlength="11" aria-label="联系电话" autocomplete="off" placeholder="'+
+      esc(ctx.phone_masked?('本人号码 '+ctx.phone_masked+'，不改就用它'):'请填写')+'" value="'+esc(F.phone)+'"></div>'+
+    '</div>';
+  renderFormThumbs();
+  const sn=$('#formSn'); if(sn) sn.oninput=e=>{F.sn=e.target.value};               // 输入只存值不重绘（重绘会丢焦点）
+  $('#formDesc').oninput=e=>{F.desc=e.target.value; $('#formCount').textContent=e.target.value.length};
+  $('#formPhone').oninput=e=>{F.phone=e.target.value.replace(/\D/g,''); e.target.value=F.phone};
+  formBadge();
+}
+async function formCatPick(){                              // 两级联动：和对话里的类别卡同一份字典（服务端 meta.categories，门店自修的项不在内）；meta 没回来先等它
+  await ensureMeta();
+  const groups=(S.meta&&S.meta.categories&&S.meta.categories.length)?S.meta.categories:(S.catGrouped&&S.catGrouped.length?S.catGrouped:null);
+  if(!groups){ formToast('类别清单没取到，请确认后端已连接'); return }
+  groupedPickModal('报修类别', groups, v=>{ F.cat=v; if(!isFormIt()){F.sn='';F.snMissing=false} renderForm() }, undefined, F.cat);
+}
+async function selfRepairModal(){                          // 「找不到？」：门店自修清单（文案和清单来自 meta.self_repair，与对话同一份）；meta 没回来先等它
+  const m=await ensureMeta(), sr=(m&&m.self_repair)||{}, labels=sr.labels||[];
+  if(!labels.length){ formToast('清单没取到，请确认后端已连接'); return }
+  openModal('<p class="srp">'+esc(sr.text||'')+'</p><ul class="srlist">'+labels.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>'+
+    '<div class="actions"><button type="button" class="primary" data-close style="width:100%">知道了</button></div>');
+}
+function formMissing(){                                   // 校验顺序同线上表单：类别 → IT 序列号 → 描述 → 照片 → 电话
+  if(!F.cat) return '报修类别';
+  if(isFormIt() && !F.snMissing && !/^[A-Za-z0-9-]{6,40}$/.test(F.sn.trim()))
+    return F.sn.trim()?'设备序列号格式不对（6–40 位字母、数字或连字符）':'设备序列号（填写，或点「找不到」）';
+  if(!F.desc.trim()) return '描述具体故障';
+  if(!F.photos.length) return '现场照片（至少一张）';
+  if(F.phone) return /^1[3-9]\d{9}$/.test(F.phone)?'':'有效的 11 位联系电话';
+  return (S.ctx&&S.ctx.phone_masked)?'':'联系电话';        // 没填 = 用本人号码；本人号码也没带出就得填
+}
+async function submitForm(){
+  if(F.busy) return formToast('请稍候，正在提交…');
+  if(isGateway() && !gwToken()){ $('#formErr').textContent='网关模式：请先在左侧面板粘贴网关登录 token'; return }
+  const miss=formMissing();
+  if(miss){ $('#formErr').textContent='请补充'+miss; $('#formBody').scrollTop=0; return }
+  const it=isFormIt();
+  F.busy=true; formBadge(); const sb=$('#formSubmit'); sb.disabled=true; sb.textContent='提交中…';
+  let sid='', ok=false;
+  try{
+    // ① 另起一个会话承载这张表单（restart=true：不接上对话里没报完的那单）
+    const s=await api('/sessions','POST',{store_no:S.storeNo, restart:true}); sid=s.session_id;
+    const send=body=>api('/sessions/'+sid+'/messages','POST',body);
+    // ② 按对话议程把表单值依次发进去：故障情况（打字路径，服务端抽取）→ 类别 → 照片 → 序列号（仅 IT）→ 电话
+    let r=await send({type:'text', content:F.desc.trim()});
+    if(r.state!=='confirm') r=await send({type:'enum_pick', field:'category', value:F.cat});
+    if(r.state!=='confirm') r=await send({type:'upload_done', attachments:F.photos.map(p=>({name:p.name,url:p.url}))});
+    if(it && r.state!=='confirm') r=await send(F.snMissing?{type:'sn', missing:true}:{type:'sn', sn:F.sn.trim()});
+    if(r.state!=='confirm') r=await send(F.phone?{type:'phone', phone:F.phone}:{type:'phone', use_default:true});
+    // ③ 到确认态、且表单里写的故障描述确实登记上了才提交（描述是服务端从那句话里抽的：模型没抽到/降级时会落空，
+    //    非 IT 单落空会被系统默认描述顶掉——那就不是门店填的内容，宁可不出单）
+    if(r.state!=='confirm') throw {code:0, message:'信息没集齐，没能提交（停在「'+(FOCUS_LABEL[r.focus]||r.focus||r.state)+'」），请到 AI 对话里核对'};
+    const c0=((await api('/sessions/'+sid,'POST')).collected)||{};
+    const detail=String(typeof c0.detail==='string'?c0.detail:(c0.detail&&c0.detail.value)||'').trim();
+    if(!detail || /详见现场照片/.test(detail)) throw {code:0, message:'故障描述没能登记上（服务端没按原话记录），这一单没有提交；请到 AI 对话里报，或稍后重试'};
+    const res=await api('/sessions/'+sid+'/submit','POST'); ok=true;
+    const full=await api('/sessions/'+sid,'POST').catch(()=>null);   // 拉结果卡：状态文字、提示语和对话里那张一致
+    const rm=[...(full&&full.messages||[])].reverse().find(m=>m.type==='result');
+    F.done=true; F.result=Object.assign({}, res, (rm&&rm.data)||{});
+    S.orderNo=F.result.order_no||'';
+    try{ localStorage.removeItem(LS_KEY) }catch(_){}       // 对话里那个会话已被 restart 放弃：别再恢复它
+    CHAT_STALE=true;
+    renderForm(); $('#formBody').scrollTop=0;
+    formToast('已提交：'+(S.orderNo||''));
+  }catch(e){
+    $('#formErr').textContent=(e&&e.message)||'提交失败，请重试';
+    if(sid && !ok){ CHAT_STALE=true; try{ await api('/sessions/'+sid+'/exit','POST',{mode:'abandon'}) }catch(_){} }   // 半截会话别留成"未完成的报修"
+  }finally{
+    F.busy=false; sb.disabled=false; sb.textContent='提交'; formBadge();
+  }
+}
+$('#modeSeg').addEventListener('click', e=>{
+  const b=e.target.closest('button[data-mode]'); if(!b || b.dataset.mode===MODE) return;
+  if(b.dataset.mode==='form'){ if(F.busy) return formToast('请稍候，正在提交…'); setMode('form') }
+  else enterChatFromForm();
+});
+$('#formSubmit').addEventListener('click', submitForm);
+$('#formBackBtn').addEventListener('click', ()=>formToast('线上是回 App「服务助手」首页，演示版没有这一页'));
+
+/* ---------- 入口（正式版与演示版共用） ---------- */
+if(CONFIG.fineNote) $('#fineprint').textContent='AI 生成内容请核对后提交 · '+CONFIG.fineNote;
+if(CONFIG.fineNote) $('#formFine').textContent='提交后由 Agent 服务建单 · '+CONFIG.fineNote;
+if(!S.storeNo){ configScreen() } else { boot() }
+</script>
+</body>
+</html>

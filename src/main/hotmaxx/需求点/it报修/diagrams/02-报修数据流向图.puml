@@ -46,23 +46,18 @@ if (哪个入口？) then (App 表单)
   end fork
   |shopApp（App 后端）|
   :返回提交成功;
-else (Agent AI 对话，待开发)
-  -[dotted]->
+else (Agent AI 对话)
   |Agent（AgentServerCenter）|
   :AI 对话建单，一单写两处;
-  -[dotted]->
   fork
-    -[dotted]->
     |明道云|
     :v3 直接新建报修单，同上分表
     回 rowId，再回查自动编号;
   fork again
-    -[dotted]->
     |落库系统（data-sync · base-shop-manager）|
     :base-shop-manager：本地库新增记录
     （状态文字 = 审核中）;
   end fork
-  -[dotted]->
   |Agent（AgentServerCenter）|
   :返回提交成功;
 endif
@@ -86,8 +81,7 @@ end note
 
 |落库系统（data-sync · base-shop-manager）|
 :data-sync：「状态字段变更」工作流触发，通用转发口原样转发
-base-shop-manager：回传接口按 rowId 改本地状态、存状态文字
-（回传接口待建）;
+base-shop-manager：回传接口按 rowId 改本地状态、存状态文字;
 
 |App（客户端）|
 :门店查报修记录 / 状态;

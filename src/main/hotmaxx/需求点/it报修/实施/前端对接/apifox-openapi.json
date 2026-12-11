@@ -1,0 +1,997 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AgentServerCenter · AI 填报",
+    "description": "LLM 负责识别与生成，程序负责流程，人负责确认。",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/agent/repair/v1/sessions": {
+      "post": {
+        "summary": "Create Session",
+        "operationId": "create_session_agent_repair_v1_sessions_post",
+        "parameters": [
+          {
+            "name": "X-Uid",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "X-Uid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionStart"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionCreated"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent/repair/v1/sessions/{sid}/messages": {
+      "post": {
+        "summary": "Send Message",
+        "operationId": "send_message_agent_repair_v1_sessions__sid__messages_post",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          },
+          {
+            "name": "X-Uid",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "X-Uid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncomingMsg"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoundResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent/repair/v1/sessions/{sid}": {
+      "get": {
+        "summary": "Get Session",
+        "operationId": "get_session_agent_repair_v1_sessions__sid__get",
+        "parameters": [
+          {
+            "name": "X-Uid",
+            "in": "header",
+            "required": true,
+            "description": "用户身份（网关/Java 转发层从认证结果注入；缺头 401/40101）",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "state: collecting | confirm | fallback | done（已出单，或已解决不报修的提前结束 closed）；collected: 已收集字段（声明 display 的只给显示形态，如电话掩码）；missing: 标记找不到的槽位；messages: 全量重放（含 role=user 回显）。新卡型：seg_card{field:detail,title,allow_other,options} / fix_card / sn_card；result 卡带 outcome=resolved 表示未建单。",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "collecting",
+                        "confirm",
+                        "fallback",
+                        "done"
+                      ]
+                    },
+                    "focus": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "当前待办槽位名（2026-12-03 新增 fix_result / sn）"
+                    },
+                    "collected": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "context": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "missing": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "被用户标记「找不到」的槽位名（如 [\"sn\"]），值为空所以不在 collected 里"
+                    },
+                    "messages": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/OutMessage"
+                      }
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "focus",
+                    "collected",
+                    "context",
+                    "missing",
+                    "messages"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "GET/POST 同义：公网网关通配按「地址+平台」索引，同地址 GET/POST 登记会互斥，App 侧统一用 POST 查会话；本地/内网直连用 GET 亦可。返回 state/focus/collected/context/messages（消息含用户回显，刷新/断线重连对齐用）。"
+      },
+      "post": {
+        "summary": "Get Session（GET/POST 同义，App 走这个）",
+        "operationId": "get_session_agent_repair_v1_sessions__sid__post",
+        "description": "GET/POST 同义：公网网关通配按「地址+平台」索引，同地址 GET/POST 登记会互斥，App 侧统一用 POST 查会话；本地/内网直连用 GET 亦可。返回 state/focus/collected/context/messages（消息含用户回显，刷新/断线重连对齐用）。",
+        "parameters": [
+          {
+            "name": "X-Uid",
+            "in": "header",
+            "required": true,
+            "description": "(POST 同义入口) 用户身份（网关/Java 转发层从认证结果注入；缺头 401/40101）",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "state: collecting | confirm | fallback | done（已出单，或已解决不报修的提前结束 closed）；collected: 已收集字段（声明 display 的只给显示形态，如电话掩码）；missing: 标记找不到的槽位；messages: 全量重放（含 role=user 回显）。新卡型：seg_card{field:detail,title,allow_other,options} / fix_card / sn_card；result 卡带 outcome=resolved 表示未建单。",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "collecting",
+                        "confirm",
+                        "fallback",
+                        "done"
+                      ]
+                    },
+                    "focus": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "当前待办槽位名（2026-12-03 新增 fix_result / sn）"
+                    },
+                    "collected": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "context": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "missing": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "被用户标记「找不到」的槽位名（如 [\"sn\"]），值为空所以不在 collected 里"
+                    },
+                    "messages": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/OutMessage"
+                      }
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "focus",
+                    "collected",
+                    "context",
+                    "missing",
+                    "messages"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent/repair/v1/sessions/{sid}/submit": {
+      "post": {
+        "summary": "Submit",
+        "operationId": "submit_agent_repair_v1_sessions__sid__submit_post",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          },
+          {
+            "name": "X-Uid",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "X-Uid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmitResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent/repair/v1/sessions/{sid}/exit": {
+      "post": {
+        "summary": "Exit Session",
+        "operationId": "exit_session_agent_repair_v1_sessions__sid__exit_post",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          },
+          {
+            "name": "X-Uid",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "X-Uid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/healthz": {
+      "get": {
+        "summary": "Healthz",
+        "description": "liveness：进程活着就应答。",
+        "operationId": "healthz_healthz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Healthz Healthz Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/readyz": {
+      "get": {
+        "summary": "Readyz",
+        "description": "readiness：依赖齐了才 200（memory 模式恒就绪；redis 模式查 Redis）。",
+        "operationId": "readyz_readyz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent/repair/v1/meta": {
+      "get": {
+        "summary": "只读配置（IT 带出 / 门店自修弹层 / 序列号怎么找 / 常见现象）",
+        "description": "GET/POST 同义（网关 GET/POST 登记互斥，App 走 POST）。身份闸门同五接口：X-Uid 必填。",
+        "operationId": "get_meta_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "只读配置（表单页用），配置只在技能包维护一份：\nit_categories 三个 IT 类别拍平值；self_repair 门店自修清单叫法 + 弹层说明句；sn_guide 每种设备的位置提示/两步文案/示意图与实拍图 URL（空串=只显示文字）/找不到提示；symptoms 每种设备的常见现象",
+                  "properties": {
+                    "it_categories": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "example": [
+                        "IT设备 - 电脑",
+                        "IT设备 - 手机",
+                        "IT设备 - 显示器"
+                      ]
+                    },
+                    "self_repair": {
+                      "type": "object",
+                      "properties": {
+                        "labels": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "sn_guide": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                          "location": {
+                            "type": "string"
+                          },
+                          "fill_sketch": {
+                            "type": "string"
+                          },
+                          "steps": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "text": {
+                                  "type": "string"
+                                },
+                                "sketch": {
+                                  "type": "string"
+                                },
+                                "photo": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          },
+                          "extra": {
+                            "type": "object"
+                          }
+                        }
+                      }
+                    },
+                    "symptoms": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "it_categories",
+                    "self_repair",
+                    "sn_guide",
+                    "symptoms"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "缺 X-Uid → {\"detail\":{\"code\":40101,\"message\"}}"
+          }
+        },
+        "tags": [
+          "agent"
+        ]
+      },
+      "post": {
+        "summary": "只读配置（IT 带出 / 门店自修弹层 / 序列号怎么找 / 常见现象）",
+        "description": "GET/POST 同义（网关 GET/POST 登记互斥，App 走 POST）。身份闸门同五接口：X-Uid 必填。",
+        "operationId": "get_meta_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "只读配置（表单页用），配置只在技能包维护一份：\nit_categories 三个 IT 类别拍平值；self_repair 门店自修清单叫法 + 弹层说明句；sn_guide 每种设备的位置提示/两步文案/示意图与实拍图 URL（空串=只显示文字）/找不到提示；symptoms 每种设备的常见现象",
+                  "properties": {
+                    "it_categories": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "example": [
+                        "IT设备 - 电脑",
+                        "IT设备 - 手机",
+                        "IT设备 - 显示器"
+                      ]
+                    },
+                    "self_repair": {
+                      "type": "object",
+                      "properties": {
+                        "labels": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "sn_guide": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                          "location": {
+                            "type": "string"
+                          },
+                          "fill_sketch": {
+                            "type": "string"
+                          },
+                          "steps": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "text": {
+                                  "type": "string"
+                                },
+                                "sketch": {
+                                  "type": "string"
+                                },
+                                "photo": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          },
+                          "extra": {
+                            "type": "object"
+                          }
+                        }
+                      }
+                    },
+                    "symptoms": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "it_categories",
+                    "self_repair",
+                    "sn_guide",
+                    "symptoms"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "缺 X-Uid → {\"detail\":{\"code\":40101,\"message\"}}"
+          }
+        },
+        "tags": [
+          "agent"
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Attachment": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "url"
+        ],
+        "title": "Attachment"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "IncomingMsg": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "card",
+              "enum_pick",
+              "seg_pick",
+              "upload_done",
+              "phone",
+              "sn"
+            ],
+            "title": "Type",
+            "description": "协议手势 text/card/enum_pick/seg_pick/upload_done，或技能包声明的带值手势：phone（载荷键 phone）/ sn（载荷键 sn，2026-12-03 IT 设备报修）。seg_pick 的 field 新增 detail（常见现象选项卡，值 __other__ = 点了「其他」）和 fix_result（continue / resolved）"
+          },
+          "content": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content"
+          },
+          "card_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Card Id"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "attachments": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Attachment"
+                },
+                "type": "array",
+                "maxItems": 5
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attachments"
+          },
+          "use_default": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Use Default"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "sn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sn",
+            "description": "设备序列号（type=sn）：6–40 位字母、数字、连字符，整串匹配；不合法 422，message 取自槽位 reject_talk"
+          },
+          "missing": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missing",
+            "description": "true = 用户点「找不到」（仅声明了 allow_missing 的手势槽支持，如 sn）：值为空、source=user_missing，必填校验放行；不能和值同时给"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "IncomingMsg",
+        "description": "手势载荷。extra=allow：新手势的值键不用回来改模型。校验全读技能包声明：点选字段看卡片形态/字典或清单选项、手势值看识别器、缺失标记看 allow_missing。type=sn 的 422 文案取自槽位 reject_talk（「…看着不像序列号…」）。"
+      },
+      "OutMessage": {
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "data": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seq",
+          "type",
+          "data"
+        ],
+        "title": "OutMessage",
+        "description": "type: status_bar | text | quick_cards | enum_card | seg_card | photo_guide | phone_confirm | confirm_card | system_tip | result | fix_card | sn_card。2026-12-03 新增：fix_card（自助排查）、sn_card（设备序列号）；seg_card 新增 title/allow_other（field=detail）；confirm_card 的 items 新增 field=sn（IT 单才有，missing:true 表示未登记）；result 新增 outcome=resolved（已解决、未建单，order_no 为空）。"
+      },
+      "RoundResponse": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "focus": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focus"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/OutMessage"
+            },
+            "type": "array",
+            "title": "Messages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state",
+          "focus",
+          "messages"
+        ],
+        "title": "RoundResponse"
+      },
+      "SessionCreated": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "is_resumed": {
+            "type": "boolean",
+            "title": "Is Resumed"
+          },
+          "context": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Context"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/OutMessage"
+            },
+            "type": "array",
+            "title": "Messages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id",
+          "is_resumed",
+          "context",
+          "messages"
+        ],
+        "title": "SessionCreated"
+      },
+      "SessionStart": {
+        "properties": {
+          "store_no": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Store No",
+            "description": "当前门店编号——入口带入（一人可能对应多店，跨店各开各会话）"
+          }
+        },
+        "type": "object",
+        "required": [
+          "store_no"
+        ],
+        "title": "SessionStart"
+      },
+      "SubmitResult": {
+        "properties": {
+          "order_no": {
+            "type": "string",
+            "title": "Order No"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_no",
+          "status"
+        ],
+        "title": "SubmitResult",
+        "description": "IT 设备单 status=「审核中」（明道云 IT报修表初始状态）；非 IT 单文案不变。已提前结束（已解决不报修）的会话 submit → 40901。"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
