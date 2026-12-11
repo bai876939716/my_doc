@@ -1,0 +1,189 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>仓储中台目标架构与调用边界</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f4;color:#263d43;font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}main{max-width:1410px;margin:auto;padding:24px}header{display:flex;align-items:center;justify-content:space-between;gap:10px}h1{font-size:clamp(23px,3vw,34px);margin:4px 0}h2{font-size:19px;margin:0 0 8px}a{color:#365f77}p{margin:6px 0 14px}.layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(235px,1fr);gap:14px}.canvas,aside,section{background:#fffefa;border:1px solid #d7dfdb;padding:18px;border-radius:9px;min-width:0}.canvas{overflow:auto}.canvas svg{width:100%;min-width:840px;display:block}.node{cursor:pointer}.node:focus .outer,.node:hover .outer,.node.sel .outer{stroke:#276754;stroke-width:2.5}.title{font-weight:650;font-size:16px;fill:#263e42}.sub{font-size:12px;fill:#51666b}.edge{fill:none;stroke:#657b85;stroke-width:2;marker-end:url(#tip)}.async{stroke-dasharray:6 4}.elabel{font-size:12px;fill:#38515b;paint-order:stroke;stroke:#fffefa;stroke-width:5px}small{color:#53676b}aside h3{font-size:14px;color:#4c6469;margin:14px 0 4px}code{font:13px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}section{margin-top:14px}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.steps>div{border-left:3px solid #bdd0c7;padding:4px 10px}.steps p{font-size:14px}.legend{font-size:13px;color:#53666c}button{background:#e9f1ec;border:1px solid #baccc2;padding:6px 12px;border-radius:6px;color:inherit;font:inherit;cursor:pointer}@media(max-width:850px){main{padding:12px}.layout{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}header{flex-wrap:wrap}}
+.band-title{font-size:17px;font-weight:650;fill:#304a4e}.svc{font:14px ui-monospace,Menlo,"PingFang SC",monospace;fill:#283f48}.action{font-size:12px;font-weight:650}.decision{margin:9px 0}.decision strong{font-size:12px;color:#35624f}.decision p{margin:3px 0 8px;font-size:14px}.roleRow{cursor:pointer}.roleRow .hit{fill:transparent}.roleRow:hover .hit,.roleRow:focus .hit{fill:#e7f0ec}.roleRow[aria-pressed=true] .hit{fill:#dcece3;stroke:#7f9e90}.roleRow .svc{font-size:13px}.roleLabel{font-size:12px;fill:#425e57}.compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px;margin:12px 0}.compare>div{background:#eff2f2;border-left:3px solid #aab7bb;padding:7px 10px}.compare>div+div{background:#eaf2ec;border-color:#84a792}.compare h3{margin:0}.compare p{margin:4px 0}header{margin-bottom:18px}#problems article{border-top:1px solid #dbe4df;padding:12px 0 2px}#problems h3{font-size:16px;margin:0 0 6px}#problems article p{max-width:86em;margin:5px 0 9px}#problems .sources{margin:10px 0 0;font-size:13px}.handoff{margin:12px 0}.handoff dt{font-size:13px;color:#4c6469;font-weight:600}.handoff dd{margin:2px 0 8px}.layout{align-items:start;grid-template-columns:minmax(0,2.3fr) minmax(300px,1fr)}.changeList{padding-left:1.35em;margin:5px 0 12px}.changeList li+li{margin-top:7px}.verify{background:#eef4ef;border-left:3px solid #87a794;padding:8px 10px}.verify h3,.verify p{margin:0}.verify p{margin-top:4px}.roleFacts{border-top:1px solid #d8e1db;margin:12px 0;padding-top:8px}.roleFacts summary{cursor:pointer}.affected{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:#526661;font-size:13px}.affected button{padding:3px 8px;font:inherit}@media(max-width:850px){.layout{grid-template-columns:1fr}}</style></head><body><main><header><h1>仓储中台目标架构与调用边界</h1><a href="06-仓储分层问题与业务调用链路图.html">对照现状业务全链路 ↗</a></header><h2 id="roles">目标分层、服务职责与调用边界</h2><div class="layout" id="structure"><div class="canvas"><svg viewBox="0 0 1110 835" aria-label="目标架构的服务职责与交接方向"><defs><marker id="tip" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#657b85"/></marker></defs><g id="bands"></g><g id="links"></g><g id="nodes"></g></svg><p class="legend">箭头指向接收方。实线表示命令、查询或外部协议，虚线表示领域事件。点击服务可查看它要解决的问题、具体改法和验收场景。</p></div><aside tabindex="-1" id="detail" aria-live="polite"></aside></div><section id="problems" aria-labelledby="problem-heading">
+<h2 id="problem-heading">仓储中台需要解决的核心问题</h2>
+<article><h3>谁决定一次审核要不要占库存？</h3>
+<p>现在，业务编排把审核交给 <code>erp-base-scm</code>，部分审核、取消逻辑又从这个单据服务向上调用 <code>biz-inventory-middle</code>，发起预占或释放。这样一来，保存单据也可能改动库存。如果上层还要等单据服务处理完才能继续，就容易引入循环依赖。现有链路能确认反向调用，是否在同一笔请求内形成闭环，还要看具体调用栈。</p>
+<p><b>目标分工</b>　由 <code>erp-biz-scm</code> 决定何时预占、何时释放。配货审核需要预占时，编排向仓储库存中台申请，拿到结果后再让 <code>erp-base-scm</code> 保存相应的单据状态。</p><div class="affected">查看服务改法　<button type="button" data-service="erp-biz-scm">erp-biz-scm</button><button type="button" data-service="erp-base-scm">erp-base-scm</button></div>
+</article>
+<article><h3>哪些操作必须经过库存中台？</h3>
+<p>普通配货审核经 <code>biz-inventory-middle</code> 预占库存，批量配货却能从 <code>erp-biz-scm</code> 直接调用账本的 <code>/inventory/batchLockInventory</code>。部分差异调账也会直调 <code>/inventory/operationStock</code>。同一份库存有多个写入口，中台看不到全部请求，也无法统一判断哪些动作已经处理。</p>
+<p><b>目标分工</b>　收货入账、发货扣账、预占、释放和差异调账，统一走“业务编排 → 仓储库存中台 → 库存账本”。只保存收货单、发货单或审核状态时，编排可以向下跨层调用单据服务。判断边界时看这次操作是否改变库存数量或预占量。</p><div class="affected">查看服务改法　<button type="button" data-service="erp-biz-scm">erp-biz-scm</button><button type="button" data-service="biz-inventory-middle">biz-inventory-middle</button><button type="button" data-service="仓储库存中台（拟建）">仓储库存中台（拟建）</button><button type="button" data-service="erp-base-ivm">erp-base-ivm</button></div>
+</article>
+<article><h3>锁该放在哪里，又该锁住哪份库存？</h3>
+<p>当前的加锁代码分布在账本的出入库、预占、释放和批量预占方法里。这几条路径都按仓位取锁。同一仓位正在给可乐做预占时，饼干入库也可能排队，即使两笔操作更新的是不同商品。仅统一业务入口，这种等待依然存在。</p>
+<p><b>目标分工</b>　中台用业务动作标识识别重复提交，账本负责保护实际被修改的余额，直到事务提交。先验证“仓位＋商品”能否覆盖共同更新的数据。涉及多个批次或仓位时按固定顺序加锁；用不同商品并行、同一商品同时扣减两种场景，分别验证等待时间和超扣风险。</p><div class="affected">查看服务改法　<button type="button" data-service="仓储库存中台（拟建）">仓储库存中台（拟建）</button><button type="button" data-service="erp-base-ivm">erp-base-ivm</button></div>
+</article>
+<p class="sources">依据　<a href="06-仓储分层问题与业务调用链路图.html">现状业务链路</a>　<a href="02-ARMS生产调用拓扑与接口清单.html">ARMS 调用清单</a>　<a href="../../../../../../../../haotemai/wms/provider-erp-base-ivm/provider-erp-base-ivm-service/src/main/java/com/hotmaxx/erp/base/ivm/service/impl/HtmIvmBusinessInventoryServiceImpl.java">库存账本加锁实现</a></p>
+</section>
+<section><h2>沿一张配货单走一遍</h2><div class="steps"><div><b>① 审核配货</b><p>业务编排校验单据状态，携带单号、行号、仓位和数量，通过仓储中台申请预占。批量建单复用同一入口。</p></div><div><b>② 执行发货</b><p>OPS 收通知，转换协议发给 WMS。WMS 回传实发凭据后，OPS 发布带外部流水号的实绩事件。</p></div><div><b>③ 实绩记账</b><p>业务编排登记出库实绩，中台将实际数量转成库存动作。账本在同一事务内校验幂等键、更新批次余额并写流水。</p></div><div><b>④ 签收差异</b><p>仓发 10 件、店收 8 件，由业务编排按确认规则生成差异单。需要调整库存时，经同一中台写入口处理剩余 2 件。</p></div></div></section></main>
+<script>
+const parts={
+ entry:[20,62,'业务入口','管理后台、门店、司机、外部系统','入口层','erp-scm-mms、wd-ops-brd、mms-ops、mp-driver-biz-scm','采集建单、审核、签收请求，保留操作人与外部凭据。','业务写请求交给单据编排。查询通过本域授权的查询入口发起。'],
+ biz:[353,62,'供应链业务编排','采购、配货、调拨、退货、差异','业务层','erp-biz-scm','判定单据状态、发出收发通知，并把实绩及差异转换为库存意图。','可直接调用第 4 层 erp-base-scm 的单据接口。库存写入统一调用第 3 层仓储库存中台。'],
+ ops:[691,62,'仓配执行接入','协议转换、下发与回传','接入侧','ops、ops-job；外部 WMS 负责仓内执行','接收通知、适配各家 WMS 协议、记录回传凭据，发布实绩事件。','以外部实绩编号区分重复回传和分批回传，单据状态由业务侧推进。'],
+ middle:[353,214,'仓储库存中台','入库、出库、预占、释放','能力层','承接 biz-inventory-middle 的仓储职责；门店库存业务独立评估','按来源业务、仓位、批次及路由规则形成库存指令，记录处理状态，负责结果查询和重试。','所有业务库存写入，包括差异调整、关单释放及补偿，均从此入口进入账本。'],
+ doc:[44,665,'供应链单据与规则','单据命令与状态流转','基础服务层','erp-base-scm、erp-base-rule','校验单据版本、允许的状态迁移与重复实绩，在本服务事务中保存单据。业务编排只提交审核、登记实绩等命令。','编排层可跨层调用 erp-base-scm 的单据接口。单据由该服务持久化，库存动作由编排另行提交仓储中台。'],
+ ivm:[353,366,'仓储库存账本','余额、批次、预占、流水','基础服务','erp-base-ivm','在同一事务内完成动作防重、批次余额更新与记账流水。结果可按动作标识查询。','仓储业务的库存写入统一由仓储中台提交。仓储记账结果发布事件供对账与查询使用。'],
+ read:[691,366,'查询与对账','库存读模型、快照、差异报告','查询侧','erp-biz-ivm-cpr、biz-hd-rpt、erp-base-fio','将账本事件加工成查询视图，按相同截止时间对齐 WMS 快照；导出走查询侧。','报表差异形成待核记录，经业务确认后通过中台提交调整。'],
+ qc:[20,366,'质量、消息与权限','质检协同、消息交付、访问控制','配套服务','wd-mms、wd-biz-qc、erp-base-mqs、erp-auth','质检服务拥有抽检和复检结论，业务编排订阅结论后决定收货。消息与权限分别提供交付和鉴权支持。','此框汇总配套能力；质检、消息、权限各自保有服务边界。'],
+ wms:[691,214,'外部仓库执行系统','收货、拣货、发货与实绩','外部系统','海鼎、京东等 WMS','以执行单据为单位组织仓内作业并提供实际收发数量。','与 OPS 交换通知和实绩，双方保留可核对的单据标识。']
+};
+// Coordinates refer to the top-left corner of each responsibility card.
+const positions={entry:[391,39],biz:[391,248],middle:[391,457],ivm:[391,665],doc:[44,665],wms:[812,39],ops:[812,248],qc:[812,457],read:[812,665]};
+const services={
+ entry:[['erp-scm-mms','调整'],['wd-ops-brd','调整'],['mms-ops','重构'],['mp-driver-biz-scm','保留']],
+ biz:[['erp-biz-scm','重构']],
+ ops:[['ops','重构'],['ops-job','调整']],
+ middle:[['仓储库存中台（拟建）','新建'],['biz-inventory-middle','迁出职责']],
+ doc:[['erp-base-scm','重构'],['erp-base-rule','保留']],
+ ivm:[['erp-base-ivm','重构']],
+ read:[['erp-biz-ivm-cpr','调整'],['biz-hd-rpt','评估'],['erp-base-fio','调整']],
+ qc:[['wd-mms','保留'],['wd-biz-qc','调整'],['erp-base-mqs','保留'],['erp-auth','保留']],
+ wms:[['外部 WMS','对接']]
+};
+const tones={'保留':['#e5efe9','#315c48'],'调整':['#e4eef5','#345972'],'重构':['#f5eadd','#805330'],'迁出职责':['#eee7f5','#67527c'],'新建':['#d7ede4','#22573e'],'评估':['#eeebe3','#675d43'],'对接':['#e8ecef','#4d616a']};
+const edges=[
+ ['M530 189V245','① 提交单据或审核请求',608,222],
+ ['M530 398V454','② 提交入、出、预占、释放指令',623,430],
+ ['M530 607V662','③ 原子记账命令',597,638],
+ ['M391 335H356V710H324','允许跨层 · 保存单据',277,525],
+ ['M668 283H810','收发通知事件',744,275,1],
+ ['M812 322H670','回传实绩事件',746,315,1],
+ ['M898 248V192','下发作业',864,222],
+ ['M997 189V245','回传实绩',1036,222],
+ ['M812 531H765V368H671','质检结论事件',756,511,1],
+ ['M668 735H809','库存变动事件',742,727,1]];
+const ns='http://www.w3.org/2000/svg';function el(tag,attrs,target,text){const v=document.createElementNS(ns,tag);for(const [k,a] of Object.entries(attrs))v.setAttribute(k,a);if(text)v.textContent=text;target.append(v);return v}
+const layerRows=[
+ [10,'01','业务接入层','接收建单、审核、签收请求。','#f3f0e8'],
+ [219,'02','业务编排层','判断业务状态，决定何时收发货。','#eaf0f5'],
+ [428,'03','仓储能力层','库存写指令统一经仓储中台。','#e6f0e8'],
+ [636,'04','基础服务层','单据服务保存状态，库存账本原子记账。','#edf0ed']
+];
+const bandRoot=document.getElementById('bands');
+for(const [y,no,title,desc,color] of layerRows){
+ const group=el('g',{'data-level':no},bandRoot);
+ el('rect',{x:9,y,width:691,height:187,rx:11,fill:color,stroke:'#cbd5cf'},group);
+ if(no==='04'||no==='03'){
+   el('text',{x:27,y:y+21,class:'band-title'},group,no+'　'+title);
+   el('text',{x:392,y:y+21,class:'sub'},group,desc);
+ }else{
+   el('text',{x:35,y:y+73,class:'band-title'},group,no+'　'+title);
+   el('text',{x:35,y:y+105,class:'sub'},group,desc);
+ }
+}
+el('text',{x:813,y:24,class:'band-title'},bandRoot,'执行与协作服务');
+for(const [path,title,x,y,async] of edges){el('path',{d:path,class:'edge'+(async?' async':'')},links);el('text',{x,y,class:'elabel','text-anchor':'middle'},links,title)}
+const roleDirectory={
+ 'erp-scm-mms':['提交后台单据','建单、审核、取消申请','业务编排请求及处理结果'],
+ 'wd-ops-brd':['转接外部请求','采购系统、算法和门店请求','校验并转交对应业务的请求'],
+ 'mms-ops':['采集现场凭据','预约、到仓登记、现场收发信息','提交现场业务凭据'],
+ 'mp-driver-biz-scm':['登记司机交接','司机、车次、地点与交接单','签到时间及交接记录'],
+ 'erp-biz-scm':['决定收发与预占','审核、作废请求和收发实绩','单据命令、库存意图与执行通知'],
+ 'erp-base-scm':['校验并保存单据','建单、状态变更和回写命令','采购、配货、通知及出入库实绩记录'],
+ 'erp-base-rule':['提供业务规则','规则范围与查询条件','供业务判断使用的规则和参数'],
+ '仓储库存中台（拟建）':['受理库存变更','原单、实绩批次、数量和仓位','可查询、可重试的库存指令及结果'],
+ 'biz-inventory-middle':['承接门店库存','现有仓储与门店库存请求','仓储职责迁往拟建中台，保留门店侧承接点'],
+ 'erp-base-ivm':['更新余额和流水','中台提交的预占、释放、出入库指令','原子更新后的批次余额、流水和记账结果'],
+ 'ops':['下发作业收回传','执行通知、外部收发回传','下发外部作业单、接收带凭据的实绩'],
+ 'ops-job':['投递收发实绩','接入侧已保存的回传记录','标准化实绩事件和投递结果'],
+ '外部 WMS':['执行仓内收发','作业通知、仓位及商品明细','按实际作业批次返回收发数量和外部凭证'],
+ 'wd-mms':['提交质检申请','质检、复核及客诉请求','提交给质检服务的业务请求'],
+ 'wd-biz-qc':['判定质检结果','到货批次、抽检样本与复检记录','按商品行与轮次记录的质检结论'],
+ 'erp-base-mqs':['投递 PDA 消息','移动端业务消息','可追踪的消息交付记录'],
+ 'erp-auth':['校验仓库权限','身份、角色、资源及仓库范围','权限检查结果'],
+ 'erp-biz-ivm-cpr':['核对库存差异','同日账本数据和 WMS 快照','按仓位、商品或批次的差异记录'],
+ 'biz-hd-rpt':['提供海鼎报表','海鼎单据及统计数据','存量报表，使用方与调度需核实'],
+ 'erp-base-fio':['导出查询结果','授权查询结果与导出任务','导出文件及下载结果']
+};
+const responsibility={
+ 'erp-scm-mms':['scm-mms','仓储管理后台提供建单、审核、取消等页面接口，向后端服务转发请求。','接收后台建单、审核和取消请求，交给业务编排并展示结果。'],
+ 'wd-ops-brd':['wd-ops-brd','承接 CRM、算法、门店的请求，转发到供应链接口并做轻量编排。','校验并转换采购、算法和门店请求，交给对应业务服务。'],
+ 'mms-ops':['mms-ops','接到仓预约、签到、交接和现场质检；部分操作通过本服务 Mapper 直接修改供应链单据表。','登记预约、签到和交接，向业务编排提交现场凭据。'],
+ 'mp-driver-biz-scm':['driver','司机小程序后端接收到仓、到店签到和交接操作。','按车次、站点和业务单登记司机签到与交接。'],
+ 'erp-biz-scm':['biz-scm','编排审核、作废、出入库记账和差异处理。常规预占调用中间层，批量预占、部分差异调账直接调用 IVM。','根据单据和实绩决定何时收发、预占或释放，分别向单据服务和库存中台提交操作。'],
+ 'erp-base-scm':['base-scm','维护采购、配货、调拨、通知和实绩单。部分审核、取消逻辑会反向调用 inventory-middle 预占或释放。','校验单据状态，保存采购、配货、通知单和出入库实绩。'],
+ 'erp-base-rule':['base-rule','承接规则、主数据、排车引擎及仓储账单等能力。','提供编排所需的规则和参数。排车、计费的拆分范围待评审。'],
+ '仓储库存中台（拟建）':['','当前仓储指令由 inventory-middle、biz-scm 的直调路径和 IVM 分担。拟建的独立中台是目标方案。','统一受理出入库、预占、释放和调账，选定仓位并跟踪记账结果。'],
+ 'biz-inventory-middle':['inventory-middle','同时承接仓储和门店侧请求。仓储路径按单据类型选仓位，再调用 base-ivm。','将仓储库存指令迁到新中台，继续处理门店侧库存请求。'],
+ 'erp-base-ivm':['base-ivm','保存余额、批次、流水与预占。新旧写入口并存，多个操作会竞争同一仓位锁。','按中台指令记账，在同一事务内防重、更新批次余额和预占、写入流水。'],
+ 'ops':['ops','对接各家 WMS，下发指令、接收并保存回传；部分路径通过 SQL 直接修改供应链单据。','将通知转成各家 WMS 的作业指令，接收并保存原始回传。'],
+ 'ops-job':['ops-job','定时加工 OPS 的回传数据，生成或更新供应链单据，并向下游发消息。','把仓库回传整理为标准实绩事件，投递给业务编排，失败时重试。'],
+ '外部 WMS':['','外部仓库系统接收作业通知，执行实际收发并回传数量。现状依据来自 OPS 对接侧。','执行收货、拣货和发货，按作业批次回传实收、实发数量及凭据。'],
+ 'wd-mms':['wd-mms','质检与客诉管理后台的接口层，将请求转发给质检业务服务。','接收后台抽检、复核和客诉请求，提交给质检服务。'],
+ 'wd-biz-qc':['wd-biz-qc','管理生鲜抽检、质检标准、复核、门店质检和客诉。','记录抽检和复检结果，按到货批次和商品行发布质检结论。'],
+ 'erp-base-mqs':['base-mqs','保存门店 PDA 回传消息和处理状态，并提供相关告警接口。','交付门店 PDA 消息并记录投递结果。'],
+ 'erp-auth':['erp-auth','管理用户、角色、资源和可操作仓库范围。','校验用户可以操作的资源和仓库范围。'],
+ 'erp-biz-ivm-cpr':['ivm-cpr','将供应链库存、WMS 快照和海鼎单据作对账统计；现状资料提示需复核任务运行情况。','按同一截止时间比对账本和 WMS 快照，列出待确认的差异。'],
+ 'biz-hd-rpt':['hd-rpt','提供海鼎相关报表，现有资料记录了历史停更情况。','提供仍在使用的海鼎报表，保留范围待核实。'],
+ 'erp-base-fio':['base-fio','承接异步文件导出任务，生成可下载的结果。','按授权范围取数，生成文件并返回下载结果。']
+};
+const changes={
+ "erp-biz-scm":{"problem":"同一张配货单，单笔审核经库存中间层预占，批量审核却直调账本。取消逻辑又可能在单据服务里释放库存。业务发起方难以判断这张单到底占了多少、还能释放多少。","how":["把单笔和批量审核接到同一条预占流程。保留批量接口逐行返回的分配结果，按原单和行号登记预占结果后，再推进审核。差异单确认后也由编排向中台发调账命令。","预占成功但审核保存超时时，先查单据和原预占动作。审核仍有效就继续保存；确认取消才按未核销的预占量发起释放。把未完成的动作留在任务中续办。"],"example":"同一明细申请十件，仓库已发六件后取消余量。单笔和批量入口都应查到同一笔预占，最多释放剩余四件，重复取消也能返回原结果。"},
+ "erp-base-scm":{"problem":"库存调整单审核会反向调用库存中间层预占，取消时还会调用释放。单据保存与远端库存分属两个事务，单据回滚时，已经成功的预占可能仍然有效。","how":["把审核、取消中发起库存请求的逻辑交给 erp-biz-scm。单据服务提供按单号和预期状态执行的命令，在本地事务里校验当前状态、登记实绩并保存结果。","现场端、OPS 和回传任务对供应链表的写入逐项迁到单据接口。重复实绩按来源和明细识别；同一条实绩再次到达时返回已登记结果。"],"example":"一笔收货实绩为六箱。重发一次后采购单累计仍为六箱；只保存单据时，调用链上没有从单据服务发起的预占或释放请求。"},
+ "仓储库存中台（拟建）":{"problem":"仓储动作分散在中间层、直调账本的业务代码和补偿任务中。请求超时后，调用方不知道库存有没有变，重发可能再次扣账；只用原单号去重，又会漏掉第二批合法到货。","how":["统一受理入库、出库、预占、释放及差异调账。每个动作登记来源、原单行、动作类型和本次实绩或预占标识，保存数量、路由和处理结果。同标识同内容返回原结果，同标识不同数量进入核对。","命令落地后再发给账本。超时先按同一动作标识查账本，已成功就补记结果，未执行才用原标识重试。库存不足交回业务处理；结果仍不明确的动作保留跟踪记录。"],"example":"采购十箱分两次到货，第一批六箱、第二批四箱。第一批重复回传、第二批记账后响应丢失，最终仍增加十箱，能分别查到两笔记账结果。"},
+ "erp-base-ivm":{"problem":"出入库、预占、释放和批量预占的加锁代码分散在多个方法，却都用仓位作为锁键。同仓位不同商品互相等待，部分路径还会在事务提交前释放锁。","how":["让仓储写接口共用同一套记账逻辑和动作唯一约束。用一次数据库事务完成防重、余额与预占更新、流水落账；事务失败时一起回滚。保护余额的锁要覆盖到提交完成。","先列出一笔动作实际更新的余额行，包括商品、批次、仓位汇总。没有共享写行时验证按“仓位＋商品”并行；跨仓或多商品按固定顺序获取锁。共享汇总行需要另行保护。"],"example":"同仓可乐和饼干同时入库，观察锁等待是否下降。同一商品仅余十件，两单各申请八件，总预占不得超过十件；重放成功动作只产生一份流水。"},
+ "biz-inventory-middle":{"problem":"现有服务既承接门店库存，又包含按单据类型选择在库、在途和差异仓位的规则。直接搬走整个服务会影响门店，只迁接口名又容易把货记到错误的仓位。","how":["按调用方和业务类型分流，逐条迁出仓储的入、出、预占和释放规则。以采购入库、跨仓调拨、差异调账分别比对新旧规则选出的仓位和数量。","过渡期保留旧接口适配。为同一业务动作记录选中的写通道，重试沿原通道查结果，待在途动作处理完再关闭相应旧路径。"],"example":"跨仓调拨先发六箱、后到五箱。逐笔核对发仓、在途和收仓变动；切换期间重放第一次发货不会再扣六箱，门店侧请求仍由原服务承接。"},
+ "ops":{"problem":"仓库回传既是外部作业凭证，部分路径又直接修改供应链表。遇到漏单时，很难分清是仓库没有回传，还是回传到了但改单失败。","how":["按仓库协议接收并保存原始回传，保留外部单号、批次、行号和收发数量。明确应答时点：原始凭据可靠保存后再确认接收，后续处理进度按该凭据查询。","把直接回写供应链表的分支替换为交给 ops-job 的待投递记录。逐仓比对通知、原始回传与生成的实绩，再切换该仓的写入方式。"],"example":"仓库因首次应答丢失重发六箱的回传。OPS 能按外部凭据找到两次接收记录并关联到同一份有效实绩；随后另一批四箱仍可单独登记。"},
+ "ops-job":{"problem":"回传任务一边加工实绩、写供应链单据，一边发消息。若写单成功后进程退出，重新执行时可能重复建单，下游也难以从投递状态看出是否收到。","how":["任务只从已保存的仓库回传生成标准实绩事件，带上外部凭据、业务单和行号。登记待投递事件后发送，保存发送结果，失败沿用同一事件标识重发。","把创建出入库单及回写通知的职责交给业务编排和单据服务。消费方按实绩去重；投递成功与库存记账成功分别记录。"],"example":"模拟消息已发出、任务来不及登记成功就重启。重发后业务方只登记一张实绩单，运维可从原回传查到两次投递和最终结果。"},
+ "mms-ops":{"problem":"现场端的配货保存接口会直接写供应链主表和明细。后台和现场操作同一张单时，可以各走一套校验，状态、通知和现场记录容易对不上。","how":["以配货保存为切入点，保留预约、签到、交接等现场记录，把建单和变更请求交给 erp-biz-scm，由 erp-base-scm 校验并持久化。现场记录保存对应业务单号。","按接口核实 Mapper 的写表范围。待新链路产生的主单、明细及通知与原流程一致后，移除该接口对供应链表的直接写入。"],"example":"现场先开一张配货单，后台同时发起审核。两端读到同一单号、同一审核结果，重复提交不会多出一张通知单。"},
+ "erp-scm-mms":{"problem":"后台操作人看到的是“审核”按钮。库存预占或单据保存延迟时，页面需要能回答这次审核是否已受理，否则再次点击可能发起第二次业务动作。","how":["建单、审核和取消统一提交给业务编排，带上操作人、单号和本次操作标识。保留原页面按行展示的校验错误和批量结果。","遇到超时先查本次操作，分别展示处理中、已完成或失败原因；用户刷新后仍能查到同一操作。"],"example":"操作人双击审核并刷新页面，只看到一笔审核；库存不足的明细显示对应原因，已审核的明细保持原结果。"},
+ "wd-ops-brd":{"problem":"这里同时接入外部写请求与高频库存查询。如果按调用服务一刀切，查库存流量也会被送进写链路；外部重推还可能变成新的配货申请。","how":["按接口区分用途。库存明细、仓位等查询走授权读接口；建单、审核等请求转给所属业务编排，并将外部请求标识与内部单号关联。","以调用方为单位核对字段和返回值，再切换写接口。保留既有查询的仓库范围、单位和分页语义。"],"example":"外部系统先查可用量，再两次提交同一配货申请。查询可独立完成，两次申请返回同一业务结果，只触发一次预占。"},
+ "mp-driver-biz-scm":{"problem":"司机签到能证明货到达交接点，仓库实际收了多少还要看点收。把签到用作入库依据，会让已到场的货提前进入可用库存。","how":["保留司机端采集能力，将车次、站点、单号、交接时间交给对应业务流程；数量入账以仓库实绩为依据。"],"example":"司机已到仓但尚未卸货时，交接记录显示已签到，库存保持原数。随后实收八箱，才按八箱入账。"},
+ "erp-base-rule":{"problem":"规则可以告诉编排选用哪项业务参数，但同一次操作重试时如果重新读取已修改的规则，结果可能和第一次不同。","how":["保留规则查询，由调用方记录影响本次操作的规则版本或关键参数。仓储中台保存已经选定的记账仓位，重试复用该结果。排车、计费的归属单独评估。"],"example":"在一笔调拨重试前修改配置。旧动作继续使用原先确认的参数和仓位，新建动作使用生效后的配置，两笔均能解释来源。"},
+ "外部 WMS":{"problem":"同一通知可能分多次发货，同一批又可能重复回传。只传原通知单号和总数，接入方无法区分第二批发货与第一批重发。","how":["按仓库确认回传包含通知行、实际批次、数量及计量单位，并明确数量是本批增量还是累计值。复用仓库已有的稳定凭据；缺少可区分批次的凭据时，双方约定补充标识或转人工核对。"],"example":"一个通知先发六箱、再发四箱。重放六箱那次回传，OPS 仍能识别为同一批；若仓库回传累计十箱，也能按已确认的协议还原本批四箱。"},
+ "wd-mms":{"problem":"质检页面既要展示检查结论，也要展示仓库收货进度。两个结果来自不同业务，页面需要让使用者看清“可以收”与“已经收”。","how":["保留质检入口，将抽检和复核提交给 wd-biz-qc，按到货批次、商品行和轮次展示结果。收货进度读取仓储单据。"],"example":"一批货复检通过但尚未收货，页面可以同时展示“复检通过”和“待收货”；登记实收后再更新收货进度。"},
+ "wd-biz-qc":{"problem":"同一批次可能先判不合格、复检后合格，两个结论也可能乱序到达。编排若只看最后收到的消息，就可能按过期结论放行。","how":["由质检服务保存每轮结论和生效顺序，通过事件交付批次、商品行、轮次和结论。业务编排只按适用的最新有效结论决定哪些行允许收货。"],"example":"先收到复检通过，再收到旧一轮的不合格事件，编排仍采用复检结论。只有收到仓库实收凭据后，库存才增加。"},
+ "erp-base-mqs":{"problem":"门店 PDA 消息落表之后还要由业务任务处理。仅凭消息已接收，无法判断门店签收或差异处理有没有成功。","how":["保留回传消息存档、待处理查询和处理结果登记。让消费任务把消息标识关联到业务单和处理结果，重取同一消息时能找到原操作。"],"example":"一条门店签收消息处理成功但回执丢失，任务再次取到它时返回原结果；消息状态可追溯到对应签收单，收货量只累计一次。"},
+ "erp-auth":{"problem":"仓储写入口收口后，服务调用凭据能证明是谁在调用，却不能单独证明操作人有权调整指定仓库。","how":["复用现有角色与仓库范围授权。业务入口校验操作人、动作和仓库，后续任务保留原授权主体和单号；跨仓调拨按既定规则校验相应仓库权限。"],"example":"只有甲仓权限的操作人可以查甲仓，尝试调整乙仓时在受理前被拒绝，账本没有对应流水。"},
+ "erp-biz-ivm-cpr":{"problem":"账本和 WMS 的快照截止时间不同，即使每笔收发都正确，也可能报差异。直接用这份差额调账会把时间差变成真实错账。","how":["先核实现有任务是否在跑、快照何时齐备。按相同截止时间、仓位、商品、批次及单位核对，把未回传、未记账和数量不符分别列出并关联实绩。","对账服务产出差异凭据，业务确认后才向编排提交调整，后续把调整流水关联回这条差异。"],"example":"仓库日结前发出两箱，账本次日才收到回传。首次核对能列为待核实绩；补齐后再核对会消除时间差，账本不会多扣两箱。"},
+ "biz-hd-rpt":{"problem":"代码较久未更新，但生产采样中还能看到它发起查询。删除服务可能中断报表，保留所有任务又会让无人使用的统计继续牵制数据接口。","how":["逐份核对订阅主题、最后生成时间、调度和使用方。仍在使用的报表迁到只读接口或事件，按原统计口径比对；有停用证据的报表才安排退役。"],"example":"选一份仍有人使用的退货差异报表，核对同日明细和汇总。调用流量只能证明有访问，退役决定还需报表使用方和任务运行记录。"},
+ "erp-base-fio":{"problem":"导出往往跨仓、跨页且耗时。若任务执行时重新取一个更宽的仓库范围，或者中途更换数据截止点，文件会和用户申请时看到的数据对不上。","how":["保留异步导出。任务记录申请人、授权仓库、查询条件和数据截止点，经查询服务分页取数；下载时再校验访问权限。"],"example":"甲仓用户导出库存时恰逢一笔新收货。文件按约定截止点出数，只包含授权仓库；下载者无权访问该仓时取不到文件。"}
+};
+function renderRole(key,id){
+ const plan=changes[id];
+ const [anchor,current,target]=responsibility[id], [role,input,output]=roleDirectory[id];
+ const [,action]=services[key].find(s=>s[0]===id);
+ const source=anchor?'../03-系统现状/服务介绍.html#svc-'+anchor:id==='外部 WMS'?'../03-系统现状/服务介绍.html#svc-ops':'06-仓储分层问题与业务调用链路图.html';
+ const detail=document.getElementById('detail');
+ detail.innerHTML=`<small>${parts[key][2]}　/　${action}</small><h2>${role}</h2><code>${id}</code>
+  <h3>核心问题</h3><p>${plan.problem}</p>
+  <h3>建议怎么做</h3><ol class="changeList">${plan.how.map(step=>'<li>'+step+'</li>').join('')}</ol>
+  <div class="verify"><h3>用这个场景验收</h3><p>${plan.example}</p></div>
+  <details class="roleFacts"><summary>现状、目标与调用边界</summary><div class="compare"><div><h3>现状职责</h3><p>${current}</p></div><div><h3>目标职责</h3><p>${target}</p></div></div>
+  <dl class="handoff"><dt>接收</dt><dd>${input}</dd><dt>交付</dt><dd>${output}</dd></dl><p>${parts[key][7]}</p></details>
+  <a href="${source}">查看现状依据 ↗</a>`;
+
+ for(const row of document.getElementById('nodes').querySelectorAll('.roleRow'))row.setAttribute('aria-pressed',String(row.dataset.id===id));
+ for(const box of document.getElementById('nodes').querySelectorAll('[data-key]'))box.classList.toggle('sel',box.dataset.key===key);
+}
+for(const [k,v] of Object.entries(parts)){
+ const [x,y]=positions[k],g=el('g',{class:'node',role:'group','data-key':k,'aria-label':v[2]},nodes);
+ el('rect',{class:'outer',x,y,width:277,height:150,rx:9,fill:'#fffefa',stroke:'#aebdb9'},g);
+ el('rect',{x:x+1,y:y+1,width:275,height:42,rx:8,fill:({middle:'#dfefe5',biz:'#e9eff5',ops:'#f3eee4',wms:'#f4f0e7'})[k]||'#eaf0ed'},g);
+ el('text',{x:x+12,y:y+27,class:'title'},g,v[2]);el('text',{x:x+265,y:y+27,'text-anchor':'end',class:'sub'},g,v[4]);
+
+ for(const [i,[id,action]] of services[k].entries()){
+  const yy=y+47+i*24,role=roleDirectory[id][0],colors=tones[action];
+  const row=el('g',{class:'roleRow',tabindex:0,role:'button','data-id':id,'aria-label':id+' · '+action+' · '+role},g);
+  el('title',{},row,id+' · '+role+' · '+action);
+  el('rect',{class:'hit',x:x+3,y:yy,width:271,height:23,rx:4},row);
+  el('rect',{x:x+7,y:yy+3,width:44,height:17,rx:4,fill:colors[0]},row);
+  el('text',{x:x+29,y:yy+16,'text-anchor':'middle',style:'font-size:10px;font-weight:600',fill:colors[1]},row,action);
+  el('text',{x:x+56,y:yy+16,class:'svc',style:'font-size:12px'},row,id);
+  el('text',{x:x+271,y:yy+16,'text-anchor':'end',class:'roleLabel',style:'font-size:11px'},row,role);
+  const activate=()=>{renderRole(k,id);if(matchMedia('(max-width:850px)').matches)document.getElementById('detail').scrollIntoView({block:'nearest'})};
+  row.onclick=activate;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate()}};
+ }
+}
+for(const button of document.querySelectorAll('[data-service]')){
+ button.onclick=()=>{
+  const row=document.querySelector('.roleRow[data-id="'+button.dataset.service+'"]');
+  row.onclick();
+  document.getElementById('detail').focus({preventScroll:true});
+  document.getElementById('detail').scrollIntoView({block:'start'});
+ };
+}
+renderRole('middle',services.middle[0][0]);
+</script></body></html>
