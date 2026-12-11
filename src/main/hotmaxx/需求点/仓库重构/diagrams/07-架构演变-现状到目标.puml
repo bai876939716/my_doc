@@ -1,0 +1,84 @@
+@startuml 07-架构演变-现状到目标
+!theme plain
+skinparam backgroundColor #FAFAFA
+skinparam defaultFontName "PingFang SC,Microsoft YaHei,Arial"
+skinparam state {
+  BackgroundColor #FFFDE7
+  BorderColor #A5D6A7
+  ArrowColor #607D8B
+  FontSize 13
+}
+skinparam ArrowFontSize 12
+
+left to right direction
+
+title 仓储中台与分层演变:现状 → 收口止血 → 切流治账 → 目标态\n(红色虚线 = 要封杀的旁路/违规边;蓝色 = 新增或改造;数字 = ARMS 30 天量)
+
+state "现状(2026-12)\n写入口分散 · 一把仓位锁 · 失败靠人工" as P0 {
+  state "门店侧调用带\nbiz-tdc、shopapp、\nshop-inventory…\n读近亿次/30天" as P0_SHOP #FFF3E0
+  state "biz-scm\n单据编排" as P0_BIZ
+  state "inventory-middle\n薄透传·混门店业务\n无事务/幂等/锁" as P0_MID
+  state "base-scm\n供应链单据\n(16 服务共库)" as P0_SCM
+  state "base-ivm\n仓储库存账·余额\n一把仓位级锁\n锁早于事务释放" as P0_IVM
+  state "ops / ops-job\n回传落单" as P0_OPS
+
+  P0_BIZ --> P0_MID : 记账·预占·释放\n19.4万
+  P0_SHOP --> P0_MID : 门店读
+  P0_MID --> P0_IVM : /new/* 四接口\n约19.7万
+  P0_BIZ -[#BB5A48,dashed]-> P0_IVM : 旁路直调老接口\n4,088 + 4,256
+  P0_SCM -[#BB5A48,dashed]-> P0_MID : 反向调用 7 处
+  P0_OPS -[#BB5A48,dashed]-> P0_SCM : 直写供应链单据表\n(XML 16 张)
+  P0_IVM --> P0_IVM : 失败 state=30\n人工改库重跑
+}
+
+state "阶段二后 · 收口止血(+3~4周)\n写入口唯一 · 锁改造 · 失败自愈" as P1 {
+  state "biz-scm" as P1_BIZ
+  state "仓储中台(新)\n四指令 + 幂等唯一键\n细粒度锁·事务外释放\n退避重试 + 死信台" as P1_MID #E8F0FE
+  state "inventory-middle\n门店侧中台,原样不动" as P1_SHOPMID #FFF3E0
+  state "base-ivm" as P1_IVM
+
+  P1_BIZ --> P1_MID : 记账/预占/释放\n全部走中台
+  P1_MID --> P1_IVM : 唯一写通道
+  P1_MID --> P1_MID : 失败 → 死信台\n自动退避重试\n不再人工改库
+  P1_SHOPMID --> P1_IVM : 门店侧照旧
+}
+
+state "阶段三后 · 切流治账(+4~6周)\n旁路归零 · 虚拟仓账平" as P2 {
+  state "biz-scm" as P2_BIZ
+  state "仓储中台\n唯一写通道\n老接口封死" as P2_MID #E8F0FE
+  state "inventory-middle\n门店侧" as P2_SHOPMID #FFF3E0
+  state "base-ivm\n虚拟仓主数据\n= 唯一真值" as P2_IVM #E8F0FE
+  state "自动对账\n在途口径统一\n差异单闭环" as P2_ACC #E8F0FE
+
+  P2_BIZ --> P2_MID
+  P2_MID --> P2_IVM
+  P2_ACC --> P2_IVM : 账实核验
+}
+
+state "目标态 · 四层红线\n只准向下 · 平级走 MQ" as P3 {
+  state "业务编排层 BIZ\n采购·配货·调拨·退货·生鲜\n平级隔离,跨模块走 MQ" as P3_BIZ
+  state "仓储中台层\n唯一写通道\n入/出/预占/释放\n幂等·并发控制·重试·死信" as P3_MID #E8F0FE
+  state "基础数据层 Base/IVM\nbase-scm 保存供应链单据\nbase-ivm 记仓储库存账与流水\n主数据唯一真值" as P3_BASE
+  state "执行接入层 OPS\n海鼎/芯果/京东协议转换\n回传实绩交由单据服务处理" as P3_OPS
+  state "只读投影/缓存\n承接高频库存读\n(近亿级/30天)" as P3_RO #E8F0FE
+
+  P3_BIZ --> P3_MID : 库存意图\n(单据触发)
+  P3_MID --> P3_BASE : 原子记账
+  P3_BIZ --> P3_OPS : MQ 通知下发
+  P3_OPS --> P3_BIZ : 回传落单经标准接口
+  P3_RO -[#B08D57,dashed]-> P3_BASE : 只读
+}
+
+P0 --> P1 : 阶段一·诊断定图\nARMS 慢调用/异常分布\n+ 只读库存量基线
+P1 --> P2 : 灰度切流\n按单据类型/仓库分批\n双跑对账
+P2 --> P3 : 共库清理\n支撑低温/水果/生鲜
+
+legend right
+  每个大框 = 一个阶段的系统形态(同一批服务,边在变)
+  红虚线 = 本阶段要封杀的旁路/违规边,到目标态应归零
+  蓝底 = 新增或改造组件;米橙底 = 不在改造范围(门店侧/外部)
+  阶段一(诊断与定图)不改结构,只标在箭头上
+  现状数字来自 12-07 ARMS 采集(11-07~12-07 窗口)
+  演变依据:05-中台方案/思考与决策/对内思考…md 第四、五节
+endlegend
+@enduml
