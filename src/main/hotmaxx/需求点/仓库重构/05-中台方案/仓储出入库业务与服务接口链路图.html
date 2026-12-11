@@ -78,30 +78,40 @@ buildMap();
 const ek=z=>z.s+'>'+z.d;
 const stepEvidence=z=>z.obs?'生产可见':z.t==='方法'?'服务内方法':'代码可见';
 const source=z=>'<a href="'+esc(encodeURI(z.src))+'">'+(z.t==='MQ'?'生产清单':'源码')+'</a>';
+const rank=id=>['外部','入口层','网关层','编排层','数据层','报表层','质检线'].indexOf(N.get(id)?.group||'外部');
 function renderLane(c,z){
- const LW=164,LH=58,TH=40,HT=TH+LH,ROW0=26,RG=52;
- const parts=[];
- for(const s of c.steps){if(!parts.includes(s.s))parts.push(s.s);if(!parts.includes(s.d))parts.push(s.d);}
- sceneW=parts.length*LW+40;
- sceneH=HT+ROW0+c.steps.length*RG+18;
+ const LW=164,LH=57,groupTop=44,TH=77,HT=TH+LH,ROW0=26,RG=52,gap=16;
+ const parts=[...new Set(c.steps.flatMap(s=>[s.s,s.d]))];
+ parts.sort((a,b)=>rank(a)-rank(b)||DATA.nodes.findIndex(n=>n.id===a)-DATA.nodes.findIndex(n=>n.id===b));
+ const groups=new Map(),laneX=new Map();
+ for(const id of parts){const layer=N.get(id)?.group||'外部交接';if(!groups.has(layer))groups.set(layer,[]);groups.get(layer).push(id)}
+ sceneW=parts.length*LW+(groups.size-1)*gap+140;
+ sceneH=HT+ROW0+c.steps.length*RG+80;
  for(const id of ['boxes','edges','nodes','stamps'])$('#'+id).replaceChildren();
  layers.clear();
  const kind=s=>s.t==='MQ'?'mq':s.t==='方法'?'method':'http',bb=$('#boxes'),g=$('#edges');
- const xOf=id=>parts.indexOf(id)*LW+LW/2;
- const laneGrp=new Map();
- parts.forEach((p,ci)=>{
-  const x=ci*LW,svc=N.get(p),ext=!svc,grp=elem('g',{},bb);
-  elem('rect',{x,y:TH,width:LW,height:sceneH-TH,fill:ci%2?'#ffffff':'#F1F2F0'},grp);
-  if(ext)elem('rect',{x,y:TH,width:LW,height:sceneH-TH,fill:'#faf3df',opacity:.5},grp);
-  elem('rect',{x,y:TH,width:LW,height:LH,fill:ext?'#f7efdb':(ci%2?'#F1F3F8':'#E9EDF5')},grp);
-  elem('line',{x1:x,y1:TH,x2:x,y2:sceneH,stroke:'#D8DCE4'},grp);
-  elem('line',{x1:x+LW,y1:TH,x2:x+LW,y2:sceneH,stroke:'#D8DCE4'},grp);
-  elem('line',{x1:x,y1:HT,x2:x+LW,y2:HT,stroke:'#D3D8E1'},grp);
-  elem('line',{x1:x+LW/2,y1:HT+6,x2:x+LW/2,y2:sceneH-4,stroke:'#B9C2D2','stroke-dasharray':'3 6'},grp);
-  elem('text',{x:x+LW/2,y:TH+LH/2-4,class:'laneName','text-anchor':'middle'},grp,svc?svc.title:p);
-  elem('text',{x:x+LW/2,y:TH+LH/2+15,class:'laneId','text-anchor':'middle'},grp,svc?p:'外部交接方');
-  laneGrp.set(p,grp);
- });
+ const xOf=id=>laneX.get(id),laneGrp=new Map();
+ const inks={'外部交接':'#b4a788','入口层':'#bcaa86','网关层':'#91a6ba','编排层':'#96a2bd','数据层':'#8da99c','报表层':'#a69db1','质检线':'#aba78c'};
+ let left=8;
+ for(const [layer,members] of groups){
+  const width=members.length*LW,bottom=sceneH-10,color=inks[layer],tint=layer==='数据层'?'#e7efea':palette[layer]||'#f1ece2';
+  const box=elem('g',{class:'lane-layer','data-layer':layer,role:'group','aria-label':layer+'：'+members.join('、')},bb);
+  elem('rect',{x:left,y:groupTop,width,height:bottom-groupTop,rx:10,fill:'#fffefa',stroke:color,'stroke-width':1.8},box);
+  elem('rect',{x:left+1,y:groupTop+1,width:width-2,height:TH-groupTop-1,rx:9,fill:tint},box);
+  elem('text',{x:left+width/2,y:groupTop+22,'text-anchor':'middle',style:'font:bold 16px sans-serif;fill:#344850'},box,layer);
+  elem('line',{x1:left+1,x2:left+width-1,y1:TH,y2:TH,stroke:color,opacity:.6},box);
+  members.forEach((p,i)=>{
+   const x=left+i*LW,mid=x+LW/2,svc=N.get(p),grp=elem('g',{},box);
+   laneX.set(p,mid);laneGrp.set(p,grp);
+   elem('rect',{x:x+1,y:TH+1,width:LW-2,height:LH-1,fill:tint,opacity:.35},grp);
+   if(i)elem('line',{x1:x,y1:TH,x2:x,y2:bottom,stroke:'#dae0dc'},grp);
+   elem('line',{x1:x+1,y1:HT,x2:x+LW-1,y2:HT,stroke:'#d6deda'},grp);
+   elem('line',{x1:mid,y1:HT+6,x2:mid,y2:bottom-6,stroke:'#b9c6c5','stroke-dasharray':'3 6'},grp);
+   elem('text',{x:mid,y:TH+22,class:'laneName','text-anchor':'middle'},grp,svc?svc.title:p);
+   elem('text',{x:mid,y:TH+43,class:'laneId','text-anchor':'middle'},grp,svc?p:'外部交接方');
+  });
+  left+=width+gap;
+ }
  elem('text',{x:16,y:31,class:'laneTitle'},bb,c.name+'　·　'+c.di);
  c.steps.forEach((s,i)=>{
   const yi=HT+ROW0+i*RG,xa=xOf(s.s),xb=xOf(s.d),ty=kind(s),col=WIRE[ty].c,on=mode.i===i,dim=mode.i!==null&&!on,self=s.s===s.d,mx=(xa+xb)/2;
