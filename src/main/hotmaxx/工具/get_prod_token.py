@@ -13,9 +13,12 @@
     万能码哪天变了用 --sms-code 覆盖。
 
 执行（纯标准库，任意目录 python3 直接跑）：
-  python3 src/main/hotmaxx/工具/get_prod_token.py --phone 19864043705 --env dev      # 测试网关：万能码直登
-  python3 src/main/hotmaxx/工具/get_prod_token.py --phone 15735182320                # 线上：发短信→输验证码
-  python3 src/main/hotmaxx/工具/get_prod_token.py --phone 15735182320 --verify       # 拿到后顺手验 /agent/repair 全链路
+  # 测试网关：万能码直登
+  python3 src/main/hotmaxx/工具/get_prod_token.py --phone 15735182320 --env dev
+  # 线上：发短信→输验证码
+  python3 src/main/hotmaxx/工具/get_prod_token.py --phone 15735182320
+  # 拿到后顺手验 /agent/repair 全链路
+  python3 src/main/hotmaxx/工具/get_prod_token.py --phone 15735182320 --verify
   python3 src/main/hotmaxx/工具/get_prod_token.py --phone 15735182320 --verify --store-no 10815
 
 拿到 token 后：
