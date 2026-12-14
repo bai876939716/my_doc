@@ -1,0 +1,59 @@
+@startuml 七阶段主流程
+title 七阶段主流程 · 每个阶段的产出物，就是下一阶段的输入
+
+skinparam defaultFontName PingFang SC
+skinparam defaultFontSize 14
+skinparam defaultFontColor #293B47
+skinparam shadowing false
+skinparam ArrowColor #607782
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #899EA5
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #899EA5
+skinparam PartitionBorderColor #ACBDC2
+skinparam NoteBackgroundColor #FFFDF5
+skinparam NoteBorderColor #C3BCA7
+
+start
+partition "定规格 · 人主导（01–04）" #F1F5FA {
+  :**01 需求分析**\n把「想要个 XX 功能」澄清成：谁用、什么场景、解决什么问题、什么算做成;
+  note right
+    产出：一段能被别人复述的真需求，不是一句愿望。
+    产出立不住就不要进下一阶段——这是整套流程的地基
+  end note
+  :**02 Spec 编写**\n输入是什么、期望行为是什么、边界和异常怎么处理、满足哪几条才算通过;
+  note right
+    产出：可验证的规格。
+    规格里出现「友好」「合理」「优化一下」，就等于没写
+  end note
+  :**03 技术设计**\n改哪些模块、新增哪些接口、数据结构怎么变、对现有调用方有什么影响;
+  note right
+    产出：改造方案。
+    先读现有代码，再动手设计
+  end note
+  :**04 任务拆解**\n切成小任务，标明依赖顺序，每个任务带自己的验收点;
+  note right
+    产出：给 AI 的任务书，也是给人 review 的检查点
+  end note
+}
+partition "做实现 · AI 主导，人把关（05–06）" #EFF6F1 {
+  :**05 AI 实施**\n按任务逐个执行，一次只做清单里的一件事;
+  note right
+    范围一旦扩散（顺手重构、顺手加个功能），
+    后面的验收就失去了基准
+  end note
+  :**06 自动测试**\n产出可重复执行的测试和结果;
+  note right
+    「同样的命令每次都跑出同样的结论」才是测试。
+    「我看它能跑起来」不是
+  end note
+}
+partition "做判定 · 人主导（07）" #FDF3F3 {
+  :**07 结果验收**\n逐条对照原始 Spec，判定通过还是返工;
+  note right
+    验收的依据是当初写下的规格，
+    不是 AI 的自我说明
+  end note
+}
+stop
+@enduml
