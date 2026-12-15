@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" font-family="PingFang SC, Noto Sans SC, Microsoft YaHei, Hiragino Sans GB, sans-serif">
+  <defs>
+    <marker id="sv-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#132522"/></marker>
+  </defs>
+  <path d="M120 40 H380 L420 80 V300 H120 Z" fill="#FFFFFF" stroke="#C9D4D0" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M380 40 V80 H420" fill="none" stroke="#C9D4D0" stroke-width="2" stroke-linejoin="round"/>
+  <text x="150" y="84" font-size="22" font-weight="600" fill="#132522" font-family="Menlo, Consolas, monospace">FA.md</text>
+  <text x="150" y="112" font-size="15" fill="#5E7069">v1：8 条设计点</text>
+  <g font-size="17" fill="#132522">
+    <text x="150" y="152">AI 预填、人确认</text>
+    <text x="150" y="184">能查不问、只问该问</text>
+    <text x="150" y="216">对话锁在 9 个字段</text>
+  </g>
+  <text x="150" y="282" font-size="15" fill="#5E7069">原文留档，不改动</text>
+  <line x1="440" y1="170" x2="556" y2="170" stroke="#132522" stroke-width="2.5" marker-end="url(#sv-ink)"/>
+  <text x="498" y="198" text-anchor="middle" font-size="15" fill="#5E7069">上线前对齐实现</text>
+  <path d="M560 40 H820 L860 80 V300 H560 Z" fill="#FFFFFF" stroke="#C9D4D0" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M820 40 V80 H860" fill="none" stroke="#C9D4D0" stroke-width="2" stroke-linejoin="round"/>
+  <text x="590" y="84" font-size="22" font-weight="600" fill="#132522" font-family="Menlo, Consolas, monospace">FA-v2.md</text>
+  <text x="590" y="112" font-size="15" fill="#5E7069">9 条修订，每条给依据</text>
+  <text x="590" y="152" font-size="17" fill="#132522">「必须传两张照片」</text>
+  <line x1="588" y1="146" x2="748" y2="146" stroke="#B5392D" stroke-width="2"/>
+  <text x="590" y="184" font-size="16" font-weight="600" fill="#B5392D">AI 自加的要求，拆掉</text>
+  <text x="590" y="216" font-size="17" fill="#132522">每条修订：改了什么、为什么改</text>
+  <text x="920" y="120" font-size="16" fill="#5E7069">沉淀下来的是</text>
+  <text x="920" y="158" font-size="26" font-weight="600" fill="#0F6B5C">一份修订对照</text>
+  <g font-size="17" fill="#132522">
+    <text x="920" y="200">半年后有人问</text>
+    <text x="920" y="226">「当时为什么这么改」，</text>
+    <text x="920" y="252">答案就在那里</text>
+  </g>
+</svg>

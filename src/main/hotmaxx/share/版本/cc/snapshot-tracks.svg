@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" font-family="PingFang SC, Noto Sans SC, Microsoft YaHei, Hiragino Sans GB, sans-serif">
+  <defs>
+    <marker id="st-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#132522"/></marker>
+    <marker id="st-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0F6B5C"/></marker>
+  </defs>
+  <text x="100" y="92" font-size="22" font-weight="600" fill="#132522">代码的快照</text>
+  <text x="100" y="300" font-size="22" font-weight="600" fill="#0F6B5C">理解的快照</text>
+  <line x1="100" y1="180" x2="1100" y2="180" stroke="#C9D4D0" stroke-width="3"/>
+  <g fill="#0F6B5C">
+    <circle cx="220" cy="180" r="15"/>
+    <circle cx="500" cy="180" r="15"/>
+    <circle cx="780" cy="180" r="15"/>
+    <circle cx="1060" cy="180" r="15"/>
+  </g>
+  <g fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M213 180 l5 5 l9 -10"/>
+    <path d="M493 180 l5 5 l9 -10"/>
+    <path d="M773 180 l5 5 l9 -10"/>
+    <path d="M1053 180 l5 5 l9 -10"/>
+  </g>
+  <g text-anchor="middle" font-size="18" fill="#5E7069">
+    <text x="220" y="152">需求</text>
+    <text x="500" y="152">方案</text>
+    <text x="780" y="152">代码</text>
+    <text x="1060" y="152">交付</text>
+  </g>
+  <line x1="1060" y1="118" x2="792" y2="118" stroke="#132522" stroke-width="3" marker-end="url(#st-ink)"/>
+  <text x="920" y="100" text-anchor="middle" font-size="17" fill="#5E7069">git、rewind、checkpoint：回到改之前</text>
+  <line x1="780" y1="262" x2="232" y2="262" stroke="#0F6B5C" stroke-width="3" marker-end="url(#st-acc)"/>
+  <text x="500" y="244" text-anchor="middle" font-size="17" fill="#132522">回到「当初要做什么」</text>
+  <text x="500" y="292" text-anchor="middle" font-size="18" font-weight="600" fill="#0F6B5C">写下来、确认过的文档</text>
+</svg>

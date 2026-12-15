@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" font-family="PingFang SC, Noto Sans SC, Microsoft YaHei, Hiragino Sans GB, sans-serif">
+  <defs>
+    <marker id="kl-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#132522"/></marker>
+  </defs>
+  <circle cx="600" cy="230" r="150" fill="none" stroke="#C9D4D0" stroke-width="3"/>
+  <g fill="none" stroke="#132522" stroke-width="2.5" marker-end="url(#kl-ink)">
+    <path d="M651 89 A150 150 0 0 1 741 179"/>
+    <path d="M741 281 A150 150 0 0 1 651 371"/>
+    <path d="M549 371 A150 150 0 0 1 459 281"/>
+    <path d="M459 179 A150 150 0 0 1 549 89"/>
+  </g>
+  <g fill="#F6F8F7" stroke="#132522" stroke-width="2">
+    <rect x="520" y="48" width="160" height="64" rx="8"/>
+    <rect x="660" y="198" width="220" height="64" rx="8"/>
+    <rect x="520" y="348" width="160" height="64" rx="8"/>
+    <rect x="340" y="198" width="220" height="64" rx="8" fill="#0F6B5C" stroke="#0F6B5C"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="600" y="76" font-size="22" font-weight="600" fill="#132522">需求</text>
+    <text x="600" y="100" font-size="15" fill="#5E7069">先读，列依据和冲突</text>
+    <text x="770" y="226" font-size="22" font-weight="600" fill="#132522">SDD 过程</text>
+    <text x="770" y="250" font-size="15" fill="#5E7069">规格、方案、审计、评测集</text>
+    <text x="600" y="376" font-size="22" font-weight="600" fill="#132522">提炼</text>
+    <text x="600" y="400" font-size="15" fill="#5E7069">需求收尾 30 分钟</text>
+    <text x="450" y="226" font-size="22" font-weight="600" fill="#FFFFFF">记忆文件 / skill</text>
+    <text x="450" y="250" font-size="15" fill="#E3EEEA">AGENTS.md、团队仓库</text>
+    <text x="600" y="300" font-size="17" fill="#132522">一次需求的产出</text>
+    <text x="600" y="328" font-size="17" font-weight="600" fill="#0F6B5C">＝下一次需求的输入</text>
+  </g>
+</svg>

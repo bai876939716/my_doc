@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" font-family="PingFang SC, Noto Sans SC, Microsoft YaHei, Hiragino Sans GB, sans-serif">
+  <defs>
+    <marker id="tg-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#132522"/></marker>
+  </defs>
+  <g stroke="#132522" stroke-width="2.5" marker-end="url(#tg-ink)">
+    <line x1="160" y1="135" x2="278" y2="135"/>
+    <line x1="302" y1="135" x2="352" y2="135"/>
+    <line x1="480" y1="135" x2="638" y2="135"/>
+    <line x1="662" y1="135" x2="712" y2="135"/>
+    <line x1="840" y1="135" x2="998" y2="135"/>
+    <line x1="1022" y1="135" x2="1062" y2="135"/>
+  </g>
+  <rect x="40" y="100" width="120" height="70" rx="8" fill="#FFFFFF" stroke="#132522" stroke-width="2"/>
+  <text x="100" y="144" text-anchor="middle" font-size="24" font-weight="600" fill="#132522">需求</text>
+  <rect x="360" y="100" width="120" height="70" rx="8" fill="#FFFFFF" stroke="#132522" stroke-width="2"/>
+  <text x="420" y="144" text-anchor="middle" font-size="24" font-weight="600" fill="#132522">方案</text>
+  <rect x="720" y="100" width="120" height="70" rx="8" fill="#FFFFFF" stroke="#132522" stroke-width="2"/>
+  <text x="780" y="144" text-anchor="middle" font-size="24" font-weight="600" fill="#132522">代码</text>
+  <rect x="1070" y="100" width="110" height="70" rx="8" fill="#E3EEEA" stroke="#0F6B5C" stroke-width="2"/>
+  <text x="1125" y="144" text-anchor="middle" font-size="24" font-weight="600" fill="#0F6B5C">交付</text>
+  <g fill="#0F6B5C">
+    <rect x="283" y="118" width="14" height="100" rx="7"/>
+    <rect x="643" y="118" width="14" height="100" rx="7"/>
+    <rect x="1003" y="118" width="14" height="100" rx="7"/>
+    <circle cx="290" cy="100" r="18"/>
+    <circle cx="650" cy="100" r="18"/>
+    <circle cx="1010" cy="100" r="18"/>
+  </g>
+  <g fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M283 100 l5 5 l9 -10"/>
+    <path d="M643 100 l5 5 l9 -10"/>
+    <path d="M1003 100 l5 5 l9 -10"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="290" y="262" font-size="22" font-weight="600" fill="#0F6B5C">定方案前</text>
+    <text x="290" y="292" font-size="17" fill="#132522">核对原始需求</text>
+    <text x="290" y="318" font-size="15" fill="#5E7069">漏掉的限制、AI 自加的要求</text>
+    <text x="650" y="262" font-size="22" font-weight="600" fill="#0F6B5C">写代码前</text>
+    <text x="650" y="292" font-size="17" fill="#132522">按规格检查方案</text>
+    <text x="650" y="318" font-size="15" fill="#5E7069">受影响的模块、必须保留的行为</text>
+    <text x="1010" y="262" font-size="22" font-weight="600" fill="#0F6B5C">交付前</text>
+    <text x="1010" y="292" font-size="17" fill="#132522">对照原始验收标准</text>
+    <text x="1010" y="318" font-size="15" fill="#5E7069">正常流程和例外</text>
+  </g>
+</svg>

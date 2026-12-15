@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>AI Coding 开发范式与团队经验复用</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#fbfcf9;--ink:#142f3d;--teal:#116c60;--quiet:#456070;--hair:#d1dcda;--wash:#e0f1eb;
+font-family:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+color:var(--ink);background:var(--paper);font-size:min(.0694444444vw,.1234567901vh);-webkit-font-smoothing:antialiased}
+body{margin:0;display:grid;place-items:center;height:100vh;overflow:hidden}
+main{position:relative;width:1440rem;height:810rem;isolation:isolate}
+[hidden]{display:none!important}
+.page{position:absolute;inset:0;padding:65rem 86rem 96rem}
+header{display:flex;align-items:center;gap:25rem;font-size:26rem;line-height:40rem;color:var(--teal);font-weight:600;letter-spacing:1.2rem}
+header span{font-weight:600;line-height:28rem;font-size:30rem;letter-spacing:0;padding-right:25rem;border-right:2rem solid #96b6ae;font-variant-numeric:tabular-nums}
+.composition{margin-top:36rem}
+h1,h2,p,figure,table{margin:0}
+h1{font-size:56rem;font-weight:650;letter-spacing:-1.6rem;line-height:1.28;text-wrap:balance}
+h2{font-weight:600;font-size:32rem;line-height:1.38}
+em{font-style:normal;color:var(--teal)}
+p{font-size:28rem;color:#36505c;line-height:1.65}
+strong{font-weight:600;color:var(--teal)}
+a{color:inherit;text-decoration-line:underline;text-underline-offset:.2em;text-decoration-thickness:1px;text-decoration-color:#9bb7ae}
+a:hover{text-decoration-color:currentColor;color:var(--teal)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--teal);outline-offset:4px}
+table{width:100%;border-collapse:collapse;font-size:27rem;line-height:1.55;text-align:left}
+th{font-weight:600}
+td{color:#304b59}
+tr+tr,thead+tbody{border-top:1.5rem solid var(--hair)}
+table th,table td{padding:0;vertical-align:middle}
+#s1 .composition{display:grid;grid-template-columns:524rem minmax(0,1fr);grid-template-rows:1fr 1fr;column-gap:42rem;height:550rem;align-items:center}
+#s1 h1{grid-column:1;align-self:end;line-height:1.45;font-size:60rem;letter-spacing:-1.3rem}
+#s1 .lead{grid-column:1;align-self:start;margin-top:32rem;font-size:27rem;line-height:1.8}
+.prompt{grid-row:1/3;grid-column:2;line-height:1.35;font-size:27rem}
+.prompt tr{height:82rem}
+.prompt th{width:150rem;padding-left:26rem;font-size:28rem}
+.prompt td{padding-right:8rem}
+.prompt .key{background:var(--wash);border-top:none}
+.prompt .key+.key{border-top:1.5rem solid #c4dfd4}
+.prompt .key+tr:not(.key){border-top:none}
+.prompt .key th{color:var(--teal)}
+.prompt .key td{color:var(--ink);font-weight:550}
+.split{display:grid;grid-template-columns:665rem minmax(0,1fr);column-gap:90rem;align-items:center}
+figure{margin:0}
+figure svg{display:block;width:100%;height:auto;overflow:visible}
+#s2 .split{margin-top:50rem;height:432rem}
+#s2 figure{width:640rem}
+.points{padding-right:15rem;max-width:515rem}
+.points h2{color:var(--ink);margin-bottom:12rem;font-size:34rem}
+.points div+div{border-top:1.5rem solid var(--hair);padding-top:34rem;margin-top:32rem}
+#s3 .split{margin-top:63rem;grid-template-columns:650rem minmax(0,1fr);column-gap:110rem;align-items:start}
+#s3 h2{font-size:32rem}
+.snapshot figure{width:641rem;margin-top:16rem}
+.spec p{font-size:27rem;line-height:1.6;margin-top:12rem}
+.spec .questions{font-size:32rem;line-height:1.58;color:var(--teal);font-weight:600;margin:24rem 0}
+.endnote{position:absolute;left:86rem;bottom:114rem;color:var(--teal);font-weight:550;font-size:26rem;line-height:1.5}
+#s4 .split{margin-top:62rem;grid-template-columns:654rem minmax(0,1fr);column-gap:94rem;align-items:start}
+.project{font-size:25.5rem;line-height:1.55}
+.project tr{height:102rem}
+.project th{width:159rem;color:var(--teal);font-size:27rem}
+.photo{padding:0 0 0 26rem;border-left:1.5rem solid var(--hair)}
+.photo h2{font-size:28rem;padding-left:23rem}
+.photo figure{margin-top:19rem}
+#s5 .reuse{margin-top:45rem;font-size:26rem;line-height:1.48}
+.reuse th:first-child{width:190rem}
+.reuse :is(td,th):nth-child(2){width:310rem}
+.reuse thead{font-size:23rem;color:#4f6a73}
+.reuse thead th{padding-bottom:17rem;font-weight:500}
+.reuse tbody tr{height:105rem}
+.reuse tbody th{font-size:28rem}
+.reuse tbody td:nth-child(2){color:var(--teal);font-weight:550}
+footer{position:absolute;bottom:0;left:86rem;right:86rem;border-top:1.5rem solid var(--hair);height:82rem;display:flex;align-items:center;justify-content:space-between;font-size:19rem;font-weight:500;color:#516773}
+.identity{display:flex;align-items:center;gap:17rem}
+.identity b{font-size:20rem;color:var(--ink);font-weight:600}
+.identity span:not([hidden]){margin-left:14rem}
+.identity a{font-size:17rem;font-weight:400}
+nav{display:flex;align-items:center;gap:9rem}
+button{background:transparent;color:var(--ink);padding:10rem;border:0;display:grid;place-items:center;cursor:pointer;border-radius:6rem}
+button svg{width:25rem;height:25rem;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button:disabled{color:#afbdbb;cursor:default}
+button:hover:enabled{background:#e1eee8}
+#screen{margin-left:24rem}
+#screen svg{width:23rem;height:23rem}
+#pages{display:flex;align-items:center;gap:7rem}
+#pages button{padding:15rem 0;border-radius:0}
+#pages button::before{content:"";height:5rem;width:28rem;background:#d4dfdc;border-radius:3rem}
+#pages button[aria-current=true]::before{background:var(--teal)}
+#pages button:hover{background:transparent}
+#pages button:hover::before{background:#67978c}
+#pages button:focus-visible{outline-offset:0}
+#msg{position:absolute;left:50%;bottom:90rem;transform:translateX(-50%);font-size:22rem;background:var(--ink);color:white;padding:12rem 28rem;border-radius:6rem}
+@media screen and (max-aspect-ratio:1/1){
+:root{font-size:clamp(.56px,.125vw,1px)}
+body{display:block;height:auto;overflow:auto}
+main{width:100%;height:auto}
+.page{position:relative;inset:auto;padding:50rem 40rem 135rem}
+header{font-size:29rem}
+.composition{margin-top:40rem}
+h1,#s1 h1{font-size:51rem;line-height:1.32;letter-spacing:-1rem}
+h2,.points h2{font-size:34rem}
+p,#s1 .lead,.spec p,#s5 .reuse,.prompt,.project,.endnote,.prompt th,.project th{font-size:29rem}
+#s1 .composition,.split,#s2 .split{display:block;height:auto}
+#s1 .lead br{display:none}
+#s1 .lead{margin:24rem 0 42rem}
+.prompt th{width:148rem;padding-left:12rem}
+.prompt td,.project td{padding:19rem 0}
+#s2 .split,#s3 .split,#s4 .split{margin-top:46rem}
+#s2 figure,.snapshot figure{max-width:100%;margin:0 auto}
+.points br{display:none}.points,.spec{margin:46rem 0 0;max-width:none}
+.endnote{position:static;margin-top:48rem}
+.photo{border:none;margin-top:42rem;padding:0}
+.photo h2{padding:0}
+#s5 .reuse,#s5 .reuse tbody{display:block}
+#s5 .reuse thead{display:none}
+#s5 .reuse tr{display:block;height:auto;padding:33rem 0}
+#s5 .reuse :is(th,td){display:block;width:auto}
+#s5 .reuse tbody th{font-size:32rem}
+#s5 .reuse td{padding-top:10rem}
+#s5 .reuse br{display:none}
+#s5 .reuse a+a{margin-left:25rem}
+.photo figure{max-width:610rem}
+footer{background:var(--paper);position:fixed;padding:0 20rem;left:0;right:0;height:101rem}
+.identity b,#screen,.identity>div{display:none}
+.identity span:not([hidden]){margin-left:10rem}
+.identity a{font-size:23rem}
+#pages button::before{width:31rem;height:7rem}
+nav{gap:18rem}
+button svg{width:44rem;height:44rem}
+}
+@page{size:15in 8.4375in;margin:0}
+@media print{
+:root{font-size:1px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body,main{display:block;height:auto;overflow:visible}
+.page,.page[hidden]{display:block!important;position:relative;width:1440px;height:810px;break-after:page;background:var(--paper)}
+.page:last-of-type{break-after:auto}
+footer,#msg{display:none!important}
+a{text-decoration:none}
+}
+</style>
+</head>
+<body>
+<main aria-label="AI Coding 开发范式与团队经验复用" aria-roledescription="演示文稿">
+<section id="s1" class="page" aria-labelledby="headline1" >
+<header><span>01</span>提示词的通用范式</header>
+<div class="composition"><h1 id="headline1">最容易说不清的，<br>是<em>上下文</em>和<em>边界</em></h1>
+<p class="lead">团队习以为常的业务前提和约束，<br>最容易漏掉，却直接影响 AI 的判断。</p>
+<table class="prompt" aria-label="提示词的六个要素"><tbody><tr class=""><th scope="row">角色</th><td>AI 承担什么职责？</td></tr><tr class=""><th scope="row">目标</th><td>这次要解决什么问题？</td></tr><tr class="key"><th scope="row">上下文</th><td>业务现状如何？过去为什么这样做？</td></tr><tr class="key"><th scope="row">边界</th><td>能改什么？必须保留什么？谁来确认？</td></tr><tr class=""><th scope="row">输出</th><td>交付什么？如何验收？</td></tr><tr class=""><th scope="row">示例</th><td>哪些输入和结果可以参考？</td></tr></tbody></table></div>
+</section><section id="s2" class="page" aria-labelledby="headline2" hidden>
+<header><span>02</span>ReAct 与错误传递</header>
+<div class="composition"><h1 id="headline2">上一轮的输出，是<em>下一轮的输入</em></h1>
+<div class="split">
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 610 399" width="610" height="399" role="img" aria-labelledby="d2t d2d">
+<title id="d2t">ReAct工作循环</title><desc id="d2d">Agent 依据判断采取行动，再把观察结果带入下一轮判断。</desc>
+<rect width="100%" height="100%" fill="#fbfcf9"/><g font-family="Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="end2" markerWidth="15" markerHeight="15" refX="11" refY="7.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L12 7.5L1 14" fill="none" stroke="#557b7d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><path d="M 382 67 A 169 169 0 0 1 474 219" stroke="#557b7d" fill="none" stroke-width="4" stroke-linecap="round" marker-end="url(#end2)"/><path d="M 397 360 A 169 169 0 0 1 214 360" stroke="#557b7d" fill="none" stroke-width="4" stroke-linecap="round" marker-end="url(#end2)"/><path d="M 136 219 A 169 169 0 0 1 228 67" stroke="#557b7d" fill="none" stroke-width="4" stroke-linecap="round" marker-end="url(#end2)"/><circle cx="305" cy="73" r="69" fill="#d5eee6"/><text x="305" y="84" text-anchor="middle" fill="#105c52" font-size="33" font-weight="600">判断</text><circle cx="451" cy="298" r="69" fill="#dceaf5"/><text x="451" y="309" text-anchor="middle" fill="#2e536d" font-size="33" font-weight="600">行动</text><circle cx="159" cy="298" r="69" fill="#f6e9d3"/><text x="159" y="309" text-anchor="middle" fill="#79572a" font-size="33" font-weight="600">观察</text><text x="305" y="231" text-anchor="middle" fill="#183340" font-size="40" font-weight="650">ReAct</text></g>
+</svg></figure>
+<div class="points">
+<div><h2>错误传递</h2><p>一次误判成为后续行动的前提，就可能<strong>一步错，步步错。</strong></p></div>
+<div><h2>目标偏移</h2><p>当 Agent 只顾完成眼前的步骤，<br>就可能偏离最初的业务目标。</p></div>
+</div></div></div>
+</section><section id="s3" class="page" aria-labelledby="headline3" hidden>
+<header><span>03</span>从状态快照与回滚到 SDD</header>
+<div class="composition"><h1 id="headline3">在关键节点，<em>用文档记录共识</em></h1>
+<div class="split">
+<div class="snapshot"><h2>快照与回滚是通用的工程范式</h2><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 655 308" width="655" height="308" role="img" aria-labelledby="d3t d3d">
+<title id="d3t">状态快照与回滚</title><desc id="d3d">在关键节点保存快照，继续执行。发现偏差时，回滚到可靠状态。</desc>
+<rect width="100%" height="100%" fill="#fbfcf9"/><g font-family="Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><defs><marker id="end3" markerWidth="15" markerHeight="15" refX="11" refY="7.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L12 7.5L1 14" fill="none" stroke="#16695f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><path d="M95 119 H560" fill="none" stroke="#819899" stroke-width="4"/><path d="M206 110 l11 9 -11 9" stroke="#628181" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M440 110 l11 9 -11 9" stroke="#628181" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M560 151 V214 Q560 253 523 253 H132 Q95 253 95 215 V153" stroke="#16695f" fill="none" stroke-width="4" stroke-linecap="round" marker-end="url(#end3)"/><text x="95" y="58" text-anchor="middle" fill="#16695f" font-size="30" font-weight="600">保存快照</text><circle cx="95" cy="119" r="24" fill="#d8efe7"/><circle cx="95" cy="119" r="10" fill="#16695f"/><text x="327" y="58" text-anchor="middle" fill="#466987" font-size="30" font-weight="600">继续执行</text><circle cx="327" cy="119" r="24" fill="#dceaf4"/><circle cx="327" cy="119" r="10" fill="#466987"/><text x="560" y="58" text-anchor="middle" fill="#9b5935" font-size="30" font-weight="600">发现偏差</text><circle cx="560" cy="119" r="24" fill="#fae8d9"/><circle cx="560" cy="119" r="10" fill="#9b5935"/><text x="327" y="224" text-anchor="middle" fill="#16695f" font-size="29" font-weight="600">回滚到可靠状态</text></g>
+</svg></figure></div>
+<div class="spec"><h2>规格驱动开发（SDD）</h2>
+<p>把目标、边界和验收标准写进文档。</p>
+<p class="questions">做什么？<br>哪些不能改？<br>怎样算完成？</p>
+<p>把确认过的结论作为下一步的输入。</p></div></div>
+<p class="endnote">人和 Agent 有了共同的依据，就能提前纠偏，按约定验收。</p></div>
+</section><section id="s4" class="page" aria-labelledby="headline4" hidden>
+<header><span>04</span>我的实践</header>
+<div class="composition"><h1 id="headline4">门店报修 <em>AI 智能填报</em></h1>
+<div class="split">
+<table class="project" aria-label="我的四份项目文档"><tbody><tr><th scope="row"><a href="../../需求点/输入优化/产品/FA-v2.md" target="_blank" rel="noopener noreferrer">产品方案</a></th><td>明确拍两张是建议，传一张就能继续。</td></tr><tr><th scope="row"><a href="../../需求点/输入优化/方案/技术方案-v2.md" target="_blank" rel="noopener noreferrer">技术方案</a></th><td>保留初稿，逐条说明 12 项修订及其依据。</td></tr><tr><th scope="row"><a href="../../需求点/输入优化/实施/建设步骤清单.md" target="_blank" rel="noopener noreferrer">实施清单</a></th><td>列明分工，Claude 写代码，我走读验证。</td></tr><tr><th scope="row"><a href="../../需求点/输入优化/实施/测试/测试用例参考-门店报修AI填报.md" target="_blank" rel="noopener noreferrer">验收用例</a></th><td>验证没传照片和只传一张这两种情况。</td></tr></tbody></table>
+<div class="photo"><h2>现场照片的验收边界</h2><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 564 380" width="564" height="380" role="img" aria-labelledby="d4t d4d">
+<title id="d4t">报修照片验收边界</title><desc id="d4d">没传照片时拦截提交，传一张即可继续，拍两张是建议。</desc>
+<rect width="100%" height="100%" fill="#fbfcf9"/><g font-family="Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><circle cx="69" cy="72" r="47" fill="#f8e7d8"/><text x="69" y="86" text-anchor="middle" fill="#9a512d" font-size="43" font-weight="650">0</text><text x="139" y="82" text-anchor="middle" fill="#456072" font-size="27" font-weight="500">张</text><path d="M176 72h48" fill="none" stroke="#9a512d" stroke-width="2.5"/><text x="250" y="82" fill="#9a512d" font-size="26" font-weight="600">缺少照片，拦截提交</text><circle cx="69" cy="190" r="47" fill="#d7ede5"/><text x="69" y="204" text-anchor="middle" fill="#135f56" font-size="43" font-weight="650">1</text><text x="139" y="200" text-anchor="middle" fill="#456072" font-size="27" font-weight="500">张</text><path d="M176 190h48" fill="none" stroke="#135f56" stroke-width="2.5"/><text x="250" y="200" fill="#135f56" font-size="26" font-weight="600">满足照片要求，可以继续</text><circle cx="69" cy="308" r="47" fill="#e1ebf5"/><text x="69" y="322" text-anchor="middle" fill="#345973" font-size="43" font-weight="650">2</text><text x="139" y="318" text-anchor="middle" fill="#456072" font-size="27" font-weight="500">张</text><path d="M176 308h48" fill="none" stroke="#345973" stroke-width="2.5"/><text x="250" y="318" fill="#345973" font-size="26" font-weight="600">建议拍摄数量</text></g>
+</svg></figure></div>
+</div></div>
+</section><section id="s5" class="page" aria-labelledby="headline5" hidden>
+<header><span>05</span>团队价值沉淀</header>
+<div class="composition"><h1 id="headline5">让这次的经验，成为<em>下一次需求的输入</em></h1>
+<table class="reuse" aria-label="团队可以复用的规范、方法和知识">
+<thead><tr><th>沉淀什么</th><th>放在哪里</th><th>如何复用</th></tr></thead>
+<tbody>
+<tr><th scope="row">项目规范</th><td><a href="https://code.claude.com/docs/en/memory" target="_blank" rel="noopener noreferrer">CLAUDE.md</a><br><a href="https://developers.openai.com/codex/guides/agents-md/" target="_blank" rel="noopener noreferrer">AGENTS.md</a></td><td>Claude Code 用 <b>/init</b> 生成 CLAUDE.md 初稿。<br>Codex 从 AGENTS.md 读取开发约定和文档入口。</td></tr>
+<tr><th scope="row">工作方法</th><td><a href="https://developers.openai.com/codex/skills/" target="_blank" rel="noopener noreferrer">团队 Skill</a></td><td>将需求澄清、方案评审和验收中反复用到的步骤<br>写成 Skill，供团队在同类任务中调用。</td></tr>
+<tr><th scope="row">项目知识</th><td>模块文档与回归用例</td><td>从 SDD 文档中提炼业务域知识、团队黑话、默认前提、<br>暗逻辑和踩过的坑，写明适用条件和验证方法。</td></tr>
+</tbody></table>
+<p class="endnote">下次开发前，先让 Agent 查阅现行规则，列出可以沿用的结论和需要重新确认的边界。</p></div>
+</section>
+<footer>
+<div class="identity"><b>AI Coding</b><div>开发范式与团队经验复用</div><span class="ref" hidden></span><span class="ref" hidden><a href="https://react-lm.github.io/" target="_blank" rel="noopener noreferrer">ReAct 项目主页</a></span><span class="ref" hidden><a href="https://github.com/github/spec-kit" target="_blank" rel="noopener noreferrer">GitHub Spec Kit</a></span><span class="ref" hidden><a href="../开发范式实践篇.md" target="_blank" rel="noopener noreferrer">开发范式实践篇</a></span><span class="ref" hidden><a href="../AGENTS.md" target="_blank" rel="noopener noreferrer">项目文档维护约定</a></span></div>
+<nav aria-label="翻页">
+<button type="button" id="prev" title="上一页（←）" aria-label="上一页（←）"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<div id="pages"><button title="1　提示词的通用范式" aria-label="转到第1页，提示词的通用范式"></button><button title="2　ReAct 与错误传递" aria-label="转到第2页，ReAct 与错误传递"></button><button title="3　从状态快照与回滚到 SDD" aria-label="转到第3页，从状态快照与回滚到 SDD"></button><button title="4　我的实践" aria-label="转到第4页，我的实践"></button><button title="5　团队价值沉淀" aria-label="转到第5页，团队价值沉淀"></button></div>
+<button type="button" id="next" title="下一页（→ 或空格）" aria-label="下一页（→ 或空格）"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7 -7 7"/></svg></button>
+<button type="button" id="screen" title="进入全屏 (F)" aria-label="进入全屏 (F)"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V3H9M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button>
+</nav>
+</footer>
+<div id="msg" role="status" hidden></div>
+</main>
+<script>
+const slides=[...document.querySelectorAll("section")], prev=document.getElementById("prev"), next=document.getElementById("next"), screenButton=document.getElementById("screen"), tabs=[...document.querySelectorAll("#pages button")], refs=[...document.querySelectorAll(".ref")];
+let pos=-1;
+const fromHash=()=>{const index=slides.findIndex(s=>s.id===location.hash.slice(1));return index<0 ? 0 : index};
+function show(where,write=true){
+  const idx=Math.max(0,Math.min(slides.length-1,where));
+  if(idx===pos)return;
+  pos=idx;
+  slides.forEach((s,j)=>{s.hidden=j!==idx;tabs[j].setAttribute("aria-current",String(j===idx));refs[j].hidden=j!==idx||!refs[j].innerHTML});
+  prev.disabled=idx===0; next.disabled=idx===slides.length-1;
+  document.title=slides[idx].querySelector("header").textContent.slice(2)+" | AI Coding 开发范式与团队经验复用";
+  if(write && location.hash!=="#s"+(idx+1))try{history.replaceState(null,"","#s"+(idx+1))}catch{location.hash=slides[idx].id}
+  window.scrollTo(0,0);
+}
+function full(){
+  try{
+    const exiting=document.fullscreenElement||document.webkitFullscreenElement, a=exiting?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement);
+    a?.catch(fallback)
+  }catch{fallback()}
+}
+function fallback(){
+ const el=document.getElementById('msg');el.textContent='可通过浏览器菜单切换全屏';el.hidden=false;
+ setTimeout(()=>el.hidden=true,2600)
+}
+prev.addEventListener('click',()=>show(pos-1));
+next.addEventListener('click',()=>show(pos+1));
+screenButton.addEventListener('click',full);
+tabs.forEach((b,i)=>b.addEventListener('click',event=>{show(i);if(event.detail)b.blur()}));
+window.addEventListener('hashchange',()=>show(fromHash(),false));
+document.addEventListener('fullscreenchange',()=>{const t=document.fullscreenElement?"退出全屏 (F)":"进入全屏 (F)";screenButton.title=t;screenButton.setAttribute("aria-label",t)});
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key===' '&&e.target.closest('button:focus-visible')&&!e.shiftKey)return;
+ const actions={ArrowRight:pos+1,ArrowDown:pos+1,PageDown:pos+1,' ':pos+(e.shiftKey?-1:1),ArrowLeft:pos-1,ArrowUp:pos-1,PageUp:pos-1,Home:0,End:slides.length-1};
+ if(Object.hasOwn(actions,e.key)){e.preventDefault();show(actions[e.key])}
+ else if(/^[1-5]$/.test(e.key))show(Number(e.key)-1)
+ else if(e.key.toLowerCase()==='f'){e.preventDefault();if(!e.repeat)full()}
+});
+let start=null;
+window.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true});
+window.addEventListener('touchend',e=>{if(!start)return;
+const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
+if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.8)show(pos+(dx<0?1:-1));start=null;},{passive:true});
+show(fromHash(),false);
+</script>
+</body>
+</html>

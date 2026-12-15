@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" font-family="PingFang SC, Noto Sans SC, Microsoft YaHei, Hiragino Sans GB, sans-serif">
+  <rect x="100" y="50" width="40" height="40" rx="6" fill="#FFFFFF" stroke="#132522" stroke-width="2"/>
+  <text x="120" y="79" text-anchor="middle" font-size="20" font-weight="600" fill="#132522">测</text>
+  <rect x="170" y="50" width="480" height="40" rx="6" fill="#0F6B5C"/>
+  <text x="670" y="77" font-size="18" fill="#132522">跑脚本实测复现</text>
+  <rect x="100" y="120" width="40" height="40" rx="6" fill="#FFFFFF" stroke="#132522" stroke-width="2"/>
+  <text x="120" y="149" text-anchor="middle" font-size="20" font-weight="600" fill="#132522">读</text>
+  <rect x="170" y="120" width="300" height="40" rx="6" fill="#0F6B5C" fill-opacity="0.55"/>
+  <text x="490" y="147" font-size="18" fill="#132522">看代码确认</text>
+  <rect x="100" y="190" width="40" height="40" rx="6" fill="#FFFFFF" stroke="#132522" stroke-width="2"/>
+  <text x="120" y="219" text-anchor="middle" font-size="20" font-weight="600" fill="#132522">猜</text>
+  <rect x="170" y="190" width="140" height="40" rx="6" fill="none" stroke="#0F6B5C" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="330" y="217" font-size="18" fill="#132522">推测</text>
+  <rect x="880" y="40" width="300" height="200" rx="10" fill="#F6E4E1" stroke="#B5392D" stroke-width="1.5"/>
+  <text x="910" y="82" font-size="18" font-weight="600" fill="#B5392D">查出一个洞</text>
+  <text x="910" y="124" font-size="18" fill="#132522">A 店员的草稿，</text>
+  <text x="910" y="152" font-size="18" fill="#132522">B 店员能接着填</text>
+  <text x="910" y="204" font-size="16" fill="#5E7069">文档写了，服务端没执行</text>
+</svg>
