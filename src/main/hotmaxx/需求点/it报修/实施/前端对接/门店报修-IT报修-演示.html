@@ -2155,7 +2155,7 @@ function formMissing(){                                   // 校验顺序同线�
   if(!F.desc.trim()) return '描述具体故障';
   if(!F.photos.length) return '现场照片（至少一张）';
   if(F.phone) return /^1[3-9]\d{9}$/.test(F.phone)?'':'有效的 11 位联系电话';
-  return (S.ctx&&S.ctx.phone_masked)?'':'联系电话';        // 没填 = 用本人号码；本人号码也没带出就得填
+  return /^1[3-9]\d\*{4}\d{4}$/.test(S.ctx&&S.ctx.phone_masked)?'':'联系电话';
 }
 async function submitForm(){
   if(F.busy) return formToast('请稍候，正在提交…');
@@ -2163,6 +2163,7 @@ async function submitForm(){
   const miss=formMissing();
   if(miss){ $('#formErr').textContent='请补充'+miss; $('#formBody').scrollTop=0; return }
   const it=isFormIt();
+  const phone=F.phone;   // 固定本次提交时填写的号码，避免请求期间输入框内容变化
   F.busy=true; formBadge(); const sb=$('#formSubmit'); sb.disabled=true; sb.textContent='提交中…';
   let sid='', ok=false;
   try{
@@ -2174,11 +2175,15 @@ async function submitForm(){
     if(r.state!=='confirm') r=await send({type:'enum_pick', field:'category', value:F.cat});
     if(r.state!=='confirm') r=await send({type:'upload_done', attachments:F.photos.map(p=>({name:p.name,url:p.url}))});
     if(it && r.state!=='confirm') r=await send(F.snMissing?{type:'sn', missing:true}:{type:'sn', sn:F.sn.trim()});
-    if(r.state!=='confirm') r=await send(F.phone?{type:'phone', phone:F.phone}:{type:'phone', use_default:true});
+    // 默认电话可用时已经进入确认态，用户改填的号码仍须明确发送。
+    if(phone) r=await send({type:'phone', phone});
+    else if(r.state!=='confirm') r=await send({type:'phone', use_default:true});
     // ③ 到确认态、且表单里写的故障描述确实登记上了才提交（描述是服务端从那句话里抽的：模型没抽到/降级时会落空，
     //    非 IT 单落空会被系统默认描述顶掉——那就不是门店填的内容，宁可不出单）
     if(r.state!=='confirm') throw {code:0, message:'信息没集齐，没能提交（停在「'+(FOCUS_LABEL[r.focus]||r.focus||r.state)+'」），请到 AI 对话里核对'};
     const c0=((await api('/sessions/'+sid,'POST')).collected)||{};
+    if(phone && c0.phone!==phone.slice(0,3)+'****'+phone.slice(-4))
+      throw {code:0, message:'确认单联系电话与填写的号码不一致，请核对后重试'};
     const detail=String(typeof c0.detail==='string'?c0.detail:(c0.detail&&c0.detail.value)||'').trim();
     if(!detail || /详见现场照片/.test(detail)) throw {code:0, message:'故障描述没能登记上（服务端没按原话记录），这一单没有提交；请到 AI 对话里报，或稍后重试'};
     const res=await api('/sessions/'+sid+'/submit','POST'); ok=true;
