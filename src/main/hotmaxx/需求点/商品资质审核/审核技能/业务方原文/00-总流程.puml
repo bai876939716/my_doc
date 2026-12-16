@@ -1,0 +1,32 @@
+@startuml
+title 业务方判别技能 总流程
+
+start
+:第0步 wecom media extract 读取全部材料\n提取标题 编号 日期 名称 印章等全部可见文字;
+note right
+命令 wecom media extract 来自 wecom-media 技能
+PDF与图片一并处理
+end note
+:第1步 自动分类材料类型 命中即停;
+if (同时含入境检验检疫证明与报关单特征?) then (是)
+  :路由 模块B 进口品审核;
+elseif (同时含报关单与卫检单或卫生证书特征?) then (是)
+  :路由 模块B 进口品审核;
+elseif (含出厂检验报告标题且为厂家自检?) then (是)
+  :路由 模块C 出厂报告审核;
+elseif (含CMA或CNAS章且标题为检测类报告?) then (是)
+  :路由 模块A 三方检测报告审核;
+elseif (含消毒产品生产许可证?) then (是)
+  :路由 模块D 消毒许可证审核;
+else (均不命中)
+  :仅单份一般资质文件\n模块E P图作假识别通用检查;
+endif
+:第2步 按所路由模块执行审核;
+note right: 各模块均先调用模块E 七维度P图识别
+:第3步 输出统一格式审核报告;
+note right
+所有内容合并为一个表格
+模块B另有专属输出格式
+end note
+stop
+@enduml

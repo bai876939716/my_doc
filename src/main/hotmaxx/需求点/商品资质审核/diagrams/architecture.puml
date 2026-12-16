@@ -1,0 +1,58 @@
+@startuml
+title 商品资质审核主流程
+
+|CRM页面|
+start
+:编辑审核规则 MD;
+note right
+  页面经公司网关鉴权
+  由 ai-middle 注入 X-Uid 转发
+end note
+|ai-middle|
+:转发规则保存;
+|Python审核服务|
+:规则版本落库并置 active;
+|CRM提报服务|
+:提报单新建或更新;
+:内网直调触发审核\n携带商品信息与材料 URL;
+|Python审核服务|
+:校验与幂等检查;
+if (同单号已有未终态任务?) then (是)
+  :返回原任务号;
+  stop
+else (否)
+  :任务落库 queued;
+endif
+:进入优先级队列;
+note right
+  repair 会话轮 P0 最高
+  审核 high P1 normal P2 low P3
+  低优遇队列满返回 429
+end note
+if (低优任务且队列已满?) then (是)
+  :拒绝 429;
+  stop
+else (否)
+  :排队等待;
+endif
+:Worker 取任务并锁定规则版本;
+:拉取材料\nPDF 渲染图片、图片压缩;
+|多模态模型|
+:规划调用\n规则全文加材料首页图;
+|Python审核服务|
+:得到审核单元分组;
+|多模态模型|
+:逐单元判定调用;
+|Python审核服务|
+:输出归一与 verdict 合并;
+:结果落库 done;
+|CRM页面|
+:查询审核详情;
+|ai-middle|
+:转发查询;
+|Python审核服务|
+:返回状态与审核结果;
+|CRM页面|
+:展示审核结论;
+stop
+@enduml

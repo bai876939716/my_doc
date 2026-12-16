@@ -1,0 +1,78 @@
+@startuml
+title 业务方判别技能 模块B 进口品审核
+
+start
+:第0步 调用模块E 对卫检单与报关单P图检查;
+if (发现明显造假嫌疑?) then (是)
+  :输出不通过并终止;
+  stop
+else (否)
+endif
+:第1步 材料归属锁定\n卫检单编号前18位 比对报关单海关编号;
+note right
+卫检编号共21位 即18位报关单号加3位流水
+两张报关单等长仅差1至2位 须写疑似改号形态需看原件
+逐位比对 差1位WARN 差2位以上FAIL
+end note
+if (唯一对上一张报关单?) then (是)
+  :其余材料不参与本票任何判定;
+elseif (对不上任何一张?) then (是)
+  :整票WARN 材料归属不清 暂停判定;
+  stop
+else (对上两张及以上)
+  :整票WARN 列出全部候选 不选不猜;
+  stop
+endif
+:第2步 判类目 按顺序命中即停;
+note right
+顺序 oral food toy cosmetic daily other
+漱口水先判口腔 防止被化妆品吞掉
+other 类目单独WARN 日期一项不判
+end note
+if (类目为cosmetic?) then (是)
+  if (批次早于备案日期?) then (是)
+    :细分 cosmetic_a;
+  else (否)
+    :细分 cosmetic_b;
+  endif
+else (其他类目)
+endif
+:第2.5步 商品信息一致性核验\n名称 规格产地三方交叉比对;
+note right
+来源 卫检报关单 提报商品 包装背标
+香型口味型号系列不同直接FAIL
+end note
+if (任一项FAIL?) then (是)
+  :输出不通过并终止;
+  stop
+else (否)
+endif
+:第3步 六项核验;
+note right
+海关编号 收货人 合同号
+提运单号 备案号 日期
+每项按专属规则判级
+end note
+:第4步 逐项判级;
+note right
+四值 PASS WARN FAIL NA
+一侧缺失一律WARN并写明哪格没读到
+end note
+:第5步 由固定规则计算结论;
+if (任一FAIL?) then (是)
+  :不通过;
+elseif (无FAIL但有WARN?) then (是)
+  :通过有提示;
+elseif (全部NA?) then (是)
+  :无法判定;
+else (全PASS或PASS与NA混排)
+  :通过;
+endif
+:按模块B专属格式输出\n末行加注未查证书真伪;
+if (类目为cosmetic?) then (是)
+  :输出备案状态人工复核项;
+else (否)
+  :填NA 不计入结论;
+endif
+stop
+@enduml
