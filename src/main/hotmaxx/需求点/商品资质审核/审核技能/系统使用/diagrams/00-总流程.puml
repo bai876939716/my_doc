@@ -1,0 +1,43 @@
+@startuml
+title 系统审核规则 总流程
+
+skinparam activity {
+  BackgroundColor<<ext>> #FDE3E3
+  BorderColor<<ext>> #CC0000
+}
+
+start
+:接收结构化提报数据\n资质图带类型标注与批次绑定;
+:按系统传入资质类型划分审核单元;
+note right
+单元由标注类型判定 不按图片内容识别
+内容与标注不符不通过 不可辨WARN需原件
+end note
+if (标注为进口单据?) then (是)
+  :进口品审核单元;
+elseif (标注为出厂检验报告?) then (是)
+  :出厂报告审核单元;
+elseif (标注为检测报告?) then (是)
+  :三方检测报告审核单元;
+elseif (标注为消毒许可证?) then (是)
+  :消毒许可证审核单元;
+else (无标注或未知)
+  :通用P图疑点识别单元;
+endif
+:单元内先P图疑点识别\n再逐项判级;
+:仿人工核验项按结果判级; <<ext>>
+note right
+阿冉执行（仿人工核验接口）
+药监局备案判定 不通过附理由与时间
+二维码扫码判定 仅返回通过或不通过
+结果随输入提供 不自行推断
+end note
+:四态判级 PASS WARN FAIL NA;
+:汇总输出整单结论;
+stop
+
+legend right
+红色步骤 由阿冉同事执行（仿人工核验接口）
+判别规则见 仿人工核验判别规则.md
+endlegend
+@enduml

@@ -1,0 +1,67 @@
+@startuml
+title 系统审核规则 进口品审核
+
+start
+:P图疑点识别 七维度按§3;
+note right
+单元边界 不解码二维码 不查单一窗口
+视觉疑点只提示不判真伪
+end note
+:材料归属锁定\n卫检编号前18位比对报关单海关编号;
+note right
+卫检编号共21位 即18位报关号加3位流水
+逐位比对 差1位WARN 差2位以上FAIL
+两张等长仅差1至2位 注明疑似改号需原件
+end note
+if (唯一对上一张报关单?) then (是)
+  :其余材料不参与本票任何判定;
+elseif (对不上任何一张?) then (是)
+  :整单元WARN 材料归属不清 各项暂停;
+  stop
+else (对上两张及以上)
+  :整单元WARN 列出全部候选 不选不猜;
+  stop
+endif
+:判类目 按顺序命中即停;
+note right
+oral food toy cosmetic daily other
+漱口水先判口腔 防止被化妆品吞掉
+other 单独WARN 日期一项不判
+end note
+if (类目为cosmetic?) then (是)
+  if (批次早于备案日期?) then (是)
+    :细分 cosmetic_a;
+  else (否)
+    :细分 cosmetic_b;
+  endif
+else (其他类目)
+endif
+:商品信息三方交叉核验\n名称 规格产地 任一FAIL终止;
+note right
+来源 卫检报关单 提报商品 包装背标
+香型口味型号系列不同直接FAIL
+终止后未核项WARN 依据注明已终止未核
+end note
+:六项核验 只核六项;
+note right
+海关编号 收货人 合同号
+提运单号 备案号 日期
+备案号仅cosmetic 只比8位以上数字段
+日期按类目取规则
+end note
+:逐项判级 四态;
+note right: 一侧缺失一律WARN 写明哪格没读到
+:按固定规则计算结论;
+if (任一FAIL?) then (是)
+  :不通过;
+elseif (无FAIL但有WARN?) then (是)
+  :通过有提示;
+elseif (全部NA?) then (是)
+  :无法判定;
+else (全PASS或混排)
+  :通过;
+endif
+:输出整单结论;
+note right: 进口化妆品是否纳入备案仿人工核验 待确认B2
+stop
+@enduml

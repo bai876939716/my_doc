@@ -1,0 +1,77 @@
+@startuml
+title 系统审核规则 三方检测报告审核
+
+skinparam activity {
+  BackgroundColor<<ext>> #FDE3E3
+  BorderColor<<ext>> #CC0000
+}
+
+start
+:第一关 资质核验\n图片识别有无CMA或CNAS标识;
+note right
+仅图片识别 不做官网核验
+章上编号仅作依据记录
+end note
+if (品类为食品或个护化妆品?) then (是)
+  if (无标识或标识异常?) then (是)
+    :该项FAIL 不再执行其余核对项;
+    stop
+  else (否)
+  endif
+else (玩具居家)
+  :无标识仅WARN提示 继续核对;
+endif
+:第二关 P图疑点识别 七维度按§3;
+note right
+视觉疑点只提示不判真伪
+维度7内容一致性转仿人工核验
+end note
+:第三关 按品类逐项核对;
+if (品类为食品?) then (是)
+  :核名称 规格 生产商 签发日期 检测项目;
+  note right
+  有效期 提报批次生产日期前后1年
+  检测项目 微生物与铅二选一 全无FAIL
+  生产商优先比对 无生产商再核委托商
+  形态本质差异直接FAIL
+  end note
+elseif (品类为个护化妆品或居家?) then (是)
+  :核名称 规格 生产商 签发日期 检测项目;
+  note right
+  有效期 前后3年
+  微生物铅安全性三选一 全缺仅WARN
+  生产商优先比对 无生产商再核委托商
+  end note
+else (玩具)
+  :按非食口径核名称与生产商;
+  note right
+  不核规格与检测项目
+  签发日期不设限
+  end note
+endif
+if (报告带二维码或条形码?) then (是)
+  :二维码扫码判定; <<ext>>
+  note right: 阿冉执行（仿人工核验） 仅通过或不通过
+else (否)
+endif
+if (商品为化妆品?) then (是)
+  :国家药监局备案判定; <<ext>>
+  note right
+  阿冉执行（仿人工核验） 不通过附理由与时间
+  进口化妆品是否纳入 待确认B2
+  end note
+else (否)
+endif
+:仿人工核验项按结果判级\n结果随输入提供 见 §8.1;
+note right
+扫码不通过 维度7查验项FAIL
+备案判定不通过 整单FAIL 透传理由与时间
+end note
+:输出四态结论;
+stop
+
+legend right
+红色步骤 由阿冉同事执行（仿人工核验接口）
+判别规则见 仿人工核验判别规则.md
+endlegend
+@enduml

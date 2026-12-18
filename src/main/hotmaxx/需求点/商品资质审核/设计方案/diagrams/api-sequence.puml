@@ -6,7 +6,7 @@ participant "公司网关" as gw
 participant "ai-middle" as mid
 participant "Python 审核服务" as svc
 participant "提报服务" as biz
-participant "同事查验服务" as ver
+participant "阿冉 仿人工核验" as ver
 participant "多模态模型" as vlm
 
 == 规则管理 页面链路 ==
@@ -25,11 +25,11 @@ svc -> svc : 写入 queued 作废同单旧版本排队任务
 loop 每个间隔 在途未满时
   svc -> svc : 领取 任务置为 running
   svc -> svc : 下载 渲染 解码材料
-  alt 启用外部查验 且 解出码值
-    svc -[#red]> ver : 提交查验请求 码值 页码 材料标识
+  alt 命中仿人工核验触发声明
+    svc -[#red]> ver : 提交仿人工核验请求 输入待定
     ver -[#red]> svc : 受理确认
     note over svc #FFCCCC: waiting_external 不占线程
-    ver -[#red]> svc : 回传查验结果 或 等待超时
+    ver -[#red]> svc : 回传核验结果 或 等待超时
     note over svc #FFCCCC: 恢复 queued 再次领取
   end
   svc -[#red]> vlm : 统一审核
