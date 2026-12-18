@@ -1,6 +1,11 @@
 @startuml
 title 业务方判别技能 总流程
 
+skinparam activity {
+  BackgroundColor<<ext>> #FDE3E3
+  BorderColor<<ext>> #CC0000
+}
+
 start
 :第0步 wecom media extract 读取全部材料\n提取标题 编号 日期 名称 印章等全部可见文字;
 note right
@@ -19,7 +24,7 @@ elseif (含CMA或CNAS章且标题为检测类报告?) then (是)
 elseif (含消毒产品生产许可证?) then (是)
   :路由 模块D 消毒许可证审核;
 else (均不命中)
-  :仅单份一般资质文件\n模块E P图作假识别通用检查;
+  :仅单份一般资质文件\n模块E P图作假识别通用检查; <<ext>>
 endif
 :第2步 按所路由模块执行审核;
 note right: 各模块均先调用模块E 七维度P图识别
@@ -29,4 +34,8 @@ note right
 模块B另有专属输出格式
 end note
 stop
+
+legend right
+红色步骤 涉及扫码或跳转网址查询操作
+endlegend
 @enduml

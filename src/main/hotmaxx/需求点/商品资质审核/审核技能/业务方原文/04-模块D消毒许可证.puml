@@ -1,6 +1,11 @@
 @startuml
 title 业务方判别技能 模块D 消毒产品生产许可证审核
 
+skinparam activity {
+  BackgroundColor<<ext>> #FDE3E3
+  BorderColor<<ext>> #CC0000
+}
+
 start
 :第1步 读取全部图片;
 note right
@@ -14,9 +19,9 @@ note right
 商品信息 名称 条码 许可证编号 效期
 包装 产品名称 委托与被委托方 卫生许可证号
 end note
-:第3步 五大关逐项审核;
+:第3步 五大关逐项审核; <<ext>>
 note right
-第一关 P图作假识别 调用模块E
+第一关 P图作假识别 调用模块E 含扫码比对
 第二关 许可证编号三方一致 括号全半角差异不影响
 第三关 生产商三方交叉比对
 第四关 有效期双重校验 与系统一致且在有效期内
@@ -31,4 +36,8 @@ else (全部通过)
 endif
 :第4步 输出统一审核报告;
 stop
+
+legend right
+红色步骤 涉及扫码或跳转网址查询操作
+endlegend
 @enduml

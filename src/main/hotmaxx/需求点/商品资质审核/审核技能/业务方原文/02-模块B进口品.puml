@@ -1,8 +1,16 @@
 @startuml
 title 业务方判别技能 模块B 进口品审核
 
+skinparam activity {
+  BackgroundColor<<ext>> #FDE3E3
+  BorderColor<<ext>> #CC0000
+}
+
 start
 :第0步 调用模块E 对卫检单与报关单P图检查;
+note right
+模块B边界 不解码报关单二维码 不查单一窗口
+end note
 if (发现明显造假嫌疑?) then (是)
   :输出不通过并终止;
   stop
@@ -70,9 +78,16 @@ else (全PASS或PASS与NA混排)
 endif
 :按模块B专属格式输出\n末行加注未查证书真伪;
 if (类目为cosmetic?) then (是)
-  :输出备案状态人工复核项;
+  :输出备案状态人工复核项; <<ext>>
+  note right
+  复核路径 化妆品监管APP 或 国家药监局官网 nmpa.gov.cn
+  end note
 else (否)
   :填NA 不计入结论;
 endif
 stop
+
+legend right
+红色步骤 涉及扫码或跳转网址查询操作
+endlegend
 @enduml
