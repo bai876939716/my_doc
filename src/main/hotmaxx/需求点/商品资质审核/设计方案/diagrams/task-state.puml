@@ -1,7 +1,14 @@
 @startuml
 title 审核任务状态
 
-[*] --> queued : 受理并绑定规则版本
+state "queued（排队中）" as queued
+state "running（执行中）" as running
+state "waiting_external（等待核验回传）" as waiting_external
+state "done（已完成）" as done
+state "failed（已失败）" as failed
+state "cancelled（已取消）" as cancelled
+
+[*] --> queued : 受理并绑定规则版本（初始状态）
 queued --> running : 定时线程领取
 queued --> cancelled : 取消 或 被新提报版本取代
 running --> waiting_external : 已提交仿人工核验 等待回传
@@ -12,6 +19,12 @@ done --> [*]
 failed --> [*]
 cancelled --> [*]
 
+note right of queued
+  初始状态：queued
+  所有审核请求一律受理入队 不做容量拒绝
+  阶段看 stage 字段 verify=取件 audit=审核
+  状态可跨阶段重复 回队即再次排队
+end note
 note right of running
   完成时校验状态与执行批次
   迟到结果不覆盖终态
@@ -21,9 +34,5 @@ note right of waiting_external
   不占用执行线程
   超时后无外部结果继续审核
   模型按审核规则 §8.1 未提供口径判 WARN
-end note
-note right of queued
-  排队数达到容量时
-  普通与低优任务返回 429
 end note
 @enduml

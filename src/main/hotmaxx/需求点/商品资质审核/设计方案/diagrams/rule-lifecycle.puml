@@ -1,6 +1,9 @@
 @startuml
 title 规则版本状态
 
+state "active（生效中）" as active
+state "archived（已归档）" as archived
+
 [*] --> active : 发布且立即生效
 [*] --> archived : 发布仅存档
 active --> archived : 新版本生效 或 切换到其他版本

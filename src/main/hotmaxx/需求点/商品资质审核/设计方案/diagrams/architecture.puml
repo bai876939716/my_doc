@@ -11,69 +11,64 @@ start
 if (重复请求?) then (是)
   :同内容返回原任务\n异内容返回 409;
 else (否)
-  :容量校验;
-  if (排队数已满且非高优?) then (是)
-    :返回 429 不留任务;
-  else (否)
-    :同一事务写入任务\n作废同单旧版本的排队任务;
-    note right #FF9999
-      状态 queued
-    end note
-    :返回任务号;
-    :定时线程领取;
-    note right #FF9999
-      状态 running
-    end note
-    :下载 渲染 解码材料\n登记文件清单与读取状态;
-    note right
-      文件不可读逐份记录
-      只解码 不访问码中网址
-      报关单不解码
-    end note
-    if (命中仿人工核验触发声明?) then (是)
-      :组装仿人工核验请求;
-      -[#red]->
-      |仿人工核验接口（阿冉）|
-      :受理仿人工核验请求;
-      -[#red]->
-      |Python审核服务|
-      :登记仿人工核验请求\n释放执行线程;
-      note right #FF9999
-        状态 waiting_external
-        超时未回传由定时线程恢复
-        无核验结果继续审核
-      end note
-      -[#red]->
-      |仿人工核验接口（阿冉）|
-      :回传核验结果;
-      -[#red]->
-      |Python审核服务|
-      :保存仿人工核验结果;
-      note right #FF9999
-        状态 queued 恢复
-      end note
-      :定时线程再次领取;
-      note right #FF9999
-        状态 running
-      end note
-    else (否)
-    endif
-    :组装审核输入\n规则加商品信息加材料\n加仿人工核验结果占位拼接;
+  :同一事务写入任务\n作废同单旧版本的排队任务;
+  note right #FF9999
+    状态 queued（排队中）初始状态
+  end note
+  :返回任务号;
+  :定时线程领取;
+  note right #FF9999
+    状态 running（执行中）
+  end note
+  :下载 渲染 解码材料\n登记文件清单与读取状态;
+  note right
+    文件不可读逐份记录
+    只解码 不访问码中网址
+    报关单不解码
+  end note
+  if (命中仿人工核验触发声明?) then (是)
+    :组装仿人工核验请求;
     -[#red]->
-    |多模态模型|
-    :统一审核一次调用;
+    |仿人工核验接口（阿冉）|
+    :受理仿人工核验请求;
     -[#red]->
     |Python审核服务|
-    :结构校验与结论合并;
-    :条件写入结果\n状态与执行批次匹配才生效;
+    :登记仿人工核验请求\n释放执行线程;
     note right #FF9999
-      状态 done 或 failed
+      状态 waiting_external（等待核验回传）
+      超时未回传由定时线程恢复
+      无核验结果继续审核
     end note
-    :回传审核结果\n失败按间隔重试;
     -[#red]->
-    |提报服务|
-    :写入结果\n页面读取展示;
+    |仿人工核验接口（阿冉）|
+    :回传核验结果;
+    -[#red]->
+    |Python审核服务|
+    :保存仿人工核验结果;
+    note right #FF9999
+      状态 queued（排队中）恢复 stage=audit
+    end note
+    :定时线程再次领取;
+    note right #FF9999
+      状态 running（执行中）
+    end note
+  else (否)
   endif
+  :组装审核输入\n规则加商品信息加材料\n加仿人工核验结果占位拼接;
+  -[#red]->
+  |多模态模型|
+  :统一审核一次调用;
+  -[#red]->
+  |Python审核服务|
+  :结构校验与结论合并;
+  :条件写入结果\n状态与执行批次匹配才生效;
+  note right #FF9999
+    状态 done（已完成）或 failed（已失败）
+  end note
+  :回传审核结果\n失败按间隔重试;
+  -[#red]->
+  |提报服务|
+  :写入结果\n页面读取展示;
 endif
 stop
 legend right
