@@ -1,0 +1,14 @@
+@startuml
+title 规则版本状态
+
+[*] --> active : 发布且立即生效
+[*] --> archived : 发布仅存档
+active --> archived : 新版本生效 或 切换到其他版本
+archived --> active : 切换生效 即回滚
+
+note right of active
+  每个规则最多一个 active
+  已发布正文不可变
+  任务受理时绑定版本 排队期间换版不受影响
+end note
+@enduml

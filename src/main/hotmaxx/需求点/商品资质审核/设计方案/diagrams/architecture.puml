@@ -1,0 +1,83 @@
+@startuml
+title 审核任务主流程
+
+|提报服务|
+start
+:提报单新建或补件\n生成请求号与提报版本号;
+:内网直调触发审核;
+-[#red]->
+|Python审核服务|
+:按请求号查重并比对内容摘要;
+if (重复请求?) then (是)
+  :同内容返回原任务\n异内容返回 409;
+else (否)
+  :容量校验;
+  if (排队数已满且非高优?) then (是)
+    :返回 429 不留任务;
+  else (否)
+    :同一事务写入任务\n作废同单旧版本的排队任务;
+    note right #FF9999
+      状态 queued
+    end note
+    :返回任务号;
+    :定时线程领取;
+    note right #FF9999
+      状态 running
+    end note
+    :下载 渲染 解码材料\n登记文件清单与读取状态;
+    note right
+      文件不可读逐份记录
+      只解码 不访问码中网址
+      报关单不解码
+    end note
+    if (启用外部查验 且 解出码值?) then (是)
+      :组装查验请求;
+      -[#red]->
+      |同事查验服务|
+      :受理查验请求;
+      -[#red]->
+      |Python审核服务|
+      :登记查验请求\n释放执行线程;
+      note right #FF9999
+        状态 waiting_external
+        超时未回传由定时线程恢复
+        无查验证据继续审核
+      end note
+      -[#red]->
+      |同事查验服务|
+      :回传查验结果;
+      -[#red]->
+      |Python审核服务|
+      :保存查验证据;
+      note right #FF9999
+        状态 queued 恢复
+      end note
+      :定时线程再次领取;
+      note right #FF9999
+        状态 running
+      end note
+    else (否)
+    endif
+    :组装审核输入\n规则加商品信息加材料加查验证据;
+    -[#red]->
+    |多模态模型|
+    :统一审核一次调用;
+    -[#red]->
+    |Python审核服务|
+    :结构校验与结论合并;
+    :条件写入结果\n状态与执行批次匹配才生效;
+    note right #FF9999
+      状态 done 或 failed
+    end note
+    :回传审核结果\n失败按间隔重试;
+    -[#red]->
+    |提报服务|
+    :写入结果\n页面读取展示;
+  endif
+endif
+stop
+legend right
+  红色箭头 = 外部接口交互 与 模型调用
+  红色标注 = 任务状态变更
+end legend
+@enduml

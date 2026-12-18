@@ -1,0 +1,31 @@
+@startuml notify_verify
+title 回传与查验三条契约
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 12
+
+participant "Python\n审核服务" as PY
+participant "提报服务" as TB
+participant "同事\n查验服务" as VY
+participant "查验平台" as PF
+
+== A · 结果回传（任务终态后） ==
+PY -> TB : POST 结果回传\n（报文同 /tasks/detail 响应体）
+note right of TB
+  按 task_id 覆盖式 upsert
+  失败按 10s / 60s / 5m / 30m / 2h 重试
+  用尽后可经 /tasks/notify 补推
+end note
+
+== B · 查验提交（解码出可查码） ==
+PY -> VY : POST 查验提交\n（request_id + items，10 秒超时不重试）
+PY -> PY : 任务挂起 waiting_external\n（不占并发名额）
+VY -> PF : 查询报告（同事内部实现）
+
+alt 回传及时
+  VY -> PY : C · POST /verify/callback/{request_id}\n（平台状态 + 全量明细）
+  PY -> PY : 回到队列，模型带平台明细审核
+else 超过等待时限（默认 30 分钟）
+  PY -> PY : 超时回队列，无平台证据继续审核\n码值列入人工复核
+end
+note over VY : 查不到 / 查不完也要回传\n（status=failed 或 item unresolved）
+@enduml

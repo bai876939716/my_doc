@@ -1,0 +1,45 @@
+@startuml
+title 接口调用链路
+
+actor "管理页面" as page
+participant "公司网关" as gw
+participant "ai-middle" as mid
+participant "Python 审核服务" as svc
+participant "提报服务" as biz
+participant "同事查验服务" as ver
+participant "多模态模型" as vlm
+
+== 规则管理 页面链路 ==
+page -[#red]> gw : 新建 列表 详情 切换生效
+gw -[#red]> mid : 鉴权后转发 写入 X-Uid
+mid -[#red]> svc : /rules 开头
+svc -[#red]> mid : 业务 JSON
+mid -[#red]> page : ApiResult 包装
+
+== 触发 服务链路 ==
+biz -[#red]> svc : POST /tasks 内网直调
+svc -[#red]> biz : 任务号与状态
+svc -> svc : 写入 queued 作废同单旧版本排队任务
+
+== 定时拉取 ==
+loop 每个间隔 在途未满时
+  svc -> svc : 领取 任务置为 running
+  svc -> svc : 下载 渲染 解码材料
+  alt 启用外部查验 且 解出码值
+    svc -[#red]> ver : 提交查验请求 码值 页码 材料标识
+    ver -[#red]> svc : 受理确认
+    note over svc #FFCCCC: waiting_external 不占线程
+    ver -[#red]> svc : 回传查验结果 或 等待超时
+    note over svc #FFCCCC: 恢复 queued 再次领取
+  end
+  svc -[#red]> vlm : 统一审核
+  vlm -[#red]> svc : 结构化结果
+  svc -> svc : 校验合并 条件写入结果
+end
+
+== 结果回传 服务链路 ==
+svc -[#red]> biz : 回传审核结果 失败按间隔重试
+biz -[#red]> svc : 写入结果确认
+biz -[#red]> svc : GET /tasks/detail/任务号 回传失败时补取
+svc -[#red]> biz : 状态与结果
+@enduml

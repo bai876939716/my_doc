@@ -1,0 +1,39 @@
+@startuml
+title 数据模型
+
+entity "agent_goods_qualification_rule" as rule {
+  rule_id : TEXT [PK]
+  version : INT [PK]
+  content_md : TEXT
+  status : TEXT
+  remark : TEXT
+  created_by : TEXT
+  created_at : TIMESTAMPTZ
+  activated_at : TIMESTAMPTZ
+}
+
+entity "agent_goods_qualification_task" as task {
+  id : TEXT [PK]
+  operator : TEXT [UK]
+  request_id : TEXT [UK]
+  content_digest : TEXT
+  order_id : BIGINT
+  submission_version : INT
+  status : TEXT
+  stage : TEXT
+  priority : INT
+  rule_id : TEXT [FK]
+  rule_version : INT [FK]
+  base_date : DATE
+  verify_request_id : TEXT
+  verify_expires_at : TIMESTAMPTZ
+  external_evidence : JSONB
+  attempt : INT
+  result : JSONB
+  error : TEXT
+  notify_status : TEXT
+  其余字段见字段表
+}
+
+task --> rule : 受理时绑定规则版本
+@enduml

@@ -1,0 +1,29 @@
+@startuml
+title 审核任务状态
+
+[*] --> queued : 受理并绑定规则版本
+queued --> running : 定时线程领取
+queued --> cancelled : 取消 或 被新提报版本取代
+running --> waiting_external : 已提交外部查验 等待回传
+running --> done : 审核完成
+running --> failed : 处理失败或超时回收
+waiting_external --> queued : 收到查验回传 或 等待超时
+done --> [*]
+failed --> [*]
+cancelled --> [*]
+
+note right of running
+  完成时校验状态与执行批次
+  迟到结果不覆盖终态
+  done 与 failed 均回传提报服务
+end note
+note right of waiting_external
+  不占用执行线程
+  超时后无查验证据继续审核
+  应查未查转人工复核
+end note
+note right of queued
+  排队数达到容量时
+  普通与低优任务返回 429
+end note
+@enduml
