@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>开发范式与价值沉淀 · 团队分享</title>
+<style>
+:root{--paper:#F6F8F7;--ink:#132522;--muted:#5E7069;--line:#C9D4D0;--accent:#0F6B5C;--soft:#E3EEEA;--alert:#B5392D}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#DFE6E3;color:var(--ink);overflow:hidden;font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei","Hiragino Sans GB",sans-serif}
+.slide{position:absolute;width:1280px;height:720px;padding:48px 80px 72px;background:var(--paper);display:none;flex-direction:column;transform-origin:0 0}
+.slide.active{display:flex}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.hd .chap{font-size:15px;font-weight:600;color:var(--accent);padding-right:12px;margin-right:12px;border-right:1px solid var(--line)}
+.hd .ttl{font-size:15px;color:var(--muted)}
+.track{display:flex;gap:6px}
+.track span{font-size:13px;line-height:1;padding:7px 12px;border:1px solid var(--line);border-radius:14px;color:var(--muted)}
+.track span.done{border-color:var(--accent);color:var(--accent)}
+.track span.on{background:var(--accent);border-color:var(--accent);color:#fff}
+h1{font-size:42px;line-height:1.3;margin:0 0 22px;font-weight:600}
+h1 em{font-style:normal;color:var(--accent)}
+h2,h3,h4,p,figure{margin:0}
+.lead{font-size:21px;color:var(--muted);line-height:1.6;margin:-6px 0 20px}
+.lead b{color:var(--accent);font-weight:600}
+p{font-size:22px;line-height:1.6}
+ul{margin:0;padding-left:1.2em;font-size:22px;line-height:1.7}
+li{margin:6px 0}
+b,strong{font-weight:600;color:var(--accent)}
+.endnote{margin-top:auto;padding-top:16px;font-size:20px;line-height:1.5;color:var(--accent);font-weight:600}
+/* 封面 */
+.cover .kicker{font-size:15px;letter-spacing:.4em;color:var(--muted);font-weight:600;margin-bottom:30px}
+.cover h1{font-size:84px;margin-bottom:30px}
+.cover .x{color:var(--muted);font-weight:400;font-size:56px;padding:0 4px}
+.cover .sub{font-size:26px;line-height:1.6}
+.cover .agenda{margin-top:40px;border-top:1px solid var(--line);max-width:820px}
+.cover .agenda div{display:grid;grid-template-columns:52px 150px 1fr;gap:14px;padding:21px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.cover .agenda .no{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:15px;color:var(--accent);font-weight:600}
+.cover .agenda b{font-size:21px;color:var(--ink);font-weight:600}
+.cover .agenda span{font-size:18px;color:var(--muted)}
+.cover .fill{flex:1}
+.cover .bottom{display:flex;justify-content:space-between;align-items:baseline}
+.cover .meta{font-size:15px;color:var(--muted)}
+.hint{font-size:14px;color:var(--muted)}
+.split{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.split figure svg{width:100%;height:auto;display:block}
+.points div+div{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+.points h2{font-size:23px;font-weight:600;margin-bottom:6px}
+.points p{font-size:19px;line-height:1.65}
+/* 暗色终端代码框 */
+.prebox{border:1px solid #23443E;border-radius:10px;background:#0C1E1A;box-shadow:0 10px 30px rgba(12,30,26,.28);overflow:hidden}
+.prebox-hd{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#102823;border-bottom:1px solid #23443E}
+.prebox-hd .dot{width:11px;height:11px;border-radius:50%}
+.prebox-hd .d-r{background:#E5645A}.prebox-hd .d-y{background:#E0A63F}.prebox-hd .d-g{background:#58B98A}
+.prebox-hd .t{margin-left:8px;font-size:12.5px;color:#7FA39B;font-family:"SF Mono",Menlo,Consolas,monospace}
+.prebox pre{margin:0;padding:16px 20px;font-size:14px;line-height:1.85;color:#C7D6D1;font-family:"SF Mono",Menlo,Consolas,"PingFang SC","Noto Sans SC",monospace;white-space:pre-wrap}
+.prebox pre b{color:#5FCDB4;font-weight:600}
+.prebox pre b.hl{color:#FF9D8A}
+.cards{display:flex;flex-direction:column;gap:18px}
+.cards .card{background:#FFFFFF;border:1px solid var(--line);border-radius:12px;padding:22px 26px}
+.cards .card h4{font-size:16px;color:var(--muted);font-weight:600;margin-bottom:8px}
+.cards .card p{font-size:20px;line-height:1.6;color:var(--ink)}
+.cards .card p b{color:var(--alert)}
+/* 五类知识实践条目 */
+.docs{width:100%;border-collapse:collapse;font-size:15px;line-height:1.55}
+.docs td{padding:15px 16px 15px 0;vertical-align:top;border-top:1px solid var(--line)}
+.docs tr:first-child td{border-top:none;padding-top:2px}
+.docs .st{width:128px;white-space:nowrap}
+.docs .st b{display:block;font-weight:600;color:var(--accent);font-size:16px}
+.docs .pj{display:block;margin-top:3px;font-size:12px;color:var(--muted);font-weight:400}
+.docs .doc{width:265px}
+.docs .doc a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.docs .doc a:hover{color:var(--accent);text-decoration-color:var(--accent)}
+.docs .keep{width:250px;color:var(--muted);font-size:14px;line-height:1.5}
+.docs .keep b{color:var(--accent);font-weight:600}
+/* 五类三容器 */
+.sink{display:grid;grid-template-columns:1.15fr 56px 1fr;align-items:center}
+.k5 div{display:grid;grid-template-columns:26px 104px 1fr;gap:10px;align-items:center;padding:16px 0;border-top:1px solid var(--line);font-size:18px;line-height:1.5}
+.k5 div:first-child{border-top:none}
+.k5 b{color:var(--ink);font-weight:600}
+.k5 span{color:var(--ink)}
+.k5 svg{width:20px;height:20px;stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.flow{display:flex;justify-content:center;color:var(--accent);font-size:34px}
+.shelf{background:var(--soft);border-left:4px solid var(--accent);border-radius:8px;padding:16px 20px;margin:12px 0}
+.shelf h4{margin:0 0 4px;font-size:17px;font-weight:600;color:var(--accent);display:flex;align-items:center;gap:8px}
+.shelf h4 svg{width:18px;height:18px;stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.shelf p{font-size:14px;line-height:1.55;color:var(--ink)}
+.shelf p i{font-style:normal;color:var(--muted)}
+.rows div{display:grid;grid-template-columns:150px 1fr;gap:24px;padding:24px 0;border-top:1px solid var(--line);font-size:23px;line-height:1.55}
+.rows div:first-child{border-top:none;padding-top:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.two h3{font-size:20px;font-weight:600;margin-bottom:10px}
+.two p{font-size:18px;line-height:1.6}
+/* 角色转变：前后对比 */
+.shift{display:grid;grid-template-columns:120px 1fr 44px 1.15fr;gap:0 14px;align-items:start}
+.shift .h{font-size:16px;font-weight:600;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.shift .h.past{color:var(--muted)}
+.shift .h.now{color:var(--accent)}
+.shift>div{padding:16px 0;border-bottom:1px solid var(--line);font-size:20px;line-height:1.55}
+.shift .lb{font-weight:600;color:var(--ink);font-size:18px;padding-top:17px}
+.shift .was{color:var(--muted)}
+.shift .arr{color:var(--accent);font-size:24px;font-weight:600;text-align:center;padding-top:10px}
+.shift .now{color:var(--ink)}
+.shift>div.last{border-bottom:none}
+figure.wide{margin:auto 0}
+figure.wide svg{width:100%;height:auto;display:block}
+figure.narrow{display:flex;justify-content:center}
+figure.narrow svg{width:100%;height:auto;display:block;max-width:760px}
+.quote{font-size:40px;line-height:1.6;margin:auto 0;font-weight:600;max-width:1060px}
+.mono{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:.92em}
+/* SDD 的价值：2×2 大卡 */
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:22px;flex:1;align-content:center}
+.grid4 .g{background:#FFFFFF;border:1px solid var(--line);border-radius:14px;padding:30px 34px}
+.grid4 .g b{display:block;font-size:26px;color:var(--accent);font-weight:600;margin-bottom:12px}
+.grid4 .g p{font-size:19px;color:var(--ink);line-height:1.6}
+/* 总结：编号卡 + 勾选清单 */
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:44px;flex:1;align-content:center}
+.numcard{display:grid;grid-template-columns:46px 1fr;gap:18px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 28px;margin-top:16px;align-items:center}
+.numcard span{width:46px;height:46px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:20px;display:grid;place-items:center}
+.numcard b{font-size:22px;color:var(--ink)}
+.numcard p{font-size:17px;color:var(--muted);margin-top:5px;line-height:1.55}
+.check{list-style:none;padding:0;margin-top:16px}
+.check li{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 22px 18px 54px;margin-top:14px;font-size:19px;position:relative}
+.check li:before{content:"✓";position:absolute;left:22px;top:17px;color:var(--accent);font-weight:700;font-size:20px}
+/* 角色转变：双卡对峙 */
+.versus{display:grid;grid-template-columns:1fr 56px 1fr;align-items:stretch;flex:1;align-content:center}
+.v{background:#fff;border:1px solid var(--line);border-radius:16px;padding:30px 36px}
+.v h3{font-size:25px;font-weight:600;margin-bottom:10px}
+.v p{font-size:19px;line-height:1.5;padding:13px 0}
+.v p b{font-weight:600;margin-right:10px}
+.v-past{border-top:5px solid var(--line)}
+.v-past h3{color:var(--muted)}
+.v-past p{color:var(--muted);border-top:1px solid var(--line)}
+.v-past p b{color:var(--ink)}
+.v-now{border:2px solid var(--accent);border-top:5px solid var(--accent);background:var(--soft)}
+.v-now h3{color:var(--accent)}
+.v-now p{color:var(--ink);border-top:1px solid #CFE0DA}
+.v-now p b{color:var(--accent)}
+.v-mid{display:grid;place-items:center;color:var(--accent);font-size:42px;font-weight:700}
+/* 闭环：三步卡片条 */
+.flowbar{display:grid;grid-template-columns:1fr 26px 1fr 26px 1fr;gap:6px;align-items:center;margin-top:8px}
+.flowbar .f{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:grid;grid-template-columns:32px 1fr;gap:13px;align-items:center}
+.flowbar .f span{width:32px;height:32px;border-radius:50%;background:var(--soft);color:var(--accent);font-weight:700;display:grid;place-items:center;font-size:15px}
+.flowbar .f b{font-size:18px;color:var(--ink);display:block}
+.flowbar .f p{font-size:15px;color:var(--muted);margin-top:4px;line-height:1.5}
+.flowbar .fa{color:var(--accent);font-size:24px;text-align:center;font-weight:600}
+#hud{position:fixed;right:24px;bottom:14px;font-size:14px;color:var(--muted);background:var(--paper);padding:2px 8px;border-radius:4px}
+#bar{position:fixed;left:0;bottom:0;height:4px;background:var(--accent);width:0;transition:width .2s}
+@media (prefers-reduced-motion:reduce){#bar{transition:none}}
+@media print{
+  @page{size:1280px 720px;margin:0}
+  body{overflow:visible;background:#fff}
+  .slide{display:flex!important;position:relative;transform:none!important;left:0!important;top:0!important;page-break-after:always;break-after:page}
+  #hud,#bar,#notes,.hint{display:none!important}
+}
+</style>
+</head>
+<body>
+
+<section class="slide cover">
+  <p class="kicker">AI CODING · 团队分享</p>
+  <h1>开发范式<span class="x">×</span>价值沉淀</h1>
+  <p class="sub">用阶段性审核把事做对，把过程产物留给下一次</p>
+  <div class="fill"></div>
+  <div class="agenda">
+    <div><span class="no">01</span><b>开发范式</b><span>怎么和 AI 把一件事做对</span></div>
+    <div><span class="no">02</span><b>价值沉淀</b><span>一次做完，团队留下什么</span></div>
+    <div><span class="no">03</span><b>思考和展望</b><span>往后，我们的角色会怎么变</span></div>
+  </div>
+  <div class="fill"></div>
+  <div class="bottom">
+    <p class="meta">2026 年 12 月</p>
+    <p class="hint">→ 翻页　F 全屏</p>
+  </div>
+</section>
+
+<section class="slide">
+  <header class="hd"><div><span class="chap">开发范式</span><span class="ttl">提示词</span></div><nav class="track"><span class="on">开发范式</span><span>价值沉淀</span></nav></header>
+  <h1>最容易说不清的，是<em>上下文和边界</em></h1>
+  <div class="split">
+    <div class="prebox">
+      <div class="prebox-hd"><span class="dot d-r"></span><span class="dot d-y"></span><span class="dot d-g"></span><span class="t">prompt · 商品属性拆分（相似匹配一期）</span></div>
+      <pre><b>【角色】</b>　你是一名服务端开发工程师
+<b>【目标】</b>　把商品名自动拆成八个字段：品牌/品名/口味/功能/工艺/系列/含量/单位
+<b class="hl">【上下文】</b>建品靠人工逐项拆；64% 的品牌登记名整个出现在 商品名里，32% 只写中英文一截；拆好的字段是 跨渠道相似匹配的基础
+<b class="hl">【边界】</b>　品牌只能从字典候选里挑，编不出字典外的；拆不出就留空、写明原因，不许猜；含量和单位由代码先算，模型不碰；先只记录不回填，人工核对后再放量
+<b>【输出】</b>　先给方案对比和评测口径，确认后再写代码
+<b>【示例】</b>　百事益生元低糖可乐型汽水330ml → 百事 / 汽水 / 可乐型 / 330ml</pre>
+    </div>
+    <div class="cards">
+      <div class="card"><h4>随任务走</h4><p>角色 · 目标 · 输出 · 示例，每个需求各不相同</p></div>
+      <div class="card"><h4>最影响结果</h4><p><b>上下文</b>把背景给全，<b>边界</b>让它知道在哪停下</p></div>
+      <div class="card"><h4>跨任务复用</h4><p><b>上下文</b>沉淀下来，下次接着用</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <header class="hd"><div><span class="chap">开发范式</span><span class="ttl">Agent Loop</span></div><nav class="track"><span class="on">开发范式</span><span>价值沉淀</span></nav></header>
+  <h1>上一轮的输出，是<em>下一轮的输入</em></h1>
+  <div class="split">
+    <figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" font-family="PingFang SC, Noto Sans SC, Microsoft YaHei, Hiragino Sans GB, sans-serif">
+  <defs>
+    <marker id="al-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#132522"/></marker>
+    <marker id="al-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0F6B5C"/></marker>
+  </defs>
+  <path d="M375 90 A150 150 0 0 1 450 220" fill="none" stroke="#132522" stroke-width="3" marker-end="url(#al-ink)"/>
+  <path d="M375 350 A150 150 0 0 1 225 350" fill="none" stroke="#132522" stroke-width="3" marker-end="url(#al-ink)"/>
+  <path d="M150 220 A150 150 0 0 1 225 90" fill="none" stroke="#0F6B5C" stroke-width="3" marker-end="url(#al-acc)"/>
+  <circle cx="300" cy="70" r="55" fill="#0F6B5C"/>
+  <text x="300" y="79" text-anchor="middle" font-size="24" font-weight="600" fill="#FFFFFF">判断</text>
+  <circle cx="430" cy="295" r="55" fill="#FFFFFF" stroke="#132522" stroke-width="2"/>
+  <text x="430" y="304" text-anchor="middle" font-size="24" font-weight="600" fill="#132522">行动</text>
+  <circle cx="170" cy="295" r="55" fill="#FFFFFF" stroke="#132522" stroke-width="2"/>
+  <text x="170" y="304" text-anchor="middle" font-size="24" font-weight="600" fill="#132522">观察</text>
+  <text x="300" y="222" text-anchor="middle" font-size="21" font-weight="600" fill="#5E7069">Agent</text>
+  <text x="300" y="250" text-anchor="middle" font-size="21" font-weight="600" fill="#5E7069">Loop</text>
+  <text x="300" y="388" text-anchor="middle" font-size="15" fill="#5E7069">上下文（背景、边界）进入每一轮判断</text>
+</svg></figure>
+    <div class="points">
+      <div><h2>错误传递</h2><p>某一步理解错了， 没有确认审核<b> 一步错，步步错。</b></p></div>
+      <div><h2>目标偏移</h2><p>每一轮的上下文不断的传递</p></div>
+    </div>
+  </div>
+  <p class="endnote">错拦得越早，改起来越便宜。</p>
+</section>
+
+<section class="slide">
+  <header class="hd"><div><span class="chap">开发范式</span><span class="ttl">SDD</span></div><nav class="track"><span class="on">开发范式</span><span>价值沉淀</span></nav></header>
+  <h1>两件事拼在一起，就是 <em>SDD</em></h1>
+  <p class="lead">在合适的阶段去审核<b>上下文和边界</b>，避免<b>一步错，步步错</b>。</p>
+  <figure class="wide"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" font-family="PingFang SC, Noto Sans SC, Microsoft YaHei, Hiragino Sans GB, sans-serif">
+  <defs>
+    <marker id="sg2-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#132522"/></marker>
+  </defs>
+  <g text-anchor="middle" font-size="12.5" fill="#5E7069">
+    <text x="80" y="44">产品方案</text>
+    <text x="288" y="44">技术方案</text>
+    <text x="496" y="44">接口文档</text>
+    <text x="704" y="44">任务清单、审计</text>
+    <text x="912" y="44">评测用例</text>
+    <text x="1120" y="44">上线清单</text>
+  </g>
+  <g stroke="#132522" stroke-width="2" marker-end="url(#sg2-ink)">
+    <line x1="138" y1="104" x2="222" y2="104"/>
+    <line x1="346" y1="104" x2="430" y2="104"/>
+    <line x1="554" y1="104" x2="638" y2="104"/>
+    <line x1="762" y1="104" x2="846" y2="104"/>
+    <line x1="970" y1="104" x2="1054" y2="104"/>
+  </g>
+  <g fill="#FFFFFF" stroke="#132522" stroke-width="2">
+    <rect x="22" y="72" width="116" height="64" rx="8"/>
+    <rect x="230" y="72" width="116" height="64" rx="8"/>
+    <rect x="438" y="72" width="116" height="64" rx="8"/>
+    <rect x="646" y="72" width="116" height="64" rx="8"/>
+    <rect x="854" y="72" width="116" height="64" rx="8"/>
+    <rect x="1062" y="72" width="116" height="64" rx="8" fill="#E3EEEA" stroke="#0F6B5C"/>
+  </g>
+  <g text-anchor="middle" font-size="17" font-weight="600" fill="#132522">
+    <text x="80" y="111">需求</text>
+    <text x="288" y="111">概要设计</text>
+    <text x="496" y="111">详细设计</text>
+    <text x="704" y="111">实施</text>
+    <text x="912" y="111">测试</text>
+  </g>
+  <text x="1120" y="111" text-anchor="middle" font-size="17" font-weight="600" fill="#0F6B5C">交付</text>
+  <g fill="#0F6B5C">
+    <circle cx="184" cy="104" r="13"/>
+    <circle cx="392" cy="104" r="13"/>
+    <circle cx="600" cy="104" r="13"/>
+    <circle cx="808" cy="104" r="13"/>
+    <circle cx="1016" cy="104" r="13"/>
+  </g>
+  <g fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M178.5 104 l4 4 l7 -8"/>
+    <path d="M386.5 104 l4 4 l7 -8"/>
+    <path d="M594.5 104 l4 4 l7 -8"/>
+    <path d="M802.5 104 l4 4 l7 -8"/>
+    <path d="M1010.5 104 l4 4 l7 -8"/>
+  </g>
+  <g stroke="#5E7069" stroke-width="1.4" stroke-dasharray="4 4">
+    <line x1="184" y1="117" x2="184" y2="146"/>
+    <line x1="392" y1="117" x2="392" y2="146"/>
+    <line x1="600" y1="117" x2="600" y2="146"/>
+    <line x1="808" y1="117" x2="808" y2="146"/>
+    <line x1="1016" y1="117" x2="1016" y2="146"/>
+  </g>
+  <g fill="none" stroke="#5E7069" stroke-width="1.5" stroke-dasharray="5 4">
+    <rect x="142" y="146" width="84" height="30" rx="6"/>
+    <rect x="350" y="146" width="84" height="30" rx="6"/>
+    <rect x="558" y="146" width="84" height="30" rx="6"/>
+    <rect x="766" y="146" width="84" height="30" rx="6"/>
+    <rect x="974" y="146" width="84" height="30" rx="6"/>
+  </g>
+  <g text-anchor="middle" font-size="12.5" fill="#5E7069">
+    <text x="184" y="165">原型验证</text>
+    <text x="392" y="165">技术预研</text>
+    <text x="600" y="165">评测准备</text>
+    <text x="808" y="165">接口联调</text>
+    <text x="1016" y="165">灰度放量</text>
+  </g>
+  <g text-anchor="middle">
+    <text x="184" y="216" font-size="16" font-weight="600" fill="#0F6B5C">需求评审</text>
+    <text x="184" y="240" font-size="13" fill="#132522">业务目标、不做的部分</text>
+<!--    <text x="184" y="260" font-size="12.5" fill="#5E7069">例外和边界</text>-->
+    <text x="392" y="216" font-size="16" font-weight="600" fill="#0F6B5C">概要设计评审</text>
+    <text x="392" y="240" font-size="13" fill="#132522">模块、接口、影响面</text>
+<!--    <text x="392" y="260" font-size="12.5" fill="#5E7069">选型的依据</text>-->
+    <text x="600" y="216" font-size="16" font-weight="600" fill="#0F6B5C">详细设计评审</text>
+    <text x="600" y="240" font-size="13" fill="#132522">接口契约、数据结构</text>
+<!--    <text x="600" y="260" font-size="12.5" fill="#5E7069">边界条件和异常</text>-->
+    <text x="808" y="216" font-size="16" font-weight="600" fill="#0F6B5C">实施过程审核</text>
+    <text x="808" y="240" font-size="13" fill="#132522">范围不扩散、走查与审计</text>
+<!--    <text x="808" y="260" font-size="12.5" fill="#5E7069">每步有验收点</text>-->
+    <text x="1016" y="216" font-size="16" font-weight="600" fill="#0F6B5C">交付验收</text>
+    <text x="1016" y="240" font-size="13" fill="#132522">对照原始规格逐条核对</text>
+<!--    <text x="1016" y="260" font-size="12.5" fill="#5E7069">正常流程和例外</text>-->
+  </g>
+  <text x="600" y="330" text-anchor="middle" font-size="13.5" fill="#5E7069">虚线小节点按需插入，有需要就加；审核不过，就停在这一阶段改文档</text>
+</svg></figure>
+  <p class="endnote">审核不过，停下来改文档，别把疑问带进下一阶段。</p>
+</section>
+
+<section class="slide">
+  <header class="hd"><div><span class="chap">价值沉淀</span><span class="ttl">SDD 的价值</span></div><nav class="track"><span class="done">开发范式</span><span class="on">价值沉淀</span></nav></header>
+  <h1>SDD 的价值：<em>个人少返工，团队有沉淀</em></h1>
+  <div class="grid4">
+    <div class="g"><b>共识透明</b><p>看的是同一份依据，不用各猜各的</p></div>
+    <div class="g"><b>提前纠偏</b><p>错在早的地方拦下，改文档比改代码便宜</p></div>
+    <div class="g"><b>验收有根据</b><p>对着规格逐条判，不听 AI 自己说好</p></div>
+    <div class="g"><b>知识复用</b><p>这次确认过的，下次直接拿来用</p></div>
+  </div>
+  <p class="endnote">这四样不用额外做——流程走对，它们就在。</p>
+</section>
+
+<section class="slide">
+  <header class="hd"><div><span class="chap">价值沉淀</span><span class="ttl">沉淀什么，放在哪</span></div><nav class="track"><span class="done">开发范式</span><span class="on">价值沉淀</span></nav></header>
+  <h1>沉淀什么，<em>放在哪</em></h1>
+  <p class="lead" style="margin-top:-8px">一次需求做完，花半小时，把它们从对话和文档里捞出来，放进固定的位置。</p>
+  <div class="sink">
+    <div class="k5">
+      <div><svg viewBox="0 0 20 20"><circle cx="5" cy="15" r="2.2"/><circle cx="15" cy="4.5" r="2.2"/><circle cx="15" cy="15" r="2.2"/><path d="M6.8 13.6 13.2 5.9M7.2 15h5.6"/></svg><b>业务域知识</b><span>谁有权做什么；受理范围、分类表</span></div>
+      <div><svg viewBox="0 0 20 20"><path d="M3 4h14v9H9l-4 3.5V13H3z"/></svg><b>团队黑话</b><span>「建单」「受理」「回确认单」到底指什么</span></div>
+      <div><svg viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="2.5"/><path d="M6.5 10.3l2.4 2.4 4.6-5.4"/></svg><b>默认前提</b><span>前端只渲染、回发，不决策；接口只有一份真值</span></div>
+      <div><svg viewBox="0 0 20 20"><path d="M3 10h5.5M8.5 10 13 5h4M8.5 10 13 15h4"/></svg><b>暗逻辑</b><span>「下线」是撤入口，还是停止受理；改类别照片不作废</span></div>
+      <div><svg viewBox="0 0 20 20"><path d="M10 3 18 17H2z"/><path d="M10 8.5v4"/><circle cx="10" cy="14.6" r=".6"/></svg><b>踩过的坑</b><span>网关漏带 X-Uid，A 店草稿被 B 店接着填</span></div>
+    </div>
+    <div class="flow">→</div>
+    <div>
+      <div class="shelf"><h4><svg viewBox="0 0 20 20"><path d="M5 2.5h7l4 4V17.5H5z"/><path d="M12 2.5v4h4"/></svg>项目记忆文件</h4><p><i>放：</i>五类知识、长期约束　<i>用：</i><span class="mono">/init</span> 起步，每次对话自动加载（AGENTS.md）</p></div>
+      <div class="shelf"><h4><svg viewBox="0 0 20 20"><path d="M3 5h5l2 2h7v9H3z"/></svg>需求目录里的 SDD 文档</h4><p><i>放：</i>规格、方案、审计、评测集　<i>用：</i>定稿后把通用部分提炼进记忆文件</p></div>
+      <div class="shelf"><h4><svg viewBox="0 0 20 20"><path d="M7 3h6v4h4v6h-4v4H7v-4H3V7h4z"/></svg>skill</h4><p><i>放：</i>重复的「怎么做」：审计、评测集生成　<i>用：</i>团队仓库共享，一次写全组用；提炼动作本身也可以写成一条 rule，让 AI 每单收尾自己执行</p></div>
+    </div>
+  </div>
+  <p class="endnote">读完代码还得找老同事确认的，才是最该写下来的。下一页，看它们在项目里的样子。</p>
+</section>
+
+
+<section class="slide">
+  <header class="hd"><div><span class="chap">价值沉淀</span><span class="ttl">怎么用</span></div><nav class="track"><span class="done">开发范式</span><span class="on">价值沉淀</span></nav></header>
+  <h1>每做一次，<em>打磨沉淀一次</em></h1>
+  <figure class="narrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" font-family="PingFang SC, Noto Sans SC, Microsoft YaHei, Hiragino Sans GB, sans-serif">
+  <defs>
+    <marker id="kl-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#132522"/></marker>
+  </defs>
+  <circle cx="600" cy="230" r="150" fill="none" stroke="#C9D4D0" stroke-width="3"/>
+  <g fill="none" stroke="#132522" stroke-width="2.5" marker-end="url(#kl-ink)">
+    <path d="M651 89 A150 150 0 0 1 741 179"/>
+    <path d="M741 281 A150 150 0 0 1 651 371"/>
+    <path d="M549 371 A150 150 0 0 1 459 281"/>
+    <path d="M459 179 A150 150 0 0 1 549 89"/>
+  </g>
+  <g fill="#F6F8F7" stroke="#132522" stroke-width="2">
+    <rect x="520" y="48" width="160" height="64" rx="8"/>
+    <rect x="660" y="198" width="220" height="64" rx="8"/>
+    <rect x="520" y="348" width="160" height="64" rx="8"/>
+    <rect x="340" y="198" width="220" height="64" rx="8" fill="#0F6B5C" stroke="#0F6B5C"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="600" y="76" font-size="22" font-weight="600" fill="#132522">需求</text>
+    <text x="600" y="100" font-size="15" fill="#5E7069">先读，列依据和冲突</text>
+    <text x="770" y="226" font-size="22" font-weight="600" fill="#132522">SDD 过程</text>
+    <text x="770" y="250" font-size="15" fill="#5E7069">规格、方案、审计、评测集</text>
+    <text x="600" y="376" font-size="22" font-weight="600" fill="#132522">提炼</text>
+    <text x="600" y="400" font-size="15" fill="#5E7069">需求收尾 30 分钟</text>
+    <text x="450" y="226" font-size="22" font-weight="600" fill="#FFFFFF">记忆文件 / skill</text>
+    <text x="450" y="250" font-size="15" fill="#E3EEEA">AGENTS.md、团队仓库</text>
+    <text x="600" y="300" font-size="17" fill="#132522">一次需求的产出</text>
+    <text x="600" y="328" font-size="17" font-weight="600" fill="#0F6B5C">＝下一次需求的输入</text>
+  </g>
+</svg></figure>
+  <div class="flowbar">
+    <div class="f"><span>1</span><div><b>开工前先读</b><p>读记忆文件和相关规则，列出能沿用的、有冲突的</p></div></div>
+    <div class="fa">→</div>
+    <div class="f"><span>2</span><div><b>过程对文档</b><p>一条规则只维护一份，变了同步更新</p></div></div>
+    <div class="fa">→</div>
+    <div class="f"><span>3</span><div><b>收尾交给 AI</b><p>让它按全局记忆里的提炼规则，把这单的收获写回去</p></div></div>
+  </div>
+  <p class="endnote">每一单都比上一单顺一点——积累不在对话里，在项目里。</p>
+  <p class="endnote">一条规则只维护一份；收尾写回去，别让它只活在对话里。</p>
+</section>
+
+<section class="slide">
+  <header class="hd"><div><span class="chap">思考和展望</span><span class="ttl">结论与建议</span></div><nav class="track"><span class="on">开发范式</span><span class="on">价值沉淀</span></nav></header>
+  <h1>怎么做 ？<em>四条建议</em></h1>
+  <div class="two2">
+    <div>
+      <h3 style="font-size:22px;font-weight:600;color:var(--accent)">两个动作</h3>
+      <div class="numcard"><span>1</span><div><b>阶段审核</b><p>上下文和边界写进文档，阶段之间固定审核</p></div></div>
+      <div class="numcard"><span>2</span><div><b>放回项目</b><p>规格、审计、用例，提炼进记忆文件和 skill</p></div></div>
+    </div>
+    <div>
+      <h3 style="font-size:22px;font-weight:600;color:var(--accent)">四条建议</h3>
+      <ul class="check">
+        <li>每个项目一份记忆文件</li>
+        <li>中型以上的需求，走阶段性审核</li>
+        <li>需求收尾，加一个提炼动作</li>
+        <li>重复三次以上的流程，做成 skill</li>
+      </ul>
+    </div>
+  </div>
+<!--  <p class="endnote">领导关心的价值沉淀、规范、经验复用、知识文档，就是这两个动作的结果。先选一两个项目试点，开始记返工率。</p>-->
+</section>
+
+<section class="slide">
+  <header class="hd"><div><span class="chap">思考和展望</span><span class="ttl">开发人员的角色转变</span></div><nav class="track"><span class="on">开发范式</span><span class="on">价值沉淀</span></nav></header>
+  <h1>从执行角色，<em>变成审核角色</em></h1>
+  <div class="versus">
+    <div class="v v-past">
+      <h3>过去</h3>
+      <p><b>写代码</b>从第一行写到最后一行</p>
+      <p><b>读代码</b>逐行盯 AI 改了什么</p>
+      <p><b>踩坑之后</b>修完拉倒，经验在自己脑子里</p>
+      <p><b>职　责</b>岗位分工，一条线画到底</p>
+    </div>
+    <div class="v-mid">→</div>
+    <div class="v v-now">
+      <h3>往后</h3>
+      <p><b>写代码</b>定规格、定边界，AI 落地，人把关</p>
+      <p><b>读代码</b>对着规格审结果，对条目不对感觉</p>
+      <p><b>踩坑之后</b>沉成规则和用例，全组接着用</p>
+      <p><b>职　责</b>执行外包给了 AI，判断在自己手里</p>
+    </div>
+  </div>
+  <p class="endnote">AI 把执行的活接过去，人的判断更值钱——每个人的能力半径都在变大，职责边界值得重新画一遍。</p>
+</section>
+
+<section class="slide">
+  <header class="hd"><div><span class="chap">思考和展望</span><span class="ttl">行业趋势与我们的位置</span></div><nav class="track"><span class="on">开发范式</span><span class="on">价值沉淀</span></nav></header>
+  <h1>职责边界在被打破，<em>价值往上游走</em></h1>
+  <div class="grid4">
+    <div class="g"><b>写代码在变便宜</b><p>AI 把生成成本打下来，执行不再是门槛</p></div>
+    <div class="g"><b>判断在变值钱</b><p>定边界、定验收、做取舍，这些还长在人身上</p></div>
+    <div class="g"><b>岗位线在变模糊</b><p>前端后端测试的分工，被「一个需求一个会话」压缩</p></div>
+    <div class="g"><b>沉淀在变关键</b><p>组织的竞争力，从「谁手快」变成「谁记得多」</p></div>
+  </div>
+  <p class="endnote">我们的价值，不在写了多少行代码，在把多少判断变成了团队可复用的资产。</p>
+</section>
+
+<section class="slide">
+  <p style="margin:auto 0 0;font-size:46px;line-height:1.5;font-weight:600">    AI 的能力越来越强， 我们的价值在哪里？</p>
+  <div style="margin:auto 0">
+<!--    <p style="color:var(&#45;&#45;muted)">当写代码不再是门槛，值钱的是把它做对的方法——</p>-->
+<!--    <p style="color:var(&#45;&#45;muted)">是一次次审核里练出来的判断，</p>-->
+<!--    <p style="color:var(&#45;&#45;muted)">是沉淀进项目、团队都接得住的经验。</p>-->
+  </div>
+<!--  <p class="endnote">答案不在 AI 那边，在我们手里。</p>-->
+</section>
+
+<div id="bar"></div>
+<div id="hud"></div>
+<div id="notes"></div>
+
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide')),i=0;
+  var hud=document.getElementById('hud'),bar=document.getElementById('bar'),notes=document.getElementById('notes');
+  function show(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach(function(s,k){s.classList.toggle('active',k===i)});
+    hud.textContent=(i+1)+' / '+slides.length;
+    bar.style.width=((i+1)/slides.length*100)+'%';
+    try{history.replaceState(null,'','#'+(i+1))}catch(e){}
+  }
+  function fit(){
+    var nh=document.body.classList.contains('notes')?innerHeight*.3:0;
+    var s=Math.min(innerWidth/1280,(innerHeight-nh)/720);
+    slides.forEach(function(el){
+      el.style.transform='scale('+s+')';
+      el.style.left=Math.max(0,(innerWidth-1280*s)/2)+'px';
+      el.style.top=Math.max(0,(innerHeight-nh-720*s)/2)+'px';
+    });
+  }
+  addEventListener('resize',fit);
+  addEventListener('keydown',function(e){
+    var k=e.key;
+    if(e.target.closest&&e.target.closest('a'))return;
+    if(k==='ArrowRight'||k==='ArrowDown'||k===' '||k==='PageDown'||k==='Enter'){show(i+1);e.preventDefault()}
+    else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'||k==='Backspace'){show(i-1);e.preventDefault()}
+    else if(k==='Home'){show(0)}
+    else if(k==='End'){show(slides.length-1)}
+    else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():(document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen())}
+  });
+  addEventListener('click',function(e){
+    if(notes.contains(e.target)||e.target.closest('a'))return;
+    show(i+1);
+  });
+  var h=parseInt(location.hash.slice(1),10);
+  show(isNaN(h)?0:h-1);fit();
+})();
+</script>
+</body>
+</html>
