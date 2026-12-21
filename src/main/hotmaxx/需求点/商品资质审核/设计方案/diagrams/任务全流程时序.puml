@@ -1,0 +1,131 @@
+@startuml 任务全流程时序
+title 商品资质审核 · 一个任务从受理到回传的完整处理过程（红色箭头 = 模型调用）
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam SequenceLifeLineBorderColor #B0BEC5
+skinparam sequenceArrowThickness 1.3
+<style>
+sequenceDiagram {
+  participant { Padding 12 }
+  box { Padding 12 }
+}
+</style>
+skinparam note {
+  BackgroundColor #FFFDE7
+  BorderColor #F9A825
+  FontSize 12
+}
+skinparam participant<<svc>> {
+  BackgroundColor #E3F2FD
+  BorderColor #1E88E5
+}
+skinparam participant<<model>> {
+  BackgroundColor #FDECEC
+  BorderColor #C62828
+}
+skinparam participant<<ext>> {
+  BackgroundColor #E8F5E9
+  BorderColor #43A047
+}
+
+participant "提报服务" as RS <<ext>>
+participant "审核 worker\n（一个任务的两段执行）" as WK <<svc>>
+participant "多模态模型\nqwen3.8-max" as LM <<model>>
+participant "阿冉\n（仿人工核验）" as AR <<ext>>
+hide stereotype
+
+== ① 受理：先收下来排队，不做提交时拒收 ==
+
+RS -> WK: 提交审核任务\nPOST /tasks：幂等号 request_id + 订单与提报版本\n+ 商品信息 + 材料清单（编号 / URL / 角色）
+activate WK
+note right: **一律受理，不在提交时做校验拒收**：\n审核比提报慢很正常，积压靠排队消化；\n用哪版规则由服务端决定，调用方只管交材料
+WK -> WK: 幂等查重：同一操作员、同一 request_id 是否已受理过？
+note right: 摘要口径 = 订单 + 提报版本 + 规则 + 基准日 + 商品\n+ 材料编号 / 版本 / **角色**（链接 URL 不参与）；\n重试时换了签名链接，摘要不变 —— 返回原任务、只刷新 URL；\n换了角色或换了一单重放，40902 拒绝
+WK -> WK: 同单已有更高提报版本在审？本版是迟到的旧版，40901 拒绝
+note right: v2 先受理、v1 后到达时不再重复受理：\n结果只认最新提报版本，让旧版跑完是白花模型钱
+WK -> WK: 任务落库排队（queued），绑定当前生效的规则版本；\n同单旧版本任务自动取消（核验批次连着一起取消）
+note right: 提报方补件不需要先调取消接口；\n审核中途规则换了新版本，也不影响已受理的任务
+
+== ② 领取与预处理：把材料变成能取证的页图 ==
+
+loop 每个拉取间隔（5 秒）
+  WK -> WK: 先占本机并发名额，占到了才去领任务
+  note right: 名额先占、任务后领：名额被慢任务占着时，\n新任务不会提前开始计时；\n多实例靠 FOR UPDATE SKIP LOCKED 领取，不重复领
+end
+WK -> WK: 逐份下载材料：只认白名单主机，逐跳校验\n（默认不自动跟随重定向）
+note right: 提交时校验过的链接，之后的自动跳转可能被引到任意地址；\n单份上限 20MB，某份下载失败只记该份，不拖垮整个任务
+WK -> WK: PDF 逐页渲染成页图（进程内全局锁串行渲染）
+note right: pypdfium2 不支持多线程并发，锁内全程串行；\n先按页面尺寸算好缩放再分配位图；\n预算：单任务总页数 60 页 / 总像素 150M，\n耗尽后剩余材料不再下载、按读取失败处理
+WK -> WK: 逐份记录内容摘要（sha256）
+note right: 等核验回传恢复审核时逐份比对——\n链接被换签成另一份文件就停下，禁止复用旧读数
+WK -> WK: 允许解码的角色把二维码本地解出来（zxing-cpp）
+note right: 只解出码值定位，不访问码里的网址；\n码值与商品是否相符由阿冉扫码比对；报关单不解码
+WK -> WK: 判定商品类目（按审核规则 §5.2 词表，按序命中即停）
+note right: 口腔护理排在化妆品前面（业务铁律：牙膏不算化妆品）；\n判定依据（命中的 kind 与词）落库，可审计；\n词表没命中但带了备案材料 —— 转人工确认类目，不静默跳过
+
+== ③ 备案编号提取：化妆品才做的小调用（模型 1） ==
+
+opt 类目判定为化妆品
+  WK -[#C62828]> LM: 逐份提交商品背面照，提取备案编号
+  activate LM
+  note right: **每份背标一次调用**，份内多页合并进同一次；\n只读第一份会漏掉其他背标上的不同编号
+  LM --> WK: 返回读到的编号原文（读不清的份不返回）
+  deactivate LM
+  WK -> WK: 多份读到的编号不一致 -> 放弃提交核验，转人工
+  note right: 编号错了阿冉就会查错备案；\n宁可让人工确认以哪份为准
+end
+
+== ④ 外部核验：模型答不了的，提前送出去查 ==
+
+opt 解出了码 或 提取到了编号，且已配置核验地址
+  WK -> WK: 同一事务里登记核验批次，任务挂起（waiting_external）
+  note right: 先落库、后发 HTTP——阿冉的快速回调到达时\n批次已经在库里，接得住；\n挂起状态不占并发名额，长等待不卡队列
+  WK -> AR: 提交核验（qr_verify / nmpa_filing + 编号）
+  activate AR
+  note right: 提交 10 秒超时**不重试**；\n提交失败：批次记 submit_failed、任务回队列继续审，\n对应核验项按"未提供"口径转人工——外呼失败不阻塞主流程
+  AR --> WK: 受理成功 -> 批次转 waiting（截止 30 分钟）
+  deactivate AR
+  AR -> WK: 回传逐条结论（pass / fail / unresolved，按 check_id 对应）
+  note right: 行锁 + 时限校验：重复回传、超时后才到的\n一律 accepted=false 不生效；\n**回显编号和提交的不一致 -> 删掉判级只留 unresolved**\n（查了错号不能带病通过）；\n原始回包留档，带签名的链接不出报文
+  WK -> WK: 批次记 completed，任务回队列继续审核（stage=audit）
+end
+WK -> WK: 恢复审核前：重新拉取材料，逐份比对 sha256
+note right: 链接刷新过但内容没变 -> 继续审核；\n内容变了 -> 任务失败，要求重新提报
+
+== ⑤ 统一审核：全部证据一次看全（模型 2） ==
+
+WK -> WK: 组装模型输入：完整规则正文 + 商品信息\n+ 材料清单（角色 / 页数 / 读取状态）+ 核验占位段
+note right: 占位段每条带 check_id，要求模型原样转述；\n读取失败的材料也列进清单——\n模型必须知道哪份读不到，不能当"相符"处理
+WK -> WK: 页图 JPEG 压缩（单页不超过 400KB）+ 容量闸门检查
+note right: 单次调用上限 30 页：payload 约 16MB、\n图像 token 约 4.5 万，在模型单次容量内；\n超限任务直接失败转人工——**不自动拆批**：\n拆散生产商三方比对这类交叉核对，等于漏审
+WK -[#C62828]> LM: 发起统一审核（模型 2，普通任务全程唯一一次大调用）
+activate LM
+note right of LM: 完整规则 + 全部材料页图一次看全：\n不做首页路由（"章盖在末页"也不漏）；\n不按审核单元拆成多次调用（避免两次结论互相矛盾）
+LM --> WK: 逐项判级 + 证据定位（文件 / 页码 / 原值）+ 疑点
+deactivate LM
+
+== ⑥ 代码收口：模型说的不算数，代码逐项对账 ==
+
+WK -> WK: 结构校验：页码不超实际页数、无未知材料编号、\nchecks 不允许为空、external 必须用清单内的 check_id、\n出厂报告五项缺一项即不过
+note right: 校验不过 = 任务失败（failed），不自动重试；\n"该核的项模型没写"这类漏审，在这一步拦住
+WK -> WK: 外部结论按 check_id 强制对账
+note right: 模型漏写了外部 FAIL -> 代码补回填；\n模型判级与回传结论不一致 -> 按回传改回并注明；\n**外部明确 fail，不可能因为模型漏写就消失**
+WK -> WK: 合并 verdict（单元级 + 整单），计算 review_required
+note right: 任一 FAIL = fail；无 FAIL 有 WARN = pass_warn；\n有项没核完 / 外部未回传 / 存在人工复核项 ->\n纸面再相符也是 review_required=true
+
+== ⑦ 终态与回传：结果必须送到提报服务 ==
+
+WK -> WK: 条件写入终态（running 且 attempt 匹配才写），\n同一次更新里记下回传排期
+note right: 更新影响 0 行 = 任务已被取消或超时回收，这份迟到结果作废；\n超时回收的任务同样记排期——不产生"有结果发不出"的任务
+WK -> RS: 回传提报服务（报文 = 详情接口同一份序列化）
+note right: 领取用**租约制**：多实例不会重发同一条；\n逐条隔离，一条失败不影响同批其他任务；\n失败按 10s / 60s / 5m / 30m / 2h 排期重试，用尽记 failed；\n历史漏发走补推接口，只重发报文不重跑模型
+deactivate WK
+note over RS: 按 task_id 幂等 upsert，\n核对 submission_version 只采用当前版本
+
+legend right
+  |= 颜色 |= 含义 |
+  | <#C62828> 红色箭头 | 模型调用（多模态模型）：③ 备案编号提取（化妆品任务，每份背标 1 次）、⑤ 统一审核（普通任务全程仅 1 次） |
+  | 黑色箭头 | 服务间调用与系统内部动作 |
+endlegend
+@enduml

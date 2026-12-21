@@ -1,5 +1,5 @@
 @startuml
-title 数据模型
+title 数据模型（三表）
 
 entity "agent_goods_qualification_rule" as rule {
   rule_id : TEXT [PK]
@@ -21,19 +21,29 @@ entity "agent_goods_qualification_task" as task {
   submission_version : INT
   status : TEXT
   stage : TEXT
-  priority : INT
   rule_id : TEXT [FK]
   rule_version : INT [FK]
-  base_date : DATE
-  verify_request_id : TEXT
-  verify_expires_at : TIMESTAMPTZ
-  external_evidence : JSONB
   attempt : INT
+  input_data : JSONB
+  material_status : JSONB
   result : JSONB
   error : TEXT
   notify_status : TEXT
   其余字段见字段表
 }
 
-task --> rule : 受理时绑定规则版本
+entity "agent_goods_qualification_verify" as verify {
+  request_id : TEXT [PK]
+  task_id : TEXT [FK, UK]
+  status : TEXT
+  checks : JSONB
+  results : JSONB
+  error : TEXT
+  submitted_at : TIMESTAMPTZ
+  expires_at : TIMESTAMPTZ
+  finished_at : TIMESTAMPTZ
+}
+
+rule --> task : 受理时绑定规则版本
+task --> verify : 按需提交（一期 1 对 0 或 1）
 @enduml

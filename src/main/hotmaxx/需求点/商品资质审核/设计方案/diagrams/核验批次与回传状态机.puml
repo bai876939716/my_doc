@@ -1,0 +1,62 @@
+@startuml 核验批次与回传状态机
+title 仿人工核验批次 × 结果回传：两台状态机（左：核验批次　右：终态回传）
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #FDFDFD
+  BorderColor #90A4AE
+  ArrowColor #546E7A
+}
+skinparam note {
+  BackgroundColor #FFFDE7
+  BorderColor #F9A825
+  FontSize 12
+}
+
+state "核验批次（agent_goods_qualification_verify）" as verify {
+  state "提交中（submitting）" as submitting
+  state "等待回传（waiting）" as waiting
+  state "已回调（completed）" as completed
+  state "提交失败（submit_failed）" as submit_failed
+  state "等待超时（timeout）" as timeout
+  state "已取消（cancelled）" as cancelled
+
+  [*] --> submitting : 同事务登记批次 + 任务挂起 waiting_external\n先落库再发 HTTP，快速回调能接住
+  submitting --> waiting : 阿冉受理成功\n截止时间切到 30 分钟
+  submitting --> submit_failed : 10 秒未受理 / 进程中断\n（10 秒不重试口径）
+  waiting --> completed : 收到合法回传\n任务回队列 stage=audit
+  waiting --> timeout : 30 分钟扫描到期\n任务回队列继续审核
+  submitting --> cancelled : 任务取消 / 被新提报版本取代
+  waiting --> cancelled : 同上
+}
+
+note bottom of submitting
+  登记时不发 HTTP；提交失败任务直接回队列 stage=audit，
+  对应项按"未提供"口径转人工，不阻塞审核
+end note
+
+note bottom of completed
+  回传受理三道闸（同事务）：
+  1. 行锁 + waiting 时限校验 —— 重复回传、迟到回传一律 accepted=false
+  2. 条目校验 —— check_id 未知/重复、类型不符、verdict 非法、fail 缺 reason：整单拒绝 42201
+  3. 编号核对 —— 回显 filing_no 与提交不一致：删判级只留 unresolved（防查错号带病通过）
+  通过后：未回传条目补 unresolved，原始回包留档，批次 completed + 任务回队同事务提交
+end note
+
+state "结果回传（任务表 notify_*）" as notify {
+  state "待发（pending）" as pending
+  state "已回传（done）" as done
+  state "重试用尽（failed）" as failed
+  state "未配置（skipped）" as skipped
+
+  [*] --> pending : 任务落终态（done/failed）同一次更新记排期\n超时回收同样记排期，取消不回传
+  pending --> done : HTTP 200 且 code=200\n租约制领取，多实例不重发同一条
+  pending --> failed : 5 次重试用尽\n（10s/60s/5m/30m/2h）
+  [*] --> skipped : 未配置回传地址\n只能按任务号拉取兜底
+  failed --> pending : 补推接口重排\n（只重发报文，不重跑模型）
+}
+
+note bottom of pending
+  逐条隔离：一条发送失败不影响同批其他任务；
+  报文与查询接口同一序列化，时间一律 ISO 8601 带时区
+end note
+@enduml

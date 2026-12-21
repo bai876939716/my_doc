@@ -110,16 +110,17 @@ b,strong{font-weight:600;color:var(--accent)}
 .v-now p{color:var(--ink);border-top:1px solid #CFE0DA}
 .v-now p b{color:var(--accent)}
 .v-mid{display:grid;place-items:center;color:var(--accent);font-size:42px;font-weight:700}
-.flowbar{display:grid;grid-template-columns:1fr 26px 1fr 26px 1fr;gap:6px;align-items:center;margin-top:8px}
-.flowbar .f{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:grid;grid-template-columns:32px 1fr;gap:13px;align-items:center}
+.flowbar{display:grid;grid-template-columns:1fr 26px 1fr 26px 1fr;gap:6px;align-items:center;margin-top:14px}
+.flowbar .f{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;display:grid;grid-template-columns:32px 1fr;gap:13px;align-items:center}
 .flowbar .f span{width:32px;height:32px;border-radius:50%;background:var(--soft);color:var(--accent);font-weight:700;display:grid;place-items:center;font-size:15px}
 .flowbar .f b{font-size:18px;color:var(--ink);display:block}
-.flowbar .f p{font-size:15px;color:var(--muted);margin-top:4px;line-height:1.5}
+.flowbar .f p{font-size:14px;color:var(--muted);margin-top:4px;line-height:1.45}
 .flowbar .fa{color:var(--accent);font-size:24px;text-align:center;font-weight:600}
 figure.wide{margin:auto 0}
-figure.wide svg{width:100%;height:auto;display:block}
+figure.wide svg{max-width:100%;height:auto;display:block}
 figure.narrow{display:flex;justify-content:center}
-figure.narrow svg{width:100%;height:auto;display:block;max-width:760px}
+figure.narrow svg{max-width:100%;height:auto;display:block}
+.split figure svg{max-width:100%}
 .mono{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:.92em}
 #hud{position:fixed;right:24px;bottom:14px;font-size:14px;color:var(--muted);background:var(--paper);padding:2px 8px;border-radius:4px}
 #bar{position:fixed;left:0;bottom:0;height:4px;background:var(--accent);width:0;transition:width .2s}
@@ -183,7 +184,7 @@ figure.narrow svg{width:100%;height:auto;display:block;max-width:760px}
   <header class="hd"><div><span class="chap">开发范式</span><span class="ttl">Agent Loop</span></div><nav class="track"><span class="on">开发范式</span><span>价值沉淀</span></nav></header>
   <h1>上一轮的输出，是<em>下一轮的输入</em></h1>
   <div class="split">
-    <figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" font-family="PingFang SC, Noto Sans SC, Microsoft YaHei, Hiragino Sans GB, sans-serif">
+    <figure style="justify-content:flex-start"><svg xmlns="http://www.w3.org/2000/svg" width="560" height="373" viewBox="0 0 600 400" font-family="PingFang SC, Noto Sans SC, Microsoft YaHei, Hiragino Sans GB, sans-serif">
   <defs>
     <marker id="al-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#132522"/></marker>
     <marker id="al-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0F6B5C"/></marker>
@@ -213,7 +214,7 @@ figure.narrow svg{width:100%;height:auto;display:block;max-width:760px}
   <header class="hd"><div><span class="chap">开发范式</span><span class="ttl">SDD</span></div><nav class="track"><span class="on">开发范式</span><span>价值沉淀</span></nav></header>
   <h1>两件事拼在一起，就是 <em>SDD</em></h1>
   <p class="lead">在合适的阶段去审核<b>上下文和边界</b>，避免<b>一步错，步步错</b>。</p>
-  <figure class="wide"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" font-family="PingFang SC, Noto Sans SC, Microsoft YaHei, Hiragino Sans GB, sans-serif">
+  <figure class="wide"><svg xmlns="http://www.w3.org/2000/svg" width="1120" height="336" viewBox="0 0 1200 360" font-family="PingFang SC, Noto Sans SC, Microsoft YaHei, Hiragino Sans GB, sans-serif">
   <defs>
     <marker id="sg2-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#132522"/></marker>
   </defs>
@@ -320,7 +321,38 @@ figure.narrow svg{width:100%;height:auto;display:block;max-width:760px}
 <section class="slide">
   <header class="hd"><div><span class="chap">价值沉淀</span><span class="ttl">打磨沉淀</span></div><nav class="track"><span class="done">开发范式</span><span class="on">价值沉淀</span></nav></header>
   <h1>每做一次，<em>打磨沉淀一次</em></h1>
-  <p class="lead" style="margin-top:-8px">用起来的节奏是三步，循环着来。</p>
+<figure class="narrow" style="margin:0 auto">
+<svg width="700" height="301" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 430" font-family="PingFang SC, Noto Sans SC, Microsoft YaHei, Hiragino Sans GB, sans-serif">
+  <defs>
+    <marker id="lc2-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#132522"/></marker>
+  </defs>
+  <circle cx="500" cy="215" r="140" fill="none" stroke="#C9D4D0" stroke-width="3"/>
+  <g fill="none" stroke="#132522" stroke-width="2.5" marker-end="url(#lc2-ink)">
+    <path d="M559 88 A140 140 0 0 1 627 156"/>
+    <path d="M627 274 A140 140 0 0 1 559 342"/>
+    <path d="M441 342 A140 140 0 0 1 373 274"/>
+    <path d="M373 156 A140 140 0 0 1 441 88"/>
+  </g>
+  <g fill="#F6F8F7" stroke="#132522" stroke-width="2">
+    <rect x="380" y="20" width="240" height="80" rx="10"/>
+    <rect x="680" y="175" width="280" height="80" rx="10"/>
+    <rect x="380" y="330" width="240" height="80" rx="10"/>
+    <rect x="40" y="175" width="280" height="80" rx="10" fill="#0F6B5C" stroke="#0F6B5C"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="500" y="53" font-size="30" font-weight="600" fill="#132522">需求</text>
+    <text x="500" y="84" font-size="19" fill="#5E7069">先读，列依据和冲突</text>
+    <text x="820" y="208" font-size="30" font-weight="600" fill="#132522">SDD 过程</text>
+    <text x="820" y="239" font-size="19" fill="#5E7069">规格、方案、审计、评测集</text>
+    <text x="500" y="363" font-size="30" font-weight="600" fill="#132522">提炼</text>
+    <text x="500" y="394" font-size="19" fill="#5E7069">收尾 30 分钟，交给 AI</text>
+    <text x="180" y="208" font-size="30" font-weight="600" fill="#FFFFFF">记忆文件 / skill</text>
+    <text x="180" y="239" font-size="19" fill="#E3EEEA">AGENTS.md、团队仓库</text>
+    <text x="500" y="206" font-size="24" fill="#132522">一次需求的产出</text>
+    <text x="500" y="241" font-size="25" font-weight="700" fill="#0F6B5C">＝下一次需求的输入</text>
+  </g>
+</svg>
+</figure>
   <div class="flowbar">
     <div class="f"><span>1</span><div><b>开工前先读</b><p>读记忆文件和相关规则，列出能沿用的、有冲突的</p></div></div>
     <div class="fa">→</div>
@@ -328,7 +360,7 @@ figure.narrow svg{width:100%;height:auto;display:block;max-width:760px}
     <div class="fa">→</div>
     <div class="f"><span>3</span><div><b>收尾交给 AI</b><p>让它按全局记忆里的提炼规则，把这单的收获写回去</p></div></div>
   </div>
-  <p class="endnote">每一单都比上一单顺一点——积累不在对话里，在项目里。</p>
+  <p class="endnote">循环着来，每一单都比上一单顺一点——积累不在对话里，在项目里。</p>
 </section>
 
 <section class="slide">
