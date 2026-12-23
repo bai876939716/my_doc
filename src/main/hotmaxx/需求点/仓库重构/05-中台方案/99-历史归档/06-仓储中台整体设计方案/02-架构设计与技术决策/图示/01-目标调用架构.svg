@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="760" viewBox="0 0 1160 760" role="img" aria-label="仓储库存只有一条写入路径" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title>仓储库存只有一条写入路径</title><desc>建议架构。实线为请求，虚线为事件或核对数据。业务决策与履约模块首期部署在同一服务内。</desc><defs>
+<marker id="arrow" markerWidth="7" markerHeight="7" refX="6.9" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#627c85"/></marker>
+<marker id="green" markerWidth="7" markerHeight="7" refX="6.9" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#225c48"/></marker>
+</defs>
+<rect x="1" y="1" width="1158" height="758" rx="16" fill="#fbfcfa" stroke="#d5e1dd" stroke-width="1.5"/>
+<rect x="32" y="29" width="6" height="27" rx="2" fill="#387962" stroke="none" stroke-width="0"/>
+<text x="52" y="52" text-anchor="start" font-size="28" font-weight="670" fill="#203b45" data-max="1060">仓储库存只有一条写入路径</text>
+<text x="32" y="88" text-anchor="start" font-size="19" font-weight="450" fill="#425c64" data-max="1090">建议架构。实线为请求，虚线为事件或核对数据。业务决策与履约模块首期部署在同一服务内。</text>
+<rect x="30" y="121" width="285" height="87" rx="11" fill="#eef2f1" stroke="#c4d5d4" stroke-width="1.5"/>
+<text x="172.5" y="157.98" text-anchor="middle" font-size="22" font-weight="640" fill="#385661" data-max="267">业务入口</text>
+<text x="172.5" y="185.98" text-anchor="middle" font-size="18" font-weight="450" fill="#425c64" data-max="267">erp-scm-mms 等</text>
+<rect x="418" y="121" width="322" height="87" rx="11" fill="#e2f1e9" stroke="#abcfc1" stroke-width="1.5"/>
+<text x="579.0" y="157.98" text-anchor="middle" font-size="22" font-weight="640" fill="#225c48" data-max="304">业务判断与履约</text>
+<text x="579.0" y="185.98" text-anchor="middle" font-size="18" font-weight="450" fill="#425c64" data-max="304">erp-biz-scm</text>
+<rect x="845" y="121" width="285" height="87" rx="11" fill="#e6eff6" stroke="#b6cddd" stroke-width="1.5"/>
+<text x="987.5" y="157.98" text-anchor="middle" font-size="22" font-weight="640" fill="#2e536d" data-max="267">仓配网关</text>
+<text x="987.5" y="185.98" text-anchor="middle" font-size="18" font-weight="450" fill="#425c64" data-max="267">ops · ops-job</text>
+<path d="M316 165 L416 165" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<text x="365" y="148" text-anchor="middle" font-size="18" font-weight="500" fill="#425c64" data-max="180">申请</text>
+<path d="M742 141 L843 141" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" stroke-dasharray="7 6"/>
+<text x="791" y="130" text-anchor="middle" font-size="18" font-weight="500" fill="#425c64" data-max="180">作业通知</text>
+<path d="M844 192 L741 192" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" stroke-dasharray="7 6"/>
+<text x="791" y="181" text-anchor="middle" font-size="18" font-weight="500" fill="#425c64" data-max="180">实绩事件</text>
+<rect x="30" y="312" width="285" height="94" rx="11" fill="#e6eff6" stroke="#b6cddd" stroke-width="1.5"/>
+<text x="172.5" y="352.48" text-anchor="middle" font-size="22" font-weight="640" fill="#2e536d" data-max="267">单据服务</text>
+<text x="172.5" y="380.48" text-anchor="middle" font-size="18" font-weight="450" fill="#425c64" data-max="267">erp-base-scm</text>
+<rect x="418" y="312" width="322" height="94" rx="11" fill="#e2f1e9" stroke="#abcfc1" stroke-width="1.5"/>
+<text x="579.0" y="352.48" text-anchor="middle" font-size="22" font-weight="640" fill="#225c48" data-max="304">仓储库存处理</text>
+<text x="579.0" y="380.48" text-anchor="middle" font-size="18" font-weight="450" fill="#425c64" data-max="304">biz-inventory-middle</text>
+<rect x="845" y="312" width="285" height="94" rx="11" fill="#eef2f1" stroke="#c4d5d4" stroke-width="1.5"/>
+<text x="987.5" y="352.48" text-anchor="middle" font-size="22" font-weight="640" fill="#385661" data-max="267">仓库现场</text>
+<text x="987.5" y="380.48" text-anchor="middle" font-size="18" font-weight="450" fill="#425c64" data-max="267">外部 WMS</text>
+<path d="M483 210V260H172V310" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<text x="308" y="249" text-anchor="middle" font-size="18" font-weight="500" fill="#425c64" data-max="254">登记单据与收发凭据</text>
+<path d="M580 210 L580 310" stroke="#225c48" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#green)"/>
+<text x="686" y="267" text-anchor="middle" font-size="18" font-weight="500" fill="#425c64" data-max="190">预占、释放、收发</text>
+<path d="M916 210 L916 310" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M1050 311 L1050 209" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<text x="879" y="267" text-anchor="middle" font-size="18" font-weight="500" fill="#425c64" data-max="180">下发</text>
+<text x="1084" y="267" text-anchor="middle" font-size="18" font-weight="500" fill="#425c64" data-max="180">回传</text>
+<rect x="418" y="519" width="322" height="96" rx="11" fill="#e2f1e9" stroke="#abcfc1" stroke-width="1.5"/>
+<text x="579.0" y="560.48" text-anchor="middle" font-size="22" font-weight="640" fill="#225c48" data-max="304">库存账本</text>
+<text x="579.0" y="588.48" text-anchor="middle" font-size="18" font-weight="450" fill="#425c64" data-max="304">erp-base-ivm</text>
+<rect x="30" y="519" width="285" height="96" rx="11" fill="#eeeeF7" stroke="#c7c6dd" stroke-width="1.5"/>
+<text x="172.5" y="560.48" text-anchor="middle" font-size="22" font-weight="640" fill="#504a79" data-max="267">库存核对</text>
+<text x="172.5" y="588.48" text-anchor="middle" font-size="18" font-weight="450" fill="#425c64" data-max="267">erp-biz-ivm-cpr</text>
+<path d="M580 407 L580 517" stroke="#225c48" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#green)"/>
+<text x="674" y="467" text-anchor="middle" font-size="18" font-weight="500" fill="#425c64" data-max="180">唯一记账入口</text>
+<path d="M172 407 L172 517" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" stroke-dasharray="7 6"/>
+<text x="263" y="469" text-anchor="middle" font-size="18" font-weight="500" fill="#425c64" data-max="180">原单与实绩</text>
+<path d="M416 570 L316 570" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" stroke-dasharray="7 6"/>
+<text x="365" y="556" text-anchor="middle" font-size="18" font-weight="500" fill="#425c64" data-max="180">流水</text>
+<path d="M1110 408V662H171V618" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" stroke-dasharray="7 6"/>
+<text x="842" y="649" text-anchor="middle" font-size="18" font-weight="500" fill="#425c64" data-max="290">同一截止时点的仓库快照</text>
+<text x="965" y="482" text-anchor="middle" font-size="20" font-weight="600" fill="#203b45">独立业务间以事件协作</text>
+<text x="965" y="522" text-anchor="middle" font-size="18" font-weight="500" fill="#425c64" data-max="180">质检提供有效结论</text>
+<text x="965" y="554" text-anchor="middle" font-size="18" font-weight="500" fill="#425c64" data-max="180">业务决定能否接收</text>
+<text x="965" y="586" text-anchor="middle" font-size="18" font-weight="500" fill="#425c64" data-max="180">按实际收货记账</text>
+<path d="M32 701 L1128 701" stroke="#d4e0de" stroke-width="1.3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="32" y="736" text-anchor="start" font-size="18" font-weight="470" fill="#425c64" data-max="1096">核对服务仅反馈差异。业务确认调账后，由履约模块沿中间层和原账本的路径办理。</text>
+</svg>

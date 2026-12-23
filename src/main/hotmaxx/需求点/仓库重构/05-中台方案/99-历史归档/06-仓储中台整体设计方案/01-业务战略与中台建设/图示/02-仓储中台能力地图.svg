@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="595" viewBox="0 0 1160 595" role="img" aria-label="各业务决定收发条件，中台共用履约和库存能力" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title>各业务决定收发条件，中台共用履约和库存能力</title><desc>按职责划分。每层说明谁作决定、谁保存记录，以及最终能核实什么。</desc><defs>
+<marker id="arrow" markerWidth="7" markerHeight="7" refX="6.9" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#627c85"/></marker>
+<marker id="green" markerWidth="7" markerHeight="7" refX="6.9" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#225c48"/></marker>
+</defs>
+<rect x="1" y="1" width="1158" height="593" rx="16" fill="#fbfcfa" stroke="#d5e1dd" stroke-width="1.5"/>
+<rect x="32" y="29" width="6" height="27" rx="2" fill="#387962" stroke="none" stroke-width="0"/>
+<text x="52" y="52" text-anchor="start" font-size="28" font-weight="670" fill="#203b45" data-max="1060">各业务决定收发条件，中台共用履约和库存能力</text>
+<text x="32" y="88" text-anchor="start" font-size="19" font-weight="450" fill="#425c64" data-max="1090">按职责划分。每层说明谁作决定、谁保存记录，以及最终能核实什么。</text>
+<text x="32" y="163" text-anchor="start" font-size="22" font-weight="620" fill="#203b45">业务决策</text>
+<rect x="188" y="120" width="938" height="72" rx="9" fill="#f7eedf" stroke="#dfc89f" stroke-width="1.5"/>
+<text x="305" y="163" text-anchor="middle" font-size="20" font-weight="570" fill="#7d5225" data-max="227">采购与验收</text>
+<text x="539" y="163" text-anchor="middle" font-size="20" font-weight="570" fill="#7d5225" data-max="227">配货与调拨</text>
+<path d="M422 136 L422 176" stroke="#dfc89f" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="773" y="163" text-anchor="middle" font-size="20" font-weight="570" fill="#7d5225" data-max="227">退仓与退供</text>
+<path d="M656 136 L656 176" stroke="#dfc89f" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1007" y="163" text-anchor="middle" font-size="20" font-weight="570" fill="#7d5225" data-max="227">盘点与调整</text>
+<path d="M890 136 L890 176" stroke="#dfc89f" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M655 196 L655 226" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<text x="32" y="273" text-anchor="start" font-size="22" font-weight="620" fill="#203b45">共用能力</text>
+<rect x="188" y="230" width="938" height="72" rx="9" fill="#e2f1e9" stroke="#abcfc1" stroke-width="1.5"/>
+<text x="305" y="273" text-anchor="middle" font-size="20" font-weight="570" fill="#225c48" data-max="227">仓型与单位规则</text>
+<text x="539" y="273" text-anchor="middle" font-size="20" font-weight="570" fill="#225c48" data-max="227">分批收发与取消</text>
+<path d="M422 246 L422 286" stroke="#abcfc1" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="773" y="273" text-anchor="middle" font-size="20" font-weight="570" fill="#225c48" data-max="227">库存变更与恢复</text>
+<path d="M656 246 L656 286" stroke="#abcfc1" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1007" y="273" text-anchor="middle" font-size="20" font-weight="570" fill="#225c48" data-max="227">在途与差异核对</text>
+<path d="M890 246 L890 286" stroke="#abcfc1" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M655 306 L655 336" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<text x="32" y="383" text-anchor="start" font-size="22" font-weight="620" fill="#203b45">执行与记录</text>
+<rect x="188" y="340" width="938" height="72" rx="9" fill="#e6eff6" stroke="#b6cddd" stroke-width="1.5"/>
+<text x="305" y="383" text-anchor="middle" font-size="20" font-weight="570" fill="#2e536d" data-max="227">仓库作业与回传</text>
+<text x="539" y="383" text-anchor="middle" font-size="20" font-weight="570" fill="#2e536d" data-max="227">业务单与实绩</text>
+<path d="M422 356 L422 396" stroke="#b6cddd" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="773" y="383" text-anchor="middle" font-size="20" font-weight="570" fill="#2e536d" data-max="227">余额与库存流水</text>
+<path d="M656 356 L656 396" stroke="#b6cddd" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1007" y="383" text-anchor="middle" font-size="20" font-weight="570" fill="#2e536d" data-max="227">判责与结案凭据</text>
+<path d="M890 356 L890 396" stroke="#b6cddd" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M655 416 L655 446" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<text x="32" y="493" text-anchor="start" font-size="22" font-weight="620" fill="#203b45">经营判断</text>
+<rect x="188" y="450" width="938" height="72" rx="9" fill="#eef2f1" stroke="#c4d5d4" stroke-width="1.5"/>
+<text x="305" y="493" text-anchor="middle" font-size="20" font-weight="570" fill="#385661" data-max="227">实际收发多少</text>
+<text x="539" y="493" text-anchor="middle" font-size="20" font-weight="570" fill="#385661" data-max="227">哪些原单未办完</text>
+<path d="M422 466 L422 506" stroke="#c4d5d4" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="773" y="493" text-anchor="middle" font-size="20" font-weight="570" fill="#385661" data-max="227">还可分配多少</text>
+<path d="M656 466 L656 506" stroke="#c4d5d4" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1007" y="493" text-anchor="middle" font-size="20" font-weight="570" fill="#385661" data-max="227">谁负责未结差异</text>
+<path d="M890 466 L890 506" stroke="#c4d5d4" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M32 536 L1128 536" stroke="#d4e0de" stroke-width="1.3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="32" y="571" text-anchor="start" font-size="18" font-weight="470" fill="#425c64" data-max="1096">横向列出同层能力，各业务按需组合。现场作业继续由仓库系统执行，财务保留金额与入账期间的确认权。</text>
+</svg>

@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 866" width="1180" height="866" font-family="PingFang SC, Microsoft YaHei, sans-serif" aria-label="仓储中台职责与调用方向">
+<defs>
+<marker id="op" markerWidth="7" markerHeight="7" refX="6.85" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#506d82"/></marker>
+<marker id="ev" markerWidth="7" markerHeight="7" refX="6.85" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#557c75"/></marker>
+</defs>
+<rect x="0" y="0" width="1180" height="866" rx="12" fill="#fcfcf9" stroke="none" class=""/>
+<rect x="12" y="12" width="783" height="164" rx="12" fill="#f4f0e8" stroke="#d2ddd8" class=""/>
+<text x="33" y="44" fill="#315059" font-size="20" font-weight="650" text-anchor="start" >01    业务决策</text>
+<rect x="12" y="226" width="783" height="164" rx="12" fill="#edf2f6" stroke="#d2ddd8" class=""/>
+<text x="33" y="258" fill="#315059" font-size="20" font-weight="650" text-anchor="start" >02    仓储履约</text>
+<rect x="12" y="439" width="783" height="164" rx="12" fill="#e7f1ec" stroke="#d2ddd8" class=""/>
+<text x="33" y="471" fill="#315059" font-size="20" font-weight="650" text-anchor="start" >03    执行与记录</text>
+<rect x="12" y="652" width="783" height="164" rx="12" fill="#eff0f5" stroke="#d2ddd8" class=""/>
+<text x="33" y="684" fill="#315059" font-size="20" font-weight="650" text-anchor="start" >04    账本与核对</text>
+<text x="35" y="76" fill="#354e56" font-size="18" font-weight="600" text-anchor="start" >采购 · 配货 · 调拨 · 退货 · 调整</text>
+<text x="35" y="111" fill="#284651" font-size="16.5" font-weight="400" text-anchor="start" >各业务决定能否办理、何时执行，</text>
+<text x="35" y="139" fill="#284651" font-size="16.5" font-weight="400" text-anchor="start" >并确认取消、判责与调整依据。</text>
+<text x="35" y="716" fill="#3c5466" font-size="18" font-weight="600" text-anchor="start" >同一时点，三类核对依据</text>
+<text x="35" y="746" fill="#284651" font-size="16.5" font-weight="400" text-anchor="start" >实仓核快照，在途核收发凭据，</text>
+<text x="35" y="774" fill="#284651" font-size="16.5" font-weight="400" text-anchor="start" >差异核判责和结清记录。</text>
+<g class="unit" data-unit="policy" aria-label="供应链业务决策" role="button" tabindex="0">
+<rect x="441" y="35" width="317" height="118" rx="10" fill="#fffefb" stroke="#d8cbb7" class="outline"/>
+<rect x="442" y="36" width="315" height="43" rx="9" fill="#f4ecdf" stroke="none" class=""/>
+<text x="456" y="64" fill="#745331" font-size="20" font-weight="650" text-anchor="start" >供应链业务决策</text>
+<text x="745" y="64" fill="#745331" font-size="14" font-weight="550" text-anchor="end" >保留</text>
+<text x="456" y="107" fill="#264553" font-size="16.5" font-weight="510" text-anchor="start" >审核、分配、取消与判责</text>
+<text x="456" y="137" fill="#536a73" font-size="14.5" font-weight="450" text-anchor="start" >erp-biz-scm · 各业务模块</text>
+</g>
+<g class="unit" data-unit="input" aria-label="业务入口与协作" role="button" tabindex="0">
+<rect x="875" y="35" width="288" height="118" rx="10" fill="#fffefb" stroke="#d8cbb7" class="outline"/>
+<rect x="876" y="36" width="286" height="43" rx="9" fill="#f4ecdf" stroke="none" class=""/>
+<text x="890" y="64" fill="#745331" font-size="20" font-weight="650" text-anchor="start" >业务入口与协作</text>
+<text x="1150" y="64" fill="#745331" font-size="14" font-weight="550" text-anchor="end" >接入</text>
+<text x="890" y="107" fill="#264553" font-size="16.5" font-weight="510" text-anchor="start" >计划、人工单、签收、质检结论</text>
+<text x="890" y="137" fill="#536a73" font-size="14.5" font-weight="450" text-anchor="start" >管理端 · 门店 · 质检</text>
+</g>
+<g class="unit" data-unit="rule" aria-label="仓型与执行规则" role="button" tabindex="0">
+<rect x="34" y="272" width="289" height="107" rx="10" fill="#fffefb" stroke="#bdcfd9" class="outline"/>
+<rect x="35" y="273" width="287" height="43" rx="9" fill="#eaf0f4" stroke="none" class=""/>
+<text x="49" y="301" fill="#325d77" font-size="20" font-weight="650" text-anchor="start" >仓型与执行规则</text>
+<text x="310" y="301" fill="#325d77" font-size="14" font-weight="550" text-anchor="end" >补齐</text>
+<text x="49" y="344" fill="#264553" font-size="16.5" font-weight="510" text-anchor="start" >按仓、业务和生效时间选规则</text>
+<text x="49" y="363" fill="#536a73" font-size="14.5" font-weight="450" text-anchor="start" >erp-base-rule</text>
+</g>
+<g class="unit" data-unit="flow" aria-label="仓储履约处理" role="button" tabindex="0">
+<rect x="441" y="249" width="317" height="118" rx="10" fill="#fffefb" stroke="#a8cbbd" class="outline"/>
+<rect x="442" y="250" width="315" height="43" rx="9" fill="#e0efe6" stroke="none" class=""/>
+<text x="456" y="278" fill="#265c4f" font-size="20" font-weight="650" text-anchor="start" >仓储履约处理</text>
+<text x="745" y="278" fill="#265c4f" font-size="14" font-weight="550" text-anchor="end" >整合</text>
+<text x="456" y="321" fill="#264553" font-size="16.5" font-weight="510" text-anchor="start" >下发、分批收发、取消与续办</text>
+<text x="456" y="351" fill="#536a73" font-size="14.5" font-weight="450" text-anchor="start" >erp-biz-scm · 共用模块</text>
+</g>
+<g class="unit" data-unit="ops" aria-label="仓配网关与仓库" role="button" tabindex="0">
+<rect x="875" y="249" width="288" height="118" rx="10" fill="#fffefb" stroke="#bdcfd9" class="outline"/>
+<rect x="876" y="250" width="286" height="43" rx="9" fill="#eaf0f4" stroke="none" class=""/>
+<text x="890" y="278" fill="#325d77" font-size="20" font-weight="650" text-anchor="start" >仓配网关与仓库</text>
+<text x="1150" y="278" fill="#325d77" font-size="14" font-weight="550" text-anchor="end" >改造</text>
+<text x="890" y="321" fill="#264553" font-size="16.5" font-weight="510" text-anchor="start" >传递作业、保存每批原始凭据</text>
+<text x="890" y="351" fill="#536a73" font-size="14.5" font-weight="450" text-anchor="start" >OPS · ops-job · 外部 WMS</text>
+</g>
+<g class="unit" data-unit="doc" aria-label="履约单据" role="button" tabindex="0">
+<rect x="34" y="485" width="289" height="107" rx="10" fill="#fffefb" stroke="#bdcfd9" class="outline"/>
+<rect x="35" y="486" width="287" height="43" rx="9" fill="#eaf0f4" stroke="none" class=""/>
+<text x="49" y="514" fill="#325d77" font-size="20" font-weight="650" text-anchor="start" >履约单据</text>
+<text x="310" y="514" fill="#325d77" font-size="14" font-weight="550" text-anchor="end" >改造</text>
+<text x="49" y="557" fill="#264553" font-size="16.5" font-weight="510" text-anchor="start" >原单行、收发明细与差异单</text>
+<text x="49" y="576" fill="#536a73" font-size="14.5" font-weight="450" text-anchor="start" >erp-base-scm</text>
+</g>
+<g class="unit" data-unit="inv" aria-label="仓储库存处理" role="button" tabindex="0">
+<rect x="441" y="462" width="317" height="118" rx="10" fill="#fffefb" stroke="#a8cbbd" class="outline"/>
+<rect x="442" y="463" width="315" height="43" rx="9" fill="#e0efe6" stroke="none" class=""/>
+<text x="456" y="491" fill="#265c4f" font-size="20" font-weight="650" text-anchor="start" >仓储库存处理</text>
+<text x="745" y="491" fill="#265c4f" font-size="14" font-weight="550" text-anchor="end" >整合</text>
+<text x="456" y="534" fill="#264553" font-size="16.5" font-weight="510" text-anchor="start" >预占、释放、出入库与调账</text>
+<text x="456" y="564" fill="#536a73" font-size="14.5" font-weight="450" text-anchor="start" >biz-inventory-middle · 仓储模块</text>
+</g>
+<g class="unit" data-unit="basis" aria-label="核对依据" role="button" tabindex="0">
+<rect x="875" y="462" width="288" height="118" rx="10" fill="#fffefb" stroke="#ccc5db" class="outline"/>
+<rect x="876" y="463" width="286" height="43" rx="9" fill="#eeebf5" stroke="none" class=""/>
+<text x="890" y="491" fill="#584b78" font-size="20" font-weight="650" text-anchor="start" >核对依据</text>
+<text x="1150" y="491" fill="#584b78" font-size="14" font-weight="550" text-anchor="end" >汇集</text>
+<text x="890" y="534" fill="#264553" font-size="16.5" font-weight="510" text-anchor="start" >收发、签收、差异及仓库快照</text>
+<text x="890" y="564" fill="#536a73" font-size="14.5" font-weight="450" text-anchor="start" >按原单行与截止时点关联</text>
+</g>
+<g class="unit" data-unit="book" aria-label="库存账本" role="button" tabindex="0">
+<rect x="441" y="675" width="317" height="118" rx="10" fill="#fffefb" stroke="#bdcfd9" class="outline"/>
+<rect x="442" y="676" width="315" height="43" rx="9" fill="#eaf0f4" stroke="none" class=""/>
+<text x="456" y="704" fill="#325d77" font-size="20" font-weight="650" text-anchor="start" >库存账本</text>
+<text x="745" y="704" fill="#325d77" font-size="14" font-weight="550" text-anchor="end" >沿用</text>
+<text x="456" y="747" fill="#264553" font-size="16.5" font-weight="510" text-anchor="start" >校验可用量、防重、记余额与流水</text>
+<text x="456" y="777" fill="#536a73" font-size="14.5" font-weight="450" text-anchor="start" >erp-base-ivm</text>
+</g>
+<g class="unit" data-unit="recon" aria-label="库存核对与跟进" role="button" tabindex="0">
+<rect x="875" y="675" width="288" height="118" rx="10" fill="#fffefb" stroke="#ccc5db" class="outline"/>
+<rect x="876" y="676" width="286" height="43" rx="9" fill="#eeebf5" stroke="none" class=""/>
+<text x="890" y="704" fill="#584b78" font-size="20" font-weight="650" text-anchor="start" >库存核对与跟进</text>
+<text x="1150" y="704" fill="#584b78" font-size="14" font-weight="550" text-anchor="end" >补齐</text>
+<text x="890" y="747" fill="#264553" font-size="16.5" font-weight="510" text-anchor="start" >解释余额构成、跟进未结项</text>
+<text x="890" y="777" fill="#536a73" font-size="14.5" font-weight="450" text-anchor="start" >erp-biz-ivm-cpr · 业务复核</text>
+</g>
+<path d="M875 78H759" fill="none" stroke="#506d82" stroke-width="2.15"  marker-end="url(#op)" stroke-linejoin="round"/>
+<text x="817" y="68" fill="#506d82" font-size="15" font-weight="550" text-anchor="middle" paint-order="stroke" stroke="#fafbf8" stroke-width="4.5" stroke-linejoin="round">业务请求</text>
+<path d="M875 130H759" fill="none" stroke="#557c75" stroke-width="2.15" stroke-dasharray="7 5" marker-end="url(#ev)" stroke-linejoin="round"/>
+<text x="817" y="119" fill="#557c75" font-size="15" font-weight="550" text-anchor="middle" paint-order="stroke" stroke="#fafbf8" stroke-width="4.5" stroke-linejoin="round">跨域结果</text>
+<path d="M597 153V248" fill="none" stroke="#506d82" stroke-width="2.15"  marker-end="url(#op)" stroke-linejoin="round"/>
+<text x="666" y="204" fill="#506d82" font-size="15" font-weight="550" text-anchor="middle" paint-order="stroke" stroke="#fafbf8" stroke-width="4.5" stroke-linejoin="round">确认履约要求</text>
+<path d="M441 320H324" fill="none" stroke="#506d82" stroke-width="2.15"  marker-end="url(#op)" stroke-linejoin="round"/>
+<text x="382" y="309" fill="#506d82" font-size="15" font-weight="550" text-anchor="middle" paint-order="stroke" stroke="#fafbf8" stroke-width="4.5" stroke-linejoin="round">取规则版本</text>
+<path d="M441 347H375V532H324" fill="none" stroke="#506d82" stroke-width="2.15"  marker-end="url(#op)" stroke-linejoin="round"/>
+<text x="375" y="418" fill="#506d82" font-size="15" font-weight="550" text-anchor="middle" paint-order="stroke" stroke="#fafbf8" stroke-width="4.5" stroke-linejoin="round">登记单据</text>
+<path d="M758 286H874" fill="none" stroke="#557c75" stroke-width="2.15" stroke-dasharray="7 5" marker-end="url(#ev)" stroke-linejoin="round"/>
+<text x="817" y="275" fill="#557c75" font-size="15" font-weight="550" text-anchor="middle" paint-order="stroke" stroke="#fafbf8" stroke-width="4.5" stroke-linejoin="round">作业通知</text>
+<path d="M875 346H759" fill="none" stroke="#557c75" stroke-width="2.15" stroke-dasharray="7 5" marker-end="url(#ev)" stroke-linejoin="round"/>
+<text x="817" y="335" fill="#557c75" font-size="15" font-weight="550" text-anchor="middle" paint-order="stroke" stroke="#fafbf8" stroke-width="4.5" stroke-linejoin="round">收发凭据</text>
+<path d="M597 367V461" fill="none" stroke="#506d82" stroke-width="2.15"  marker-end="url(#op)" stroke-linejoin="round"/>
+<text x="659" y="417" fill="#506d82" font-size="15" font-weight="550" text-anchor="middle" paint-order="stroke" stroke="#fafbf8" stroke-width="4.5" stroke-linejoin="round">库存变更</text>
+<path d="M597 580V674" fill="none" stroke="#506d82" stroke-width="2.15"  marker-end="url(#op)" stroke-linejoin="round"/>
+<text x="659" y="630" fill="#506d82" font-size="15" font-weight="550" text-anchor="middle" paint-order="stroke" stroke="#fafbf8" stroke-width="4.5" stroke-linejoin="round">记账指令</text>
+<path d="M237 592V610H590M604 610H835V542H874" fill="none" stroke="#557c75" stroke-width="2.15" stroke-dasharray="7 5" marker-end="url(#ev)" stroke-linejoin="round"/>
+<text x="447" y="600" fill="#557c75" font-size="15" font-weight="550" text-anchor="middle" paint-order="stroke" stroke="#fafbf8" stroke-width="4.5" stroke-linejoin="round">单据、签收与差异</text>
+<path d="M1019 367V461" fill="none" stroke="#557c75" stroke-width="2.15" stroke-dasharray="7 5" marker-end="url(#ev)" stroke-linejoin="round"/>
+<text x="1080" y="418" fill="#557c75" font-size="15" font-weight="550" text-anchor="middle" paint-order="stroke" stroke="#fafbf8" stroke-width="4.5" stroke-linejoin="round">仓库凭据</text>
+<path d="M1019 580V674" fill="none" stroke="#557c75" stroke-width="2.15" stroke-dasharray="7 5" marker-end="url(#ev)" stroke-linejoin="round"/>
+<text x="1076" y="631" fill="#557c75" font-size="15" font-weight="550" text-anchor="middle" paint-order="stroke" stroke="#fafbf8" stroke-width="4.5" stroke-linejoin="round">核对明细</text>
+<path d="M758 733H874" fill="none" stroke="#557c75" stroke-width="2.15" stroke-dasharray="7 5" marker-end="url(#ev)" stroke-linejoin="round"/>
+<text x="817" y="722" fill="#557c75" font-size="15" font-weight="550" text-anchor="middle" paint-order="stroke" stroke="#fafbf8" stroke-width="4.5" stroke-linejoin="round">记账结果</text>
+<text x="17" y="848" fill="#4c686a" font-size="16" font-weight="400" text-anchor="start" >实线表示请求，虚线表示事件或数据传递。核对发现的差异交业务判责，审批后沿原路径调账。</text>
+</svg>

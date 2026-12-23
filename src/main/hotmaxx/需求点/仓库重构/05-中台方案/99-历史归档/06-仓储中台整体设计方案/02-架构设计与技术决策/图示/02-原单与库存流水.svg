@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="590" viewBox="0 0 1160 590" role="img" aria-label="合单与分批可以同时发生" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title>合单与分批可以同时发生</title><desc>示例为同一商品。甲单 6 件与乙单 4 件合并下发，仓库分两批发完。各行分摊量以实际凭据为准。</desc><defs>
+<marker id="arrow" markerWidth="7" markerHeight="7" refX="6.9" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#627c85"/></marker>
+<marker id="green" markerWidth="7" markerHeight="7" refX="6.9" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#225c48"/></marker>
+</defs>
+<rect x="1" y="1" width="1158" height="588" rx="16" fill="#fbfcfa" stroke="#d5e1dd" stroke-width="1.5"/>
+<rect x="32" y="29" width="6" height="27" rx="2" fill="#387962" stroke="none" stroke-width="0"/>
+<text x="52" y="52" text-anchor="start" font-size="28" font-weight="670" fill="#203b45" data-max="1060">合单与分批可以同时发生</text>
+<text x="32" y="88" text-anchor="start" font-size="19" font-weight="450" fill="#425c64" data-max="1090">示例为同一商品。甲单 6 件与乙单 4 件合并下发，仓库分两批发完。各行分摊量以实际凭据为准。</text>
+<text x="135" y="139" text-anchor="middle" font-size="18" font-weight="650" fill="#425c64" data-max="220">原单行</text>
+<text x="416" y="139" text-anchor="middle" font-size="18" font-weight="650" fill="#425c64" data-max="220">收发凭据</text>
+<text x="711" y="139" text-anchor="middle" font-size="18" font-weight="650" fill="#425c64" data-max="220">原单分摊</text>
+<text x="1011" y="139" text-anchor="middle" font-size="18" font-weight="650" fill="#425c64" data-max="220">库存结果</text>
+<rect x="34" y="170" width="202" height="96" rx="11" fill="#e6eff6" stroke="#b6cddd" stroke-width="1.5"/>
+<text x="135.0" y="211.48" text-anchor="middle" font-size="22" font-weight="640" fill="#2e536d" data-max="184">甲单</text>
+<text x="135.0" y="239.48" text-anchor="middle" font-size="18" font-weight="450" fill="#425c64" data-max="184">申请 6 件</text>
+<rect x="34" y="346" width="202" height="96" rx="11" fill="#e6eff6" stroke="#b6cddd" stroke-width="1.5"/>
+<text x="135.0" y="387.48" text-anchor="middle" font-size="22" font-weight="640" fill="#2e536d" data-max="184">乙单</text>
+<text x="135.0" y="415.48" text-anchor="middle" font-size="18" font-weight="450" fill="#425c64" data-max="184">申请 4 件</text>
+<rect x="308" y="170" width="216" height="96" rx="11" fill="#f7eedf" stroke="#dfc89f" stroke-width="1.5"/>
+<text x="416.0" y="211.48" text-anchor="middle" font-size="22" font-weight="640" fill="#7d5225" data-max="198">凭据 A</text>
+<text x="416.0" y="239.48" text-anchor="middle" font-size="18" font-weight="450" fill="#425c64" data-max="198">首批实发 7 件</text>
+<rect x="308" y="346" width="216" height="96" rx="11" fill="#f7eedf" stroke="#dfc89f" stroke-width="1.5"/>
+<text x="416.0" y="387.48" text-anchor="middle" font-size="22" font-weight="640" fill="#7d5225" data-max="198">凭据 B</text>
+<text x="416.0" y="415.48" text-anchor="middle" font-size="18" font-weight="450" fill="#425c64" data-max="198">次批实发 3 件</text>
+<rect x="597" y="157" width="228" height="77" rx="11" fill="#e2f1e9" stroke="#abcfc1" stroke-width="1.5"/>
+<text x="711.0" y="188.46" text-anchor="middle" font-size="19" font-weight="640" fill="#225c48" data-max="210">甲 × A　6 件</text>
+<text x="711.0" y="215.46" text-anchor="middle" font-size="17" font-weight="450" fill="#425c64" data-max="210">操作 K1</text>
+<rect x="597" y="250" width="228" height="77" rx="11" fill="#e2f1e9" stroke="#abcfc1" stroke-width="1.5"/>
+<text x="711.0" y="281.46" text-anchor="middle" font-size="19" font-weight="640" fill="#225c48" data-max="210">乙 × A　1 件</text>
+<text x="711.0" y="308.46" text-anchor="middle" font-size="17" font-weight="450" fill="#425c64" data-max="210">操作 K2</text>
+<rect x="597" y="355" width="228" height="77" rx="11" fill="#e2f1e9" stroke="#abcfc1" stroke-width="1.5"/>
+<text x="711.0" y="386.46" text-anchor="middle" font-size="19" font-weight="640" fill="#225c48" data-max="210">乙 × B　3 件</text>
+<text x="711.0" y="413.46" text-anchor="middle" font-size="17" font-weight="450" fill="#425c64" data-max="210">操作 K3</text>
+<rect x="902" y="157" width="226" height="77" rx="11" fill="#eef2f1" stroke="#c4d5d4" stroke-width="1.5"/>
+<text x="1015.0" y="188.8" text-anchor="middle" font-size="20" font-weight="640" fill="#385661" data-max="208">扣减 6 件</text>
+<text x="1015.0" y="215.8" text-anchor="middle" font-size="17" font-weight="450" fill="#425c64" data-max="208">对应 K1 的流水</text>
+<path d="M827 196 L900 196" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="902" y="250" width="226" height="77" rx="11" fill="#eef2f1" stroke="#c4d5d4" stroke-width="1.5"/>
+<text x="1015.0" y="281.8" text-anchor="middle" font-size="20" font-weight="640" fill="#385661" data-max="208">扣减 1 件</text>
+<text x="1015.0" y="308.8" text-anchor="middle" font-size="17" font-weight="450" fill="#425c64" data-max="208">对应 K2 的流水</text>
+<path d="M827 289 L900 289" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="902" y="355" width="226" height="77" rx="11" fill="#eef2f1" stroke="#c4d5d4" stroke-width="1.5"/>
+<text x="1015.0" y="386.8" text-anchor="middle" font-size="20" font-weight="640" fill="#385661" data-max="208">扣减 3 件</text>
+<text x="1015.0" y="413.8" text-anchor="middle" font-size="17" font-weight="450" fill="#425c64" data-max="208">对应 K3 的流水</text>
+<path d="M827 394 L900 394" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M238 218 L306 218" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M238 394 L306 394" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M236 373L306 248" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M525 196H595" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M525 239L596 288" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M526 394 L595 394" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<text x="580" y="498" text-anchor="middle" font-size="22" font-weight="600" fill="#225c48">甲单核销 6 件　　乙单核销 1 + 3 = 4 件　　账本累计扣减 10 件</text>
+<path d="M32 531 L1128 531" stroke="#d4e0de" stroke-width="1.3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="32" y="566" text-anchor="start" font-size="18" font-weight="470" fill="#425c64" data-max="1096">同批凭据 A 重发时沿用 K1、K2。只按原单号防重会漏掉乙单第二批，按整批重跑又可能重复扣减。</text>
+</svg>

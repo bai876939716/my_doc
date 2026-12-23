@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="500" viewBox="0 0 1160 500" role="img" aria-label="同一张配货单，关单前后如何解释 100 件" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title>同一张配货单，关单前后如何解释 100 件</title><desc>假设整单预占 100 件，仓库实际发出 80 件。条形长度按计划件数等比例绘制。</desc><defs>
+<marker id="arrow" markerWidth="7" markerHeight="7" refX="6.9" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#627c85"/></marker>
+<marker id="green" markerWidth="7" markerHeight="7" refX="6.9" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#225c48"/></marker>
+</defs>
+<rect x="1" y="1" width="1158" height="498" rx="16" fill="#fbfcfa" stroke="#d5e1dd" stroke-width="1.5"/>
+<rect x="32" y="29" width="6" height="27" rx="2" fill="#387962" stroke="none" stroke-width="0"/>
+<text x="52" y="52" text-anchor="start" font-size="28" font-weight="670" fill="#203b45" data-max="1060">同一张配货单，关单前后如何解释 100 件</text>
+<text x="32" y="88" text-anchor="start" font-size="19" font-weight="450" fill="#425c64" data-max="1090">假设整单预占 100 件，仓库实际发出 80 件。条形长度按计划件数等比例绘制。</text>
+<text x="34" y="171" text-anchor="start" font-size="23" font-weight="620" fill="#203b45">运输中</text>
+<text x="34" y="204" text-anchor="start" font-size="18" font-weight="430" fill="#425c64">仍有货在路上</text>
+<rect x="195" y="134" width="555.0" height="94" rx="7" fill="#e2f1e9" stroke="#abcfc1" stroke-width="1.5"/>
+<text x="472.5" y="172" text-anchor="middle" font-size="20" font-weight="550" fill="#225c48">已签收</text>
+<text x="472.5" y="208" text-anchor="middle" font-size="25" font-weight="650" fill="#225c48">60 件</text>
+<rect x="753.0" y="134" width="183.0" height="94" rx="7" fill="#e6eff6" stroke="#b6cddd" stroke-width="1.5"/>
+<text x="844.5" y="172" text-anchor="middle" font-size="20" font-weight="550" fill="#2e536d">在途</text>
+<text x="844.5" y="208" text-anchor="middle" font-size="25" font-weight="650" fill="#2e536d">20 件</text>
+<rect x="939.0" y="134" width="183.0" height="94" rx="7" fill="#f7eedf" stroke="#dfc89f" stroke-width="1.5"/>
+<text x="1030.5" y="172" text-anchor="middle" font-size="20" font-weight="550" fill="#7d5225">待发</text>
+<text x="1030.5" y="208" text-anchor="middle" font-size="25" font-weight="650" fill="#7d5225">20 件</text>
+<text x="34" y="319" text-anchor="start" font-size="23" font-weight="620" fill="#203b45">关单后</text>
+<text x="34" y="352" text-anchor="start" font-size="18" font-weight="430" fill="#425c64">确认不再发货</text>
+<rect x="195" y="282" width="555.0" height="94" rx="7" fill="#e2f1e9" stroke="#abcfc1" stroke-width="1.5"/>
+<text x="472.5" y="320" text-anchor="middle" font-size="20" font-weight="550" fill="#225c48">已签收</text>
+<text x="472.5" y="356" text-anchor="middle" font-size="25" font-weight="650" fill="#225c48">60 件</text>
+<rect x="753.0" y="282" width="183.0" height="94" rx="7" fill="#f7e9e7" stroke="#dfbcb7" stroke-width="1.5"/>
+<text x="844.5" y="320" text-anchor="middle" font-size="20" font-weight="550" fill="#873e36">短收待判责</text>
+<text x="844.5" y="356" text-anchor="middle" font-size="25" font-weight="650" fill="#873e36">20 件</text>
+<rect x="939.0" y="282" width="183.0" height="94" rx="7" fill="#eef2f1" stroke="#c4d5d4" stroke-width="1.5"/>
+<text x="1030.5" y="320" text-anchor="middle" font-size="20" font-weight="550" fill="#385661">取消</text>
+<text x="1030.5" y="356" text-anchor="middle" font-size="25" font-weight="650" fill="#385661">20 件</text>
+<path d="M474 232 L474 248" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<text x="474" y="271" text-anchor="middle" font-size="18" font-weight="500" fill="#425c64" data-max="180">原签收记录保留</text>
+<path d="M846 232 L846 248" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<text x="846" y="271" text-anchor="middle" font-size="18" font-weight="500" fill="#425c64" data-max="180">跟进判责</text>
+<path d="M1032 232 L1032 248" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<text x="1032" y="271" text-anchor="middle" font-size="18" font-weight="500" fill="#425c64" data-max="180">释放预占</text>
+<path d="M32 441 L1128 441" stroke="#d4e0de" stroke-width="1.3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="32" y="476" text-anchor="start" font-size="18" font-weight="470" fill="#425c64" data-max="1096">核对计划去向时，短收和取消分别占 20 件。短收已离仓，只有未发且确认取消的货可以重新分配。</text>
+</svg>

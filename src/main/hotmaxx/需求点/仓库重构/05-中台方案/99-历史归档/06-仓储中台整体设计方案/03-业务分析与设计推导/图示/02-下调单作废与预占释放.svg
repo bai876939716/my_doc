@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="724" viewBox="0 0 1160 724" role="img" aria-label="下调单作废，两条路径在不同时间释放库存" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title>下调单作废，两条路径在不同时间释放库存</title><desc>适用范围为已下发外部仓、审核通过且尚未执行的库存下调单。示例中 10 件库存有 4 件被预占。</desc><defs>
+<marker id="arrow" markerWidth="7" markerHeight="7" refX="6.9" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#627c85"/></marker>
+<marker id="green" markerWidth="7" markerHeight="7" refX="6.9" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#225c48"/></marker>
+</defs>
+<rect x="1" y="1" width="1158" height="722" rx="16" fill="#fbfcfa" stroke="#d5e1dd" stroke-width="1.5"/>
+<rect x="32" y="29" width="6" height="27" rx="2" fill="#387962" stroke="none" stroke-width="0"/>
+<text x="52" y="52" text-anchor="start" font-size="28" font-weight="670" fill="#203b45" data-max="1060">下调单作废，两条路径在不同时间释放库存</text>
+<text x="32" y="88" text-anchor="start" font-size="19" font-weight="450" fill="#425c64" data-max="1090">适用范围为已下发外部仓、审核通过且尚未执行的库存下调单。示例中 10 件库存有 4 件被预占。</text>
+<rect x="32" y="116" width="534" height="106" rx="11" fill="#e6eff6" stroke="#b6cddd" stroke-width="1.5"/>
+<text x="299.0" y="149.14" text-anchor="middle" font-size="21" font-weight="640" fill="#2e536d" data-max="516">A　管理端提交，后台任务办理</text>
+<text x="299.0" y="176.14" text-anchor="middle" font-size="17" font-weight="450" fill="#425c64" data-max="516">erp-scm-mms  →  erp-biz-scm</text>
+<text x="299.0" y="203.14" text-anchor="middle" font-size="17" font-weight="450" fill="#425c64" data-max="516">POST  /adjust/order/cancel</text>
+<path d="M299 224 L299 251" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="594" y="116" width="534" height="106" rx="11" fill="#eeeeF7" stroke="#c7c6dd" stroke-width="1.5"/>
+<text x="861.0" y="149.14" text-anchor="middle" font-size="21" font-weight="640" fill="#504a79" data-max="516">B　单据服务直接受理</text>
+<text x="861.0" y="176.14" text-anchor="middle" font-size="17" font-weight="450" fill="#425c64" data-max="516">erp-base-scm</text>
+<text x="861.0" y="203.14" text-anchor="middle" font-size="17" font-weight="450" fill="#425c64" data-max="516">POST  /scm/adjust/order/adjustOrderCancel</text>
+<path d="M861 224 L861 251" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="32" y="253" width="1096" height="76" rx="11" fill="#eef2f1" stroke="#c4d5d4" stroke-width="1.5"/>
+<text x="580.0" y="284.14" text-anchor="middle" font-size="21" font-weight="640" fill="#385661" data-max="1078">仓配网关 ops 请 WMS 确认停止原作业</text>
+<text x="580.0" y="312.14" text-anchor="middle" font-size="18" font-weight="450" fill="#425c64" data-max="1078">POST  /ops/api/order/cancel  ·  本例中仓库确认可以取消</text>
+<path d="M299 330 L299 364" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="32" y="366" width="534" height="86" rx="11" fill="#e6eff6" stroke="#b6cddd" stroke-width="1.5"/>
+<text x="299.0" y="402.64" text-anchor="middle" font-size="21" font-weight="640" fill="#2e536d" data-max="516">后台任务先作废通知单和调整单</text>
+<text x="299.0" y="429.64" text-anchor="middle" font-size="17" font-weight="450" fill="#425c64" data-max="516">POST  /scm/adjust/order/adjustOrderCancel/v2</text>
+<path d="M299 453 L299 489" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="32" y="491" width="534" height="80" rx="11" fill="#ffffff" stroke="#cadad9" stroke-width="1.5"/>
+<text x="299.0" y="524.64" text-anchor="middle" font-size="21" font-weight="640" fill="#203b45" data-max="516">任务再申请释放原预占 4 件</text>
+<text x="299.0" y="551.64" text-anchor="middle" font-size="17" font-weight="450" fill="#425c64" data-max="516">erp-biz-scm  →  biz-inventory-middle</text>
+<rect x="32" y="591" width="534" height="51" rx="11" fill="#f7e9e7" stroke="#dfbcb7" stroke-width="1.5"/>
+<text x="299.0" y="622.96" text-anchor="middle" font-size="19" font-weight="640" fill="#873e36" data-max="516">若释放失败，调整单已作废，可分仍为 6 件</text>
+<path d="M861 330 L861 364" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="594" y="366" width="534" height="86" rx="11" fill="#eeeeF7" stroke="#c7c6dd" stroke-width="1.5"/>
+<text x="861.0" y="402.64" text-anchor="middle" font-size="21" font-weight="640" fill="#504a79" data-max="516">处理通知单，申请释放原预占 4 件</text>
+<text x="861.0" y="429.64" text-anchor="middle" font-size="17" font-weight="450" fill="#425c64" data-max="516">erp-base-scm  →  biz-inventory-middle</text>
+<path d="M861 453 L861 489" stroke="#627c85" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="594" y="491" width="534" height="80" rx="11" fill="#ffffff" stroke="#cadad9" stroke-width="1.5"/>
+<text x="861.0" y="524.64" text-anchor="middle" font-size="21" font-weight="640" fill="#203b45" data-max="516">最后作废调整单</text>
+<text x="861.0" y="551.64" text-anchor="middle" font-size="17" font-weight="450" fill="#425c64" data-max="516">erp-base-scm</text>
+<rect x="594" y="591" width="534" height="51" rx="11" fill="#e2f1e9" stroke="#abcfc1" stroke-width="1.5"/>
+<text x="861.0" y="622.96" text-anchor="middle" font-size="19" font-weight="640" fill="#225c48" data-max="516">释放成功后，账面 10 件、预占 0 件、可分 10 件</text>
+<path d="M32 665 L1128 665" stroke="#d4e0de" stroke-width="1.3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="32" y="700" text-anchor="start" font-size="18" font-weight="470" fill="#425c64" data-max="1096">共用释放路径　biz-inventory-middle  的  lockingStockRelieve   →   erp-base-ivm  的  /inventory/new/shutDown</text>
+</svg>
