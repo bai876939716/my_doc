@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="553" viewBox="0 0 1120 553" role="img"><title>同一份库存，常规预占与批量预占走了两条路</title><desc>上半部分为已有调用路径。下半部分为目标分工，沿用库存账本的余额和流水。</desc><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#547789"/></marker></defs><rect width="1120" height="553" rx="18" fill="#fbfcfd"/><g font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,sans-serif">
+<text x="36" y="49" text-anchor="start" fill="#1d6b62" font-weight="600" font-size="26">03</text>
+<text x="96" y="49" text-anchor="start" fill="#193948" font-weight="600" font-size="28">同一份库存，常规预占与批量预占走了两条路</text>
+<text x="36" y="88" text-anchor="start" fill="#496374" font-weight="400" font-size="19">上半部分为已有调用路径。下半部分为目标分工，沿用库存账本的余额和流水。</text>
+<path d="M36 111H1084" fill="none" stroke="#dce6eb" stroke-linejoin="round" stroke-width="2.5" />
+<rect x="36" y="136" width="250" height="88" rx="12" fill="#e9f2f9" stroke="#b4cedf" stroke-width="1.4"/>
+<text x="161" y="175" text-anchor="middle" fill="#193948" font-weight="600" font-size="23">常规配货审核</text>
+<text x="161" y="205" text-anchor="middle" fill="#496374" font-weight="400" font-size="18">业务编排</text>
+<rect x="425" y="136" width="255" height="88" rx="12" fill="#e9f2f9" stroke="#b4cedf" stroke-width="1.4"/>
+<text x="552.5" y="175" text-anchor="middle" fill="#193948" font-weight="600" font-size="23">库存中间层</text>
+<text x="552.5" y="205" text-anchor="middle" fill="#496374" font-weight="400" font-size="18">按业务规则发起预占</text>
+<rect x="36" y="257" width="250" height="88" rx="12" fill="#fff0df" stroke="#e6c7a1" stroke-width="1.4"/>
+<text x="161" y="296" text-anchor="middle" fill="#96532b" font-weight="600" font-size="23">批量创建配货</text>
+<text x="161" y="326" text-anchor="middle" fill="#496374" font-weight="400" font-size="18">业务编排</text>
+<rect x="830" y="191" width="254" height="104" rx="12" fill="#f3f5f8" stroke="#cdd8df" stroke-width="1.4"/>
+<text x="957" y="238" text-anchor="middle" fill="#193948" font-weight="600" font-size="23">库存账本 IVM</text>
+<text x="957" y="268" text-anchor="middle" fill="#496374" font-weight="400" font-size="18">同仓位可能共用锁</text>
+<path d="M286 180H422" fill="none" stroke="#547789" stroke-linejoin="round" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M680 180H756V218H827" fill="none" stroke="#547789" stroke-linejoin="round" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M286 301H756V268H827" fill="none" stroke="#547789" stroke-linejoin="round" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="519" y="284" text-anchor="middle" fill="#96532b" font-weight="600" font-size="20">直接调用批量预占接口</text>
+<path d="M36 375H1084" fill="none" stroke="#dce6eb" stroke-linejoin="round" stroke-width="2.5" />
+<rect x="36" y="407" width="250" height="88" rx="12" fill="#e5f4ef" stroke="#aad5c8" stroke-width="1.4"/>
+<text x="161" y="446" text-anchor="middle" fill="#1d6b62" font-weight="600" font-size="23">业务编排</text>
+<text x="161" y="476" text-anchor="middle" fill="#496374" font-weight="400" font-size="18">单笔、批量、补偿</text>
+<rect x="425" y="407" width="255" height="88" rx="12" fill="#e5f4ef" stroke="#aad5c8" stroke-width="1.4"/>
+<text x="552.5" y="446" text-anchor="middle" fill="#1d6b62" font-weight="600" font-size="23">仓储中台</text>
+<text x="552.5" y="476" text-anchor="middle" fill="#496374" font-weight="400" font-size="18">统一受理并跟踪结果</text>
+<rect x="830" y="407" width="254" height="88" rx="12" fill="#e5f4ef" stroke="#aad5c8" stroke-width="1.4"/>
+<text x="957" y="446" text-anchor="middle" fill="#1d6b62" font-weight="600" font-size="23">库存账本 IVM</text>
+<text x="957" y="476" text-anchor="middle" fill="#496374" font-weight="400" font-size="18">防重、更新余额、记流水</text>
+<path d="M286 451H422" fill="none" stroke="#547789" stroke-linejoin="round" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M680 451H827" fill="none" stroke="#547789" stroke-linejoin="round" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="355" y="435" text-anchor="middle" fill="#1d6b62" font-weight="400" font-size="17">同一规则</text>
+<text x="755" y="435" text-anchor="middle" fill="#1d6b62" font-weight="400" font-size="17">同一编号</text>
+<text x="36" y="531" text-anchor="start" fill="#496374" font-weight="400" font-size="18">统一入口解决规则覆盖问题。账本仍需保护共同修改的库存数据。</text>
+</g></svg>

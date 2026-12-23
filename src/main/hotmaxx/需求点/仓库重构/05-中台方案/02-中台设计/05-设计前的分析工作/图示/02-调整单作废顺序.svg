@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="814" viewBox="0 0 1200 814" role="img"><title>库存调整单作废的两条接口路径</title><desc>示例  ·  非虚拟仓，下调 4 件已审核，仓库尚未执行。同名入口由不同服务接收，以下按执行顺序阅读。</desc><rect width="1200" height="814" fill="#fbfcfd" rx="16"/>
+<text x="34" y="50" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="27" font-weight="600" fill="#17665e" text-anchor="start">02</text>
+<text x="96" y="50" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="29" font-weight="600" fill="#1d3748" text-anchor="start">库存调整单作废的两条接口路径</text>
+<text x="34" y="92" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="21" font-weight="400" fill="#435e70" text-anchor="start">示例  ·  非虚拟仓，下调 4 件已审核，仓库尚未执行。同名入口由不同服务接收，以下按执行顺序阅读。</text>
+<rect x="32" y="118" rx="12" width="554" height="88" fill="#ebf3fa" stroke="#bfd4e0" stroke-width="1.5"/>
+<text x="309" y="155" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="24" font-weight="600" fill="#1d3748" text-anchor="middle">A   管理端提交，后台分步处理</text>
+<text x="309" y="187" font-family="Menlo,Consolas,monospace" font-size="19" font-weight="400" fill="#435e70" text-anchor="middle">erp-scm-mms</text>
+<path d="M309 209v18m-6 -6l6 6 6 -6" stroke="#7893a2" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<rect x="32" y="232" rx="12" width="554" height="80" fill="#ffffff" stroke="#d2dfe5" stroke-width="1.5"/>
+<text x="309" y="264" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="20" font-weight="600" fill="#1d3748" text-anchor="middle">管理端接收申请</text>
+<text x="309" y="294" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" fill="#435e70" text-anchor="middle">POST /scm/adjust/order/adjustOrderCancel</text>
+<path d="M309 313v18m-6 -6l6 6 6 -6" stroke="#7893a2" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<rect x="32" y="336" rx="12" width="554" height="80" fill="#ffffff" stroke="#d2dfe5" stroke-width="1.5"/>
+<text x="309" y="368" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="20" font-weight="600" fill="#1d3748" text-anchor="middle">业务服务接收转发  ·  erp-biz-scm</text>
+<text x="309" y="398" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" fill="#435e70" text-anchor="middle">POST /adjust/order/cancel</text>
+<path d="M309 417v18m-6 -6l6 6 6 -6" stroke="#7893a2" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<rect x="32" y="440" rx="12" width="554" height="80" fill="#ffffff" stroke="#d2dfe5" stroke-width="1.5"/>
+<text x="309" y="472" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="20" font-weight="600" fill="#1d3748" text-anchor="middle">经网关请求仓库取消，创建任务后返回成功</text>
+<text x="309" y="502" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" fill="#435e70" text-anchor="middle">POST /ops/api/order/cancel</text>
+<path d="M309 521v18m-6 -6l6 6 6 -6" stroke="#7893a2" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<rect x="32" y="544" rx="12" width="554" height="80" fill="#fdf2e6" stroke="#e7ccac" stroke-width="1.5"/>
+<text x="309" y="576" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="20" font-weight="600" fill="#1d3748" text-anchor="middle">后台先更新单据  ·  erp-base-scm</text>
+<text x="309" y="606" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" fill="#435e70" text-anchor="middle">POST /scm/adjust/order/adjustOrderCancel/v2</text>
+<path d="M309 625v18m-6 -6l6 6 6 -6" stroke="#7893a2" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<rect x="32" y="648" rx="12" width="554" height="80" fill="#e7f4ef" stroke="#b1dace" stroke-width="1.5"/>
+<text x="309" y="680" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="20" font-weight="600" fill="#1d3748" text-anchor="middle">后台再释放预占  ·  biz-inventory-middle</text>
+<text x="309" y="710" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" fill="#435e70" text-anchor="middle">PUT /inventoryOperation/lockingStockRelieve</text>
+<rect x="614" y="118" rx="12" width="554" height="88" fill="#ebf3fa" stroke="#bfd4e0" stroke-width="1.5"/>
+<text x="891" y="155" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="24" font-weight="600" fill="#1d3748" text-anchor="middle">B   直接调用单据服务</text>
+<text x="891" y="187" font-family="Menlo,Consolas,monospace" font-size="19" font-weight="400" fill="#435e70" text-anchor="middle">erp-base-scm</text>
+<path d="M891 209v18m-6 -6l6 6 6 -6" stroke="#7893a2" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<rect x="614" y="232" rx="12" width="554" height="80" fill="#ffffff" stroke="#d2dfe5" stroke-width="1.5"/>
+<text x="891" y="264" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="20" font-weight="600" fill="#1d3748" text-anchor="middle">单据服务接收申请</text>
+<text x="891" y="294" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" fill="#435e70" text-anchor="middle">POST /scm/adjust/order/adjustOrderCancel</text>
+<path d="M891 313v18m-6 -6l6 6 6 -6" stroke="#7893a2" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<rect x="614" y="336" rx="12" width="554" height="80" fill="#ffffff" stroke="#d2dfe5" stroke-width="1.5"/>
+<text x="891" y="368" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="20" font-weight="600" fill="#1d3748" text-anchor="middle">经网关请求仓库取消</text>
+<text x="891" y="398" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" fill="#435e70" text-anchor="middle">POST /ops/api/order/cancel</text>
+<path d="M891 417v18m-6 -6l6 6 6 -6" stroke="#7893a2" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<rect x="614" y="440" rx="12" width="554" height="80" fill="#ffffff" stroke="#d2dfe5" stroke-width="1.5"/>
+<text x="891" y="472" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="20" font-weight="600" fill="#1d3748" text-anchor="middle">仓库确认后，更新通知单为作废</text>
+<text x="891" y="502" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="19" font-weight="400" fill="#435e70" text-anchor="middle">单据服务内部更新</text>
+<path d="M891 521v18m-6 -6l6 6 6 -6" stroke="#7893a2" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<rect x="614" y="544" rx="12" width="554" height="80" fill="#e7f4ef" stroke="#b1dace" stroke-width="1.5"/>
+<text x="891" y="576" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="20" font-weight="600" fill="#1d3748" text-anchor="middle">先释放预占  ·  biz-inventory-middle</text>
+<text x="891" y="606" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" fill="#435e70" text-anchor="middle">PUT /inventoryOperation/lockingStockRelieve</text>
+<path d="M891 625v18m-6 -6l6 6 6 -6" stroke="#7893a2" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<rect x="614" y="648" rx="12" width="554" height="80" fill="#fdf2e6" stroke="#e7ccac" stroke-width="1.5"/>
+<text x="891" y="680" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="20" font-weight="600" fill="#1d3748" text-anchor="middle">释放成功后，再作废调整单并返回成功</text>
+<text x="891" y="710" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="19" font-weight="400" fill="#435e70" text-anchor="middle">单据服务内部更新</text>
+<text x="600" y="778" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="600" fill="#17665e" text-anchor="middle">绿色步骤释放预占，橙色步骤作废调整单。只有释放生效，这 4 件才恢复可分配。</text>
+</svg>

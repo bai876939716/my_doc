@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="550" viewBox="0 0 1120 550" role="img"><title>库存账本收到两类来自业务服务的直接请求</title><desc>ARMS 约 11 月 7 日至 12 月 7 日的 30 天样本，统一按 IVM 上游统计。横条从零开始，单位为次。</desc><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#547789"/></marker></defs><rect width="1120" height="550" rx="18" fill="#fbfcfd"/><g font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,sans-serif">
+<text x="36" y="49" text-anchor="start" fill="#1d6b62" font-weight="600" font-size="26">04</text>
+<text x="96" y="49" text-anchor="start" fill="#193948" font-weight="600" font-size="28">库存账本收到两类来自业务服务的直接请求</text>
+<text x="36" y="88" text-anchor="start" fill="#496374" font-weight="400" font-size="19">ARMS 约 11 月 7 日至 12 月 7 日的 30 天样本，统一按 IVM 上游统计。横条从零开始，单位为次。</text>
+<path d="M36 111H1084" fill="none" stroke="#dce6eb" stroke-linejoin="round" stroke-width="2.5" />
+<text x="36" y="165" text-anchor="start" fill="#193948" font-weight="600" font-size="21">库存变更</text>
+<text x="170" y="165" text-anchor="start" fill="#1d6b62" font-weight="400" font-size="18">中间层</text>
+<rect x="336" y="145" width="607.00" height="26" rx="4" fill="#8bc4b7"/>
+<text x="1080" y="165" text-anchor="end" fill="#193948" font-weight="600" font-size="22">123,581</text>
+<text x="36" y="226" text-anchor="start" fill="#193948" font-weight="600" font-size="21">释放预占</text>
+<text x="170" y="226" text-anchor="start" fill="#1d6b62" font-weight="400" font-size="18">中间层</text>
+<rect x="336" y="206" width="270.52" height="26" rx="4" fill="#8bc4b7"/>
+<text x="1080" y="226" text-anchor="end" fill="#193948" font-weight="600" font-size="22">55,076</text>
+<text x="36" y="287" text-anchor="start" fill="#193948" font-weight="600" font-size="21">预占</text>
+<text x="170" y="287" text-anchor="start" fill="#1d6b62" font-weight="400" font-size="18">中间层</text>
+<rect x="336" y="267" width="93.14" height="26" rx="4" fill="#8bc4b7"/>
+<text x="1080" y="287" text-anchor="end" fill="#193948" font-weight="600" font-size="22">18,962</text>
+<text x="36" y="348" text-anchor="start" fill="#193948" font-weight="600" font-size="21">批量预占</text>
+<text x="170" y="348" text-anchor="start" fill="#96532b" font-weight="400" font-size="18">业务服务直调</text>
+<rect x="336" y="328" width="20.90" height="26" rx="4" fill="#d6a069"/>
+<text x="1080" y="348" text-anchor="end" fill="#193948" font-weight="600" font-size="22">4,256</text>
+<text x="36" y="409" text-anchor="start" fill="#193948" font-weight="600" font-size="21">库存变更</text>
+<text x="170" y="409" text-anchor="start" fill="#96532b" font-weight="400" font-size="18">业务服务直调</text>
+<rect x="336" y="389" width="20.08" height="26" rx="4" fill="#d6a069"/>
+<text x="1080" y="409" text-anchor="end" fill="#193948" font-weight="600" font-size="22">4,088</text>
+<path d="M336 129V425" fill="none" stroke="#9cb2bc" stroke-linejoin="round" stroke-width="2.5" />
+<rect x="36" y="453" width="1048" height="68" rx="12" fill="#fff0df" stroke="#e6c7a1" stroke-width="1.4"/>
+<text x="560" y="495" text-anchor="middle" fill="#96532b" font-weight="600" font-size="21">两项直调合计 8,344 次。这个数字只表示接口请求量，无法推算异常单量。</text>
+</g></svg>
