@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="1023" viewBox="0 0 1060 1023" role="img"><title>同一仓位的两笔操作可能先后排队</title><desc>第一组演算  ·  仓库只剩 10 件饼干，甲、乙两家门店各要 8 件。假设每笔必须配足。。同一种饼干要防止多分。不同商品能否并行，还要核对是否共用同一份汇总记录。</desc><g font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,sans-serif">
+<rect x="0" y="0" width="1060" height="1023" fill="#fcfdfe" stroke="#d8e2e8" rx="16"/>
+<rect x="24" y="21" width="80" height="37" fill="#e1f2ef" stroke="none" rx="8"/>
+<text x="64" y="47" font-size="21" text-anchor="middle" fill="#13695c" font-weight="650">07</text>
+<text x="120" y="49" font-size="28" text-anchor="start" fill="#19394b" font-weight="650">同一仓位的两笔操作可能先后排队</text>
+<text x="26" y="86" font-size="20" text-anchor="start" fill="#466175" font-weight="400">第一组演算  ·  仓库只剩 10 件饼干，甲、乙两家门店各要 8 件。假设每笔必须配足。</text>
+<rect x="63" y="108" width="244" height="64" fill="#eaf2f9" stroke="#bdd2e3" rx="9"/>
+<text x="185" y="135" font-size="22" text-anchor="middle" fill="#305b79" font-weight="600">入库或预占请求</text>
+<text x="185" y="159" font-size="16.5" text-anchor="middle" fill="#466175" font-weight="400">操作一</text>
+<path d="M185 172V942" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="408" y="108" width="244" height="64" fill="#e1f3ec" stroke="#a9d5c3" rx="9"/>
+<text x="530" y="135" font-size="22" text-anchor="middle" fill="#13695c" font-weight="600">库存账本</text>
+<text x="530" y="159" font-size="16.5" text-anchor="middle" fill="#466175" font-weight="400">按仓位加锁</text>
+<path d="M530 172V942" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="753" y="108" width="244" height="64" fill="#eaf2f9" stroke="#bdd2e3" rx="9"/>
+<text x="875" y="135" font-size="22" text-anchor="middle" fill="#305b79" font-weight="600">另一笔预占请求</text>
+<text x="875" y="159" font-size="16.5" text-anchor="middle" fill="#466175" font-weight="400">操作二</text>
+<path d="M875 172V942" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="23" y="185" width="1014" height="37" fill="#eaf2f9" stroke="none" rx="6"/>
+<text x="39" y="211" font-size="20" text-anchor="start" fill="#305b79" font-weight="600">同一种商品　两次预占都要改饼干的数量</text>
+<rect x="261" y="237" width="193" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="357.5" y="261" font-size="22" text-anchor="middle" fill="#305b79" font-weight="500">甲店申请预占 8 件</text>
+<path d="M185 274H522" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M530 274l-12 -6v12Z"/>
+<rect x="595" y="292" width="215" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="702.5" y="316" font-size="22" text-anchor="middle" fill="#305b79" font-weight="500">乙店也申请预占 8 件</text>
+<path d="M875 329H538" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M530 329l12 -6v12Z"/>
+<path d="M530 356H482v33" fill="none" stroke="#305b79" stroke-width="2.3" />
+<path d="M482 389H522" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M530 389l-12 -6v12Z"/>
+<rect x="226" y="356" width="246" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="467" y="380" font-size="22" text-anchor="end" fill="#305b79" font-weight="550">先核对甲店，10 件够分</text>
+<rect x="23" y="415" width="1014" height="45" fill="#fff0dd" stroke="#e7c599" rx="7"/>
+<text x="530" y="445" font-size="21" text-anchor="middle" fill="#944e22" font-weight="600">甲店的操作还在更新库存，乙店的操作先等待。</text>
+<rect x="228" y="475" width="259" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="357.5" y="499" font-size="22" text-anchor="middle" fill="#13695c" font-weight="500">留货成功，可分配剩 2 件</text>
+<path d="M530 512H193" fill="none" stroke="#13695c" stroke-width="2.4" stroke-dasharray="8 6"/>
+<path fill="#13695c" d="M185 512l12 -6v12Z"/>
+<path d="M530 539H482v33" fill="none" stroke="#305b79" stroke-width="2.3" />
+<path d="M482 572H522" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M530 572l-12 -6v12Z"/>
+<rect x="232" y="539" width="240" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="467" y="563" font-size="22" text-anchor="end" fill="#305b79" font-weight="550">再核对乙店，只剩 2 件</text>
+<rect x="628" y="597" width="149" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="702.5" y="621" font-size="22" text-anchor="middle" fill="#944e22" font-weight="600">无法配足 8 件</text>
+<path d="M530 634H867" fill="none" stroke="#944e22" stroke-width="2.4" stroke-dasharray="8 6"/>
+<path fill="#944e22" d="M875 634l-12 -6v12Z"/>
+<rect x="23" y="654" width="1014" height="37" fill="#fff0dd" stroke="none" rx="6"/>
+<text x="39" y="680" font-size="20" text-anchor="start" fill="#944e22" font-weight="600">换个场景　同一仓位先收饮料，再给饼干留货</text>
+<rect x="230.5" y="706" width="254" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="357.5" y="730" font-size="22" text-anchor="middle" fill="#305b79" font-weight="500">饮料入库，开始更新库存</text>
+<path d="M185 743H522" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M530 743l-12 -6v12Z"/>
+<rect x="630.5" y="761" width="144" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="702.5" y="785" font-size="22" text-anchor="middle" fill="#305b79" font-weight="500">申请预占饼干</text>
+<path d="M875 798H538" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M530 798l12 -6v12Z"/>
+<path d="M530 825H482v33" fill="none" stroke="#305b79" stroke-width="2.3" />
+<path d="M482 858H522" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M530 858l-12 -6v12Z"/>
+<rect x="215" y="825" width="257" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="467" y="849" font-size="22" text-anchor="end" fill="#305b79" font-weight="550">两笔都要用同一把仓位锁</text>
+<rect x="23" y="884" width="1014" height="45" fill="#fff0dd" stroke="#e7c599" rx="7"/>
+<text x="530" y="914" font-size="21" text-anchor="middle" fill="#944e22" font-weight="600">饼干也可能等饮料入库完成，哪怕双方修改的是不同商品。</text>
+<rect x="22" y="954" width="1016" height="51" fill="#edf3f8" stroke="none" rx="9"/>
+<text x="530" y="987" font-size="21" text-anchor="middle" fill="#19394b" font-weight="600">同一种饼干要防止多分。不同商品能否并行，还要核对是否共用同一份汇总记录。</text>
+</g></svg>

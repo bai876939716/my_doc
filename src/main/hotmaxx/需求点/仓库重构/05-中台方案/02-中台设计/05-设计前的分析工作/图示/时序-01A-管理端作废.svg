@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="1286" viewBox="0 0 1260 1286" role="img"><title>点一次作废，系统分两段处理</title><desc>实仓示例  ·  账上 10 件，调整单预占 4 件，可分配 6 件。仓库已找到漏数的货，尚未扣减。。库存账本完成释放时，可分配量才从 6 件恢复到 10 件。账面在库始终是 10 件。</desc><g font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,sans-serif">
+<rect x="0" y="0" width="1260" height="1286" fill="#fcfdfe" stroke="#d8e2e8" rx="16"/>
+<rect x="24" y="21" width="80" height="37" fill="#e1f2ef" stroke="none" rx="8"/>
+<text x="64" y="47" font-size="21" text-anchor="middle" fill="#13695c" font-weight="650">01 A</text>
+<text x="120" y="49" font-size="28" text-anchor="start" fill="#19394b" font-weight="650">点一次作废，系统分两段处理</text>
+<text x="26" y="86" font-size="20" text-anchor="start" fill="#466175" font-weight="400">实仓示例  ·  账上 10 件，调整单预占 4 件，可分配 6 件。仓库已找到漏数的货，尚未扣减。</text>
+<rect x="16.714285714285708" y="108" width="166.57142857142858" height="64" fill="#eaf2f9" stroke="#bdd2e3" rx="9"/>
+<text x="100" y="135" font-size="22" text-anchor="middle" fill="#305b79" font-weight="600">ERP 管理端</text>
+<text x="100" y="159" font-size="16.5" text-anchor="middle" fill="#466175" font-weight="400">erp-scm-mms</text>
+<path d="M100 172V1205" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="193.71428571428572" y="108" width="166.57142857142858" height="64" fill="#eaf2f9" stroke="#bdd2e3" rx="9"/>
+<text x="277" y="135" font-size="22" text-anchor="middle" fill="#305b79" font-weight="600">业务服务</text>
+<text x="277" y="159" font-size="16.5" text-anchor="middle" fill="#466175" font-weight="400">erp-biz-scm</text>
+<path d="M277 172V1205" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="369.7142857142857" y="108" width="166.57142857142858" height="64" fill="#f0f3f7" stroke="#cad5e1" rx="9"/>
+<text x="453" y="135" font-size="22" text-anchor="middle" fill="#466175" font-weight="600">仓配网关</text>
+<text x="453" y="159" font-size="16.5" text-anchor="middle" fill="#466175" font-weight="400">ops</text>
+<path d="M453 172V1205" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="546.7142857142857" y="108" width="166.57142857142858" height="64" fill="#f0f3f7" stroke="#cad5e1" rx="9"/>
+<text x="630" y="135" font-size="22" text-anchor="middle" fill="#466175" font-weight="600">仓库系统</text>
+<text x="630" y="159" font-size="16.5" text-anchor="middle" fill="#466175" font-weight="400">WMS</text>
+<path d="M630 172V1205" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="723.7142857142857" y="108" width="166.57142857142858" height="64" fill="#eaf2f9" stroke="#bdd2e3" rx="9"/>
+<text x="807" y="135" font-size="22" text-anchor="middle" fill="#305b79" font-weight="600">单据服务</text>
+<text x="807" y="159" font-size="16.5" text-anchor="middle" fill="#466175" font-weight="400">erp-base-scm</text>
+<path d="M807 172V1205" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="899.7142857142857" y="108" width="166.57142857142858" height="64" fill="#e1f3ec" stroke="#a9d5c3" rx="9"/>
+<text x="983" y="135" font-size="22" text-anchor="middle" fill="#13695c" font-weight="600">库存中间层</text>
+<text x="983" y="159" font-size="14.5" text-anchor="middle" fill="#466175" font-weight="400">biz-inventory-middle</text>
+<path d="M983 172V1205" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="1076.7142857142858" y="108" width="166.57142857142858" height="64" fill="#e1f3ec" stroke="#a9d5c3" rx="9"/>
+<text x="1160" y="135" font-size="22" text-anchor="middle" fill="#13695c" font-weight="600">库存账本</text>
+<text x="1160" y="159" font-size="16.5" text-anchor="middle" fill="#466175" font-weight="400">erp-base-ivm</text>
+<path d="M1160 172V1205" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="23" y="185" width="1214" height="37" fill="#eaf2f9" stroke="none" rx="6"/>
+<text x="39" y="211" font-size="20" text-anchor="start" fill="#305b79" font-weight="600">第一段　业务人员点击作废，系统先确认仓库能否停止执行</text>
+<rect x="119.5" y="237" width="138" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="188.5" y="261" font-size="21" text-anchor="middle" fill="#305b79" font-weight="500">提交作废申请</text>
+<path d="M100 274H269" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M277 274l-12 -6v12Z"/>
+<rect x="317" y="292" width="96" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="365" y="316" font-size="21" text-anchor="middle" fill="#305b79" font-weight="500">请求取消</text>
+<path d="M277 329H445" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M453 329l-12 -6v12Z"/>
+<rect x="472.5" y="347" width="138" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="541.5" y="371" font-size="21" text-anchor="middle" fill="#305b79" font-weight="500">转交取消请求</text>
+<path d="M453 384H622" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M630 384l-12 -6v12Z"/>
+<rect x="493.5" y="402" width="96" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="541.5" y="426" font-size="21" text-anchor="middle" fill="#13695c" font-weight="500">同意取消</text>
+<path d="M630 439H461" fill="none" stroke="#13695c" stroke-width="2.4" stroke-dasharray="8 6"/>
+<path fill="#13695c" d="M453 439l12 -6v12Z"/>
+<rect x="296" y="457" width="138" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="365" y="481" font-size="21" text-anchor="middle" fill="#13695c" font-weight="500">转回仓库答复</text>
+<path d="M453 494H285" fill="none" stroke="#13695c" stroke-width="2.4" stroke-dasharray="8 6"/>
+<path fill="#13695c" d="M277 494l12 -6v12Z"/>
+<path d="M277 521H325v33" fill="none" stroke="#305b79" stroke-width="2.3" />
+<path d="M325 554H285" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M277 554l12 -6v12Z"/>
+<rect x="335" y="521" width="393" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="340" y="545" font-size="21" text-anchor="start" fill="#305b79" font-weight="550">创建后台任务，安排更新单据和释放库存</text>
+<rect x="119.5" y="579" width="138" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="188.5" y="603" font-size="21" text-anchor="middle" fill="#944e22" font-weight="600">“作废成功”</text>
+<path d="M277 616H108" fill="none" stroke="#944e22" stroke-width="2.4" stroke-dasharray="8 6"/>
+<path fill="#944e22" d="M100 616l12 -6v12Z"/>
+<rect x="23" y="635" width="1214" height="45" fill="#fff0dd" stroke="#e7c599" rx="7"/>
+<text x="630" y="665" font-size="21" text-anchor="middle" fill="#944e22" font-weight="600">此时管理端已可收到成功答复。任务刚刚建立，账本还可能预占 4 件。</text>
+<rect x="23" y="697" width="1214" height="37" fill="#eaf2f9" stroke="none" rx="6"/>
+<text x="39" y="723" font-size="20" text-anchor="start" fill="#305b79" font-weight="600">第二段　业务服务执行后台任务，先更新单据，再申请释放库存</text>
+<rect x="410" y="749" width="264" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="542" y="773" font-size="21" text-anchor="middle" fill="#305b79" font-weight="500">把通知单和调整单改为作废</text>
+<path d="M277 786H799" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M807 786l-12 -6v12Z"/>
+<rect x="483.5" y="804" width="117" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="542" y="828" font-size="21" text-anchor="middle" fill="#13695c" font-weight="500">单据已作废</text>
+<path d="M807 841H285" fill="none" stroke="#13695c" stroke-width="2.4" stroke-dasharray="8 6"/>
+<path fill="#13695c" d="M277 841l12 -6v12Z"/>
+<rect x="206.37142857142857" y="860" width="1030.6285714285714" height="45" fill="#fff0dd" stroke="#e7c599" rx="7"/>
+<text x="721.6857142857143" y="890" font-size="21" text-anchor="middle" fill="#944e22" font-weight="600">如果任务停在这里，单据已作废，门店仍只能分到 6 件。</text>
+<rect x="498" y="920" width="264" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="630" y="944" font-size="21" text-anchor="middle" fill="#305b79" font-weight="500">按调整单号和仓位申请释放</text>
+<path d="M277 957H975" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M983 957l-12 -6v12Z"/>
+<rect x="1002.5" y="975" width="138" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="1071.5" y="999" font-size="21" text-anchor="middle" fill="#305b79" font-weight="500">释放剩余预占</text>
+<path d="M983 1012H1152" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M1160 1012l-12 -6v12Z"/>
+<path d="M1160 1039H1112v33" fill="none" stroke="#13695c" stroke-width="2.3" />
+<path d="M1112 1072H1152" fill="none" stroke="#13695c" stroke-width="2.4" />
+<path fill="#13695c" d="M1160 1072l-12 -6v12Z"/>
+<rect x="725" y="1039" width="377" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="1097" y="1063" font-size="21" text-anchor="end" fill="#13695c" font-weight="550">查到这张单还占 4 件，释放后预占归零</text>
+<rect x="1034" y="1097" width="75" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="1071.5" y="1121" font-size="21" text-anchor="middle" fill="#13695c" font-weight="500">已释放</text>
+<path d="M1160 1134H991" fill="none" stroke="#13695c" stroke-width="2.4" stroke-dasharray="8 6"/>
+<path fill="#13695c" d="M983 1134l12 -6v12Z"/>
+<rect x="561" y="1152" width="138" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="630" y="1176" font-size="21" text-anchor="middle" fill="#13695c" font-weight="500">返回释放结果</text>
+<path d="M983 1189H285" fill="none" stroke="#13695c" stroke-width="2.4" stroke-dasharray="8 6"/>
+<path fill="#13695c" d="M277 1189l12 -6v12Z"/>
+<rect x="22" y="1217" width="1216" height="51" fill="#edf3f8" stroke="none" rx="9"/>
+<text x="630" y="1250" font-size="21" text-anchor="middle" fill="#19394b" font-weight="600">库存账本完成释放时，可分配量才从 6 件恢复到 10 件。账面在库始终是 10 件。</text>
+</g></svg>

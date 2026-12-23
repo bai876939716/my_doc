@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="1200" viewBox="0 0 1060 1200" role="img"><title>分清同一车重复回传和第二车到货</title><desc>设计建议  ·  采购 100 件，先到 60 件，再到 40 件。按收货凭据区分批次，图中合并展示库存处理。。仓库共发送 3 次消息，实际到货 2 批。这张采购单累计入库 60 + 40 = 100 件。</desc><g font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,sans-serif">
+<rect x="0" y="0" width="1060" height="1200" fill="#fcfdfe" stroke="#d8e2e8" rx="16"/>
+<rect x="24" y="21" width="80" height="37" fill="#e1f2ef" stroke="none" rx="8"/>
+<text x="64" y="47" font-size="21" text-anchor="middle" fill="#13695c" font-weight="650">06</text>
+<text x="120" y="49" font-size="28" text-anchor="start" fill="#19394b" font-weight="650">分清同一车重复回传和第二车到货</text>
+<text x="26" y="86" font-size="20" text-anchor="start" fill="#466175" font-weight="400">设计建议  ·  采购 100 件，先到 60 件，再到 40 件。按收货凭据区分批次，图中合并展示库存处理。</text>
+<rect x="17.400000000000006" y="108" width="197.2" height="64" fill="#f0f3f7" stroke="#cad5e1" rx="9"/>
+<text x="116" y="135" font-size="22" text-anchor="middle" fill="#466175" font-weight="600">仓库系统</text>
+<text x="116" y="159" font-size="16.5" text-anchor="middle" fill="#466175" font-weight="400">WMS</text>
+<path d="M116 172V1119" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="224.4" y="108" width="197.2" height="64" fill="#eaf2f9" stroke="#bdd2e3" rx="9"/>
+<text x="323" y="135" font-size="22" text-anchor="middle" fill="#305b79" font-weight="600">仓配网关</text>
+<text x="323" y="159" font-size="16.5" text-anchor="middle" fill="#466175" font-weight="400">接收仓库消息</text>
+<path d="M323 172V1119" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="431.4" y="108" width="197.2" height="64" fill="#eaf2f9" stroke="#bdd2e3" rx="9"/>
+<text x="530" y="135" font-size="22" text-anchor="middle" fill="#305b79" font-weight="600">单据服务</text>
+<text x="530" y="159" font-size="16.5" text-anchor="middle" fill="#466175" font-weight="400">核对收货凭据</text>
+<path d="M530 172V1119" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="638.4" y="108" width="197.2" height="64" fill="#eaf2f9" stroke="#bdd2e3" rx="9"/>
+<text x="737" y="135" font-size="22" text-anchor="middle" fill="#305b79" font-weight="600">业务服务</text>
+<text x="737" y="159" font-size="16.5" text-anchor="middle" fill="#466175" font-weight="400">安排记账</text>
+<path d="M737 172V1119" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="845.4" y="108" width="197.2" height="64" fill="#e1f3ec" stroke="#a9d5c3" rx="9"/>
+<text x="944" y="135" font-size="22" text-anchor="middle" fill="#13695c" font-weight="600">库存中台与账本</text>
+<text x="944" y="159" font-size="16.5" text-anchor="middle" fill="#466175" font-weight="400">处理库存变化</text>
+<path d="M944 172V1119" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="23" y="185" width="1014" height="37" fill="#eaf2f9" stroke="none" rx="6"/>
+<text x="39" y="211" font-size="20" text-anchor="start" fill="#305b79" font-weight="600">第一车　凭据 A，实收 60 件</text>
+<rect x="143" y="237" width="153" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="219.5" y="261" font-size="22" text-anchor="middle" fill="#305b79" font-weight="500">回传 A，60 件</text>
+<path d="M116 274H315" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M323 274l-12 -6v12Z"/>
+<rect x="344.5" y="292" width="164" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="426.5" y="316" font-size="22" text-anchor="middle" fill="#305b79" font-weight="500">提交收货凭据 A</text>
+<path d="M323 329H522" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M530 329l-12 -6v12Z"/>
+<rect x="541.5" y="347" width="184" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="633.5" y="371" font-size="22" text-anchor="middle" fill="#305b79" font-weight="500">首批已登记 60 件</text>
+<path d="M530 384H729" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M737 384l-12 -6v12Z"/>
+<rect x="759.5" y="402" width="162" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="840.5" y="426" font-size="22" text-anchor="middle" fill="#305b79" font-weight="500">申请入账 60 件</text>
+<path d="M737 439H936" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M944 439l-12 -6v12Z"/>
+<rect x="770.5" y="457" width="140" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="840.5" y="481" font-size="22" text-anchor="middle" fill="#13695c" font-weight="500">已增加 60 件</text>
+<path d="M944 494H745" fill="none" stroke="#13695c" stroke-width="2.4" stroke-dasharray="8 6"/>
+<path fill="#13695c" d="M737 494l12 -6v12Z"/>
+<rect x="23" y="514" width="1014" height="37" fill="#fff0dd" stroke="none" rx="6"/>
+<text x="39" y="540" font-size="20" text-anchor="start" fill="#944e22" font-weight="600">同一车再次回传　仍是凭据 A，数量也相同</text>
+<rect x="143" y="566" width="153" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="219.5" y="590" font-size="22" text-anchor="middle" fill="#305b79" font-weight="500">重发 A，60 件</text>
+<path d="M116 603H315" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M323 603l-12 -6v12Z"/>
+<rect x="344.5" y="621" width="164" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="426.5" y="645" font-size="22" text-anchor="middle" fill="#305b79" font-weight="500">再次提交凭据 A</text>
+<path d="M323 658H522" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M530 658l-12 -6v12Z"/>
+<rect x="310.5" y="676" width="232" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="426.5" y="700" font-size="22" text-anchor="middle" fill="#13695c" font-weight="500">已有记录，返回原结果</text>
+<path d="M530 713H331" fill="none" stroke="#13695c" stroke-width="2.4" stroke-dasharray="8 6"/>
+<path fill="#13695c" d="M323 713l12 -6v12Z"/>
+<rect x="240.12" y="732" width="796.88" height="45" fill="#fff0dd" stroke="#e7c599" rx="7"/>
+<text x="638.56" y="762" font-size="21" text-anchor="middle" fill="#944e22" font-weight="600">这一次没有新增入库单，也没有再加 60 件库存。</text>
+<rect x="23" y="794" width="1014" height="37" fill="#eaf2f9" stroke="none" rx="6"/>
+<text x="39" y="820" font-size="20" text-anchor="start" fill="#305b79" font-weight="600">第二车　凭据 B，实收 40 件</text>
+<rect x="143" y="846" width="153" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="219.5" y="870" font-size="22" text-anchor="middle" fill="#305b79" font-weight="500">回传 B，40 件</text>
+<path d="M116 883H315" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M323 883l-12 -6v12Z"/>
+<rect x="344.5" y="901" width="164" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="426.5" y="925" font-size="22" text-anchor="middle" fill="#305b79" font-weight="500">提交收货凭据 B</text>
+<path d="M323 938H522" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M530 938l-12 -6v12Z"/>
+<rect x="541.5" y="956" width="184" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="633.5" y="980" font-size="22" text-anchor="middle" fill="#305b79" font-weight="500">第二批登记 40 件</text>
+<path d="M530 993H729" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M737 993l-12 -6v12Z"/>
+<rect x="759.5" y="1011" width="162" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="840.5" y="1035" font-size="22" text-anchor="middle" fill="#305b79" font-weight="500">申请入账 40 件</text>
+<path d="M737 1048H936" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M944 1048l-12 -6v12Z"/>
+<rect x="770.5" y="1066" width="140" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="840.5" y="1090" font-size="22" text-anchor="middle" fill="#13695c" font-weight="500">已增加 40 件</text>
+<path d="M944 1103H745" fill="none" stroke="#13695c" stroke-width="2.4" stroke-dasharray="8 6"/>
+<path fill="#13695c" d="M737 1103l12 -6v12Z"/>
+<rect x="22" y="1131" width="1016" height="51" fill="#edf3f8" stroke="none" rx="9"/>
+<text x="530" y="1164" font-size="21" text-anchor="middle" fill="#19394b" font-weight="600">仓库共发送 3 次消息，实际到货 2 批。这张采购单累计入库 60 + 40 = 100 件。</text>
+</g></svg>

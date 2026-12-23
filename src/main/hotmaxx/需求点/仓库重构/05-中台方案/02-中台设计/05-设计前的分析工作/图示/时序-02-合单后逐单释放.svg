@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="1042" viewBox="0 0 1060 1042" role="img"><title>一张发货通知结束，分别释放两张原单的余量</title><desc>示例  ·  A 单饼干预占 6 件、实发 4 件。B 单牛奶预占 4 件、实发 1 件。剩余货物不再补发。。通知单只记了一个总结果。饼干已释放，后续只需核对 B 单的 3 件牛奶。</desc><g font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,sans-serif">
+<rect x="0" y="0" width="1060" height="1042" fill="#fcfdfe" stroke="#d8e2e8" rx="16"/>
+<rect x="24" y="21" width="80" height="37" fill="#e1f2ef" stroke="none" rx="8"/>
+<text x="64" y="47" font-size="21" text-anchor="middle" fill="#13695c" font-weight="650">02</text>
+<text x="120" y="49" font-size="28" text-anchor="start" fill="#19394b" font-weight="650">一张发货通知结束，分别释放两张原单的余量</text>
+<text x="26" y="86" font-size="20" text-anchor="start" fill="#466175" font-weight="400">示例  ·  A 单饼干预占 6 件、实发 4 件。B 单牛奶预占 4 件、实发 1 件。剩余货物不再补发。</text>
+<rect x="20" y="108" width="244" height="64" fill="#eaf2f9" stroke="#bdd2e3" rx="9"/>
+<text x="142" y="135" font-size="22" text-anchor="middle" fill="#305b79" font-weight="600">单据服务</text>
+<text x="142" y="159" font-size="16.5" text-anchor="middle" fill="#466175" font-weight="400">保存通知单和原单</text>
+<path d="M142 172V961" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="279" y="108" width="244" height="64" fill="#eaf2f9" stroke="#bdd2e3" rx="9"/>
+<text x="401" y="135" font-size="22" text-anchor="middle" fill="#305b79" font-weight="600">业务服务</text>
+<text x="401" y="159" font-size="16.5" text-anchor="middle" fill="#466175" font-weight="400">执行释放任务</text>
+<path d="M401 172V961" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="538" y="108" width="244" height="64" fill="#e1f3ec" stroke="#a9d5c3" rx="9"/>
+<text x="660" y="135" font-size="22" text-anchor="middle" fill="#13695c" font-weight="600">库存中间层</text>
+<text x="660" y="159" font-size="16.5" text-anchor="middle" fill="#466175" font-weight="400">转交释放请求</text>
+<path d="M660 172V961" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="797" y="108" width="244" height="64" fill="#e1f3ec" stroke="#a9d5c3" rx="9"/>
+<text x="919" y="135" font-size="22" text-anchor="middle" fill="#13695c" font-weight="600">库存账本</text>
+<text x="919" y="159" font-size="16.5" text-anchor="middle" fill="#466175" font-weight="400">计算每单剩余量</text>
+<path d="M919 172V961" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="166.5" y="183" width="210" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="271.5" y="207" font-size="22" text-anchor="middle" fill="#305b79" font-weight="500">查询合单对应的原单</text>
+<path d="M401 220H150" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M142 220l12 -6v12Z"/>
+<rect x="205" y="238" width="133" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="271.5" y="262" font-size="22" text-anchor="middle" fill="#13695c" font-weight="500">原单号 A、B</text>
+<path d="M142 275H393" fill="none" stroke="#13695c" stroke-width="2.4" stroke-dasharray="8 6"/>
+<path fill="#13695c" d="M401 275l-12 -6v12Z"/>
+<rect x="23" y="295" width="1014" height="37" fill="#eaf2f9" stroke="none" rx="6"/>
+<text x="39" y="321" font-size="20" text-anchor="start" fill="#305b79" font-weight="600">第一笔　饼干还占 2 件，按 A 单号申请释放</text>
+<rect x="456" y="347" width="149" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="530.5" y="371" font-size="22" text-anchor="middle" fill="#305b79" font-weight="500">释放 A 单预占</text>
+<path d="M401 384H652" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M660 384l-12 -6v12Z"/>
+<rect x="704" y="402" width="171" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="789.5" y="426" font-size="22" text-anchor="middle" fill="#305b79" font-weight="500">传 A 单号和仓位</text>
+<path d="M660 439H911" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M919 439l-12 -6v12Z"/>
+<path d="M919 466H871v33" fill="none" stroke="#305b79" stroke-width="2.3" />
+<path d="M871 499H911" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M919 499l-12 -6v12Z"/>
+<rect x="506" y="466" width="355" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="856" y="490" font-size="22" text-anchor="end" fill="#305b79" font-weight="550">核对 6 − 4 = 2 件，释放剩余 2 件</text>
+<rect x="750.5" y="524" width="78" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="789.5" y="548" font-size="22" text-anchor="middle" fill="#13695c" font-weight="500">已释放</text>
+<path d="M919 561H668" fill="none" stroke="#13695c" stroke-width="2.4" stroke-dasharray="8 6"/>
+<path fill="#13695c" d="M660 561l12 -6v12Z"/>
+<rect x="481.5" y="579" width="98" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="530.5" y="603" font-size="22" text-anchor="middle" fill="#13695c" font-weight="500">A 单成功</text>
+<path d="M660 616H409" fill="none" stroke="#13695c" stroke-width="2.4" stroke-dasharray="8 6"/>
+<path fill="#13695c" d="M401 616l12 -6v12Z"/>
+<rect x="23" y="636" width="1014" height="37" fill="#fff0dd" stroke="none" rx="6"/>
+<text x="39" y="662" font-size="20" text-anchor="start" fill="#944e22" font-weight="600">第二笔　牛奶还应释放 3 件，假设本次接口明确返回失败</text>
+<rect x="456" y="688" width="149" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="530.5" y="712" font-size="22" text-anchor="middle" fill="#305b79" font-weight="500">释放 B 单预占</text>
+<path d="M401 725H652" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M660 725l-12 -6v12Z"/>
+<rect x="704" y="743" width="171" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="789.5" y="767" font-size="22" text-anchor="middle" fill="#305b79" font-weight="500">传 B 单号和仓位</text>
+<path d="M660 780H911" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M919 780l-12 -6v12Z"/>
+<rect x="717.5" y="798" width="144" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="789.5" y="822" font-size="22" text-anchor="middle" fill="#944e22" font-weight="600">本次返回失败</text>
+<path d="M919 835H668" fill="none" stroke="#944e22" stroke-width="2.4" stroke-dasharray="8 6"/>
+<path fill="#944e22" d="M660 835l12 -6v12Z"/>
+<rect x="459.5" y="853" width="142" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="530.5" y="877" font-size="22" text-anchor="middle" fill="#944e22" font-weight="600">B 单返回失败</text>
+<path d="M660 890H409" fill="none" stroke="#944e22" stroke-width="2.4" stroke-dasharray="8 6"/>
+<path fill="#944e22" d="M401 890l12 -6v12Z"/>
+<rect x="166.5" y="908" width="210" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="271.5" y="932" font-size="22" text-anchor="middle" fill="#944e22" font-weight="600">通知单记为释放失败</text>
+<path d="M401 945H150" fill="none" stroke="#944e22" stroke-width="2.4" />
+<path fill="#944e22" d="M142 945l12 -6v12Z"/>
+<rect x="22" y="973" width="1016" height="51" fill="#edf3f8" stroke="none" rx="9"/>
+<text x="530" y="1006" font-size="21" text-anchor="middle" fill="#19394b" font-weight="600">通知单只记了一个总结果。饼干已释放，后续只需核对 B 单的 3 件牛奶。</text>
+</g></svg>

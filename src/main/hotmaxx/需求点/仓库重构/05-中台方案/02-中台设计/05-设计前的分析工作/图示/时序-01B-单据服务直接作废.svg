@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="836" viewBox="0 0 1060 836" role="img"><title>直接调用单据服务，先释放再作废调整单</title><desc>同样的 4 件预占  ·  代码中存在这条路径，实际调用方待核实。图中将网关与仓库系统合并展示。。若释放明确失败，流程在作废调整单之前中断。仓库取消结果仍需保留。</desc><g font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,sans-serif">
+<rect x="0" y="0" width="1060" height="836" fill="#fcfdfe" stroke="#d8e2e8" rx="16"/>
+<rect x="24" y="21" width="80" height="37" fill="#e1f2ef" stroke="none" rx="8"/>
+<text x="64" y="47" font-size="21" text-anchor="middle" fill="#13695c" font-weight="650">01 B</text>
+<text x="120" y="49" font-size="28" text-anchor="start" fill="#19394b" font-weight="650">直接调用单据服务，先释放再作废调整单</text>
+<text x="26" y="86" font-size="20" text-anchor="start" fill="#466175" font-weight="400">同样的 4 件预占  ·  代码中存在这条路径，实际调用方待核实。图中将网关与仓库系统合并展示。</text>
+<rect x="17.400000000000006" y="108" width="197.2" height="64" fill="#f0f3f7" stroke="#cad5e1" rx="9"/>
+<text x="116" y="135" font-size="22" text-anchor="middle" fill="#466175" font-weight="600">调用方</text>
+<text x="116" y="159" font-size="16.5" text-anchor="middle" fill="#466175" font-weight="400">直接请求接口</text>
+<path d="M116 172V755" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="224.4" y="108" width="197.2" height="64" fill="#eaf2f9" stroke="#bdd2e3" rx="9"/>
+<text x="323" y="135" font-size="22" text-anchor="middle" fill="#305b79" font-weight="600">单据服务</text>
+<text x="323" y="159" font-size="16.5" text-anchor="middle" fill="#466175" font-weight="400">erp-base-scm</text>
+<path d="M323 172V755" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="431.4" y="108" width="197.2" height="64" fill="#f0f3f7" stroke="#cad5e1" rx="9"/>
+<text x="530" y="135" font-size="22" text-anchor="middle" fill="#466175" font-weight="600">仓配网关与仓库</text>
+<text x="530" y="159" font-size="16.5" text-anchor="middle" fill="#466175" font-weight="400">ops / WMS</text>
+<path d="M530 172V755" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="638.4" y="108" width="197.2" height="64" fill="#e1f3ec" stroke="#a9d5c3" rx="9"/>
+<text x="737" y="135" font-size="22" text-anchor="middle" fill="#13695c" font-weight="600">库存中间层</text>
+<text x="737" y="159" font-size="14.5" text-anchor="middle" fill="#466175" font-weight="400">biz-inventory-middle</text>
+<path d="M737 172V755" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="845.4" y="108" width="197.2" height="64" fill="#e1f3ec" stroke="#a9d5c3" rx="9"/>
+<text x="944" y="135" font-size="22" text-anchor="middle" fill="#13695c" font-weight="600">库存账本</text>
+<text x="944" y="159" font-size="16.5" text-anchor="middle" fill="#466175" font-weight="400">erp-base-ivm</text>
+<path d="M944 172V755" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="147.5" y="183" width="144" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="219.5" y="207" font-size="22" text-anchor="middle" fill="#305b79" font-weight="500">提交作废申请</text>
+<path d="M116 220H315" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M323 220l-12 -6v12Z"/>
+<rect x="354.5" y="238" width="144" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="426.5" y="262" font-size="22" text-anchor="middle" fill="#305b79" font-weight="500">请求仓库取消</text>
+<path d="M323 275H522" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M530 275l-12 -6v12Z"/>
+<rect x="376.5" y="293" width="100" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="426.5" y="317" font-size="22" text-anchor="middle" fill="#13695c" font-weight="500">同意取消</text>
+<path d="M530 330H331" fill="none" stroke="#13695c" stroke-width="2.4" stroke-dasharray="8 6"/>
+<path fill="#13695c" d="M323 330l12 -6v12Z"/>
+<path d="M323 357H371v33" fill="none" stroke="#305b79" stroke-width="2.3" />
+<path d="M371 390H331" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M323 390l12 -6v12Z"/>
+<rect x="381" y="357" width="411" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="386" y="381" font-size="22" text-anchor="start" fill="#305b79" font-weight="550">先作废发给仓库的通知单，调整单暂不变</text>
+<rect x="392" y="415" width="276" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="530" y="439" font-size="22" text-anchor="middle" fill="#305b79" font-weight="500">申请释放这张调整单的预占</text>
+<path d="M323 452H729" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M737 452l-12 -6v12Z"/>
+<rect x="746.5" y="470" width="188" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="840.5" y="494" font-size="22" text-anchor="middle" fill="#305b79" font-weight="500">按单号和仓位释放</text>
+<path d="M737 507H936" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M944 507l-12 -6v12Z"/>
+<rect x="777" y="525" width="127" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="840.5" y="549" font-size="22" text-anchor="middle" fill="#13695c" font-weight="500">已释放 4 件</text>
+<path d="M944 562H745" fill="none" stroke="#13695c" stroke-width="2.4" stroke-dasharray="8 6"/>
+<path fill="#13695c" d="M737 562l12 -6v12Z"/>
+<rect x="372" y="580" width="316" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="530" y="604" font-size="22" text-anchor="middle" fill="#13695c" font-weight="500">释放成功，可分配恢复到 10 件</text>
+<path d="M737 617H331" fill="none" stroke="#13695c" stroke-width="2.4" stroke-dasharray="8 6"/>
+<path fill="#13695c" d="M323 617l12 -6v12Z"/>
+<path d="M323 644H371v33" fill="none" stroke="#305b79" stroke-width="2.3" />
+<path d="M371 677H331" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M323 677l12 -6v12Z"/>
+<rect x="381" y="644" width="213" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="386" y="668" font-size="22" text-anchor="start" fill="#305b79" font-weight="550">将调整单改为已作废</text>
+<rect x="147.5" y="702" width="144" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="219.5" y="726" font-size="22" text-anchor="middle" fill="#13695c" font-weight="500">“作废成功”</text>
+<path d="M323 739H124" fill="none" stroke="#13695c" stroke-width="2.4" stroke-dasharray="8 6"/>
+<path fill="#13695c" d="M116 739l12 -6v12Z"/>
+<rect x="22" y="767" width="1016" height="51" fill="#edf3f8" stroke="none" rx="9"/>
+<text x="530" y="800" font-size="21" text-anchor="middle" fill="#19394b" font-weight="600">若释放明确失败，流程在作废调整单之前中断。仓库取消结果仍需保留。</text>
+</g></svg>

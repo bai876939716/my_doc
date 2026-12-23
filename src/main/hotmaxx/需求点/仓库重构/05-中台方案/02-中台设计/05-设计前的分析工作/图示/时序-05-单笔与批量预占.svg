@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="724" viewBox="0 0 1060 724" role="img"><title>同一仓位的两种预占入口</title><desc>假设复查中的仓位暂停分货，开发只在中间层加了这项检查。下面对照同一条规则能覆盖的路径。。批量请求跳过了中间层。是否另有同样的检查，需要到批量入口核实。</desc><g font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,sans-serif">
+<rect x="0" y="0" width="1060" height="724" fill="#fcfdfe" stroke="#d8e2e8" rx="16"/>
+<rect x="24" y="21" width="80" height="37" fill="#e1f2ef" stroke="none" rx="8"/>
+<text x="64" y="47" font-size="21" text-anchor="middle" fill="#13695c" font-weight="650">05</text>
+<text x="120" y="49" font-size="28" text-anchor="start" fill="#19394b" font-weight="650">同一仓位的两种预占入口</text>
+<text x="26" y="86" font-size="20" text-anchor="start" fill="#466175" font-weight="400">假设复查中的仓位暂停分货，开发只在中间层加了这项检查。下面对照同一条规则能覆盖的路径。</text>
+<rect x="63" y="108" width="244" height="64" fill="#eaf2f9" stroke="#bdd2e3" rx="9"/>
+<text x="185" y="135" font-size="22" text-anchor="middle" fill="#305b79" font-weight="600">业务服务</text>
+<text x="185" y="159" font-size="16.5" text-anchor="middle" fill="#466175" font-weight="400">发起配货申请</text>
+<path d="M185 172V643" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="408" y="108" width="244" height="64" fill="#e1f3ec" stroke="#a9d5c3" rx="9"/>
+<text x="530" y="135" font-size="22" text-anchor="middle" fill="#13695c" font-weight="600">库存中间层</text>
+<text x="530" y="159" font-size="16.5" text-anchor="middle" fill="#466175" font-weight="400">执行新增的检查</text>
+<path d="M530 172V643" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="753" y="108" width="244" height="64" fill="#e1f3ec" stroke="#a9d5c3" rx="9"/>
+<text x="875" y="135" font-size="22" text-anchor="middle" fill="#13695c" font-weight="600">库存账本</text>
+<text x="875" y="159" font-size="16.5" text-anchor="middle" fill="#466175" font-weight="400">核对余额、登记预占</text>
+<path d="M875 172V643" fill="none" stroke="#aec1cd" stroke-width="1.7" stroke-dasharray="6 6"/>
+<rect x="23" y="185" width="1014" height="37" fill="#eaf2f9" stroke="none" rx="6"/>
+<text x="39" y="211" font-size="20" text-anchor="start" fill="#305b79" font-weight="600">常规审核　先到中间层</text>
+<rect x="252.5" y="237" width="210" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="357.5" y="261" font-size="22" text-anchor="middle" fill="#305b79" font-weight="500">申请为一家门店留货</text>
+<path d="M185 274H522" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M530 274l-12 -6v12Z"/>
+<path d="M530 301H482v33" fill="none" stroke="#305b79" stroke-width="2.3" />
+<path d="M482 334H522" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M530 334l-12 -6v12Z"/>
+<rect x="259" y="301" width="213" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="467" y="325" font-size="22" text-anchor="end" fill="#305b79" font-weight="550">查到仓位已暂停分货</text>
+<rect x="263.5" y="359" width="188" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="357.5" y="383" font-size="22" text-anchor="middle" fill="#13695c" font-weight="500">拒绝从该仓位分货</text>
+<path d="M530 396H193" fill="none" stroke="#13695c" stroke-width="2.4" stroke-dasharray="8 6"/>
+<path fill="#13695c" d="M185 396l12 -6v12Z"/>
+<rect x="23" y="416" width="1014" height="37" fill="#fff0dd" stroke="none" rx="6"/>
+<text x="39" y="442" font-size="20" text-anchor="start" fill="#944e22" font-weight="600">批量建单　业务服务直接找账本</text>
+<rect x="370" y="468" width="320" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="530" y="492" font-size="22" text-anchor="middle" fill="#305b79" font-weight="500">一次提交多张配货单的预占申请</text>
+<path d="M185 505H867" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M875 505l-12 -6v12Z"/>
+<path d="M875 532H827v33" fill="none" stroke="#305b79" stroke-width="2.3" />
+<path d="M827 565H867" fill="none" stroke="#305b79" stroke-width="2.4" />
+<path fill="#305b79" d="M875 565l-12 -6v12Z"/>
+<rect x="582" y="532" width="235" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="812" y="556" font-size="22" text-anchor="end" fill="#305b79" font-weight="550">按账本已有的规则处理</text>
+<rect x="436" y="590" width="188" height="33" fill="#fcfdfe" stroke="none" rx="9"/>
+<text x="530" y="614" font-size="22" text-anchor="middle" fill="#13695c" font-weight="500">返回各笔预占结果</text>
+<path d="M875 627H193" fill="none" stroke="#13695c" stroke-width="2.4" stroke-dasharray="8 6"/>
+<path fill="#13695c" d="M185 627l12 -6v12Z"/>
+<rect x="22" y="655" width="1016" height="51" fill="#edf3f8" stroke="none" rx="9"/>
+<text x="530" y="688" font-size="21" text-anchor="middle" fill="#19394b" font-weight="600">批量请求跳过了中间层。是否另有同样的检查，需要到批量入口核实。</text>
+</g></svg>
