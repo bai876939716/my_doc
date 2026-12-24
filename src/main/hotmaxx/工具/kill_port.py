@@ -3,11 +3,13 @@
 # 用法：
 
 # 预览，不杀
-#   python3 a_2jiaoben/kill_port.py 8000
+
+
+#   python3 src/main/hotmaxx/工具/kill_port.py.py 8000
 # 直接结束
-#   python3 a_2jiaoben/kill_port.py 8000 --kill
+#   python3 src/main/hotmaxx/工具/kill_port.py.py 8000 --kill
 # 直接强制结束
-#   python3 a_2jiaoben/kill_port.py 8000 --force
+#   python3 src/main/hotmaxx/工具/kill_port.py.py 8000 --force
 import argparse
 import os
 import re

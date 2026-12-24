@@ -31,15 +31,17 @@ state "核验批次（agent_goods_qualification_verify）" as verify {
 
 note bottom of submitting
   登记时不发 HTTP；提交失败任务直接回队列 stage=audit，
-  对应项按"未提供"口径转人工，不阻塞审核
+  对应条目按没查成转人工，不阻塞审核
 end note
 
 note bottom of completed
   回传受理三道闸（同事务）：
-  1. 行锁 + waiting 时限校验 —— 重复回传、迟到回传一律 accepted=false
-  2. 条目校验 —— check_id 未知/重复、类型不符、verdict 非法、fail 缺 reason：整单拒绝 42201
-  3. 编号核对 —— 回显 filing_no 与提交不一致：删判级只留 unresolved（防查错号带病通过）
-  通过后：未回传条目补 unresolved，原始回包留档，批次 completed + 任务回队同事务提交
+  1. 行锁 + 时限校验 —— 重复回传、迟到回传一律 accepted=false
+  2. 条目校验 —— check_id 未知 / 重复、类型不符、status 非法、
+     查到了缺 data、平台查无或没查成缺 message：整单拒绝 42201
+  3. data 体积 —— 单条超过 12000 字符整单拒绝（要原文拼进模型输入）
+  通过后：未回传条目补成没查成，原始回包留档，
+  批次 completed + 任务回队同事务提交
 end note
 
 state "结果回传（任务表 notify_*）" as notify {

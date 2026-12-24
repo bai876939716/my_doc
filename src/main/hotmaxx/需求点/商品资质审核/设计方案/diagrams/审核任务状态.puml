@@ -11,10 +11,10 @@ state "cancelled（已取消）" as cancelled
 [*] --> queued : 受理并绑定规则版本（初始状态）
 queued --> running : 定时线程领取
 queued --> cancelled : 取消 或 被新提报版本取代
-running --> waiting_external : 已提交仿人工核验 等待回传
+running --> waiting_external : 已提交外部核验 等待回传
 running --> done : 审核完成
 running --> failed : 处理失败或超时回收
-waiting_external --> queued : 收到仿人工核验回传 或 等待超时
+waiting_external --> queued : 收到查验数据回传 或 等待超时
 done --> [*]
 failed --> [*]
 cancelled --> [*]
@@ -22,7 +22,7 @@ cancelled --> [*]
 note right of queued
   初始状态：queued
   所有审核请求一律受理入队 不做容量拒绝
-  阶段看 stage 字段 verify=取件 audit=审核
+  阶段看 stage 字段 verify=取件解码送查 audit=审核
   状态可跨阶段重复 回队即再次排队
 end note
 note right of running
@@ -32,7 +32,7 @@ note right of running
 end note
 note right of waiting_external
   不占用执行线程
-  超时后无外部结果继续审核
-  模型按审核规则 §8.1 未提供口径判 WARN
+  回传超时或提交失败也回队列继续审核
+  没查成的查验项由代码改成提示 并转人工
 end note
 @enduml

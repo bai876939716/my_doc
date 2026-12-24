@@ -2,8 +2,18 @@
 分类的注意！ 加分类
 
 
-测试配的 状态回调
-https://gateway-dev.hotmaxx.cn/sync/mingdao/callback/itReport
-
-线上配的
+配置项	测试
+URL	https://gateway-dev.hotmaxx.cn/sync/mingdao/callback/itReport
+Header	X-PlatformId: 1	无(生产直连，要把这个头删掉)
+线上
 https://data-sync.hotmaxx.cn/sync/mingdao/callback/itReport
+
+
+
+
+
+
+
+
+该状态连接
+加分类
