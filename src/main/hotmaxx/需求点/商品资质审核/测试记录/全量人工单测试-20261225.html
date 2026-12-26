@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>商品资质审核 · 全量测试（人工单 mock 直通）</title>
+<style>
+  :root { --bd:#d9dce3; --blue:#1e6fff; --green:#0a8f4a; --orange:#c77700; --red:#c62838; --gray:#6b7280; }
+  * { box-sizing:border-box; }
+  body { font:14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif; margin:0; background:#f5f6f8; color:#1f2329; }
+  header { background:#1f2329; color:#fff; padding:10px 20px; }
+  header b { font-size:16px; }
+  .stat { color:#c3c9d4; font-size:13px; margin-top:4px; }
+  .stat b { color:#fff; font-size:14px; }
+  nav.order-tabs { display:flex; flex-wrap:wrap; gap:6px; padding:10px 20px; background:#f5f6f8; }
+  .obtn { border:1px solid var(--bd); background:#e9ebee; padding:5px 10px; cursor:pointer; border-radius:6px; text-align:left; min-width:132px; }
+  .obtn b { display:block; font-size:13px; }
+  .obtn span { display:block; font-size:11px; color:var(--gray); }
+  .obtn.on { background:var(--blue); border-color:var(--blue); }
+  .obtn.on b, .obtn.on span { color:#fff; }
+  main { background:#fff; border-top:1px solid var(--bd); padding:16px 20px; min-height:60vh; }
+  fieldset { border:1px solid var(--bd); border-radius:6px; margin-bottom:14px; padding:10px 14px; }
+  legend { font-weight:600; padding:0 8px; }
+  table { border-collapse:collapse; width:100%; margin:8px 0; font-size:13px; }
+  th, td { border:1px solid var(--bd); padding:5px 8px; text-align:left; vertical-align:top; }
+  th { background:#f0f2f5; white-space:nowrap; }
+  .goods-tabs { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
+  .gbtn { border:1px solid var(--bd); background:#eef4ff; color:var(--blue); padding:5px 12px; cursor:pointer; border-radius:14px; font-size:13px; }
+  .gbtn.on { background:var(--blue); color:#fff; border-color:var(--blue); font-weight:600; }
+  .st { padding:2px 10px; border-radius:10px; color:#fff; font-size:12px; display:inline-block; }
+  .st-done{background:var(--green);} .st-running{background:var(--blue);}
+  .st-failed{background:var(--red);} .st-queued{background:var(--gray);}
+  .muted { color:var(--gray); font-size:12px; }
+  .judge-card { border:1px solid var(--bd); border-radius:12px; padding:16px 18px; background:#fff; margin:12px 0; }
+  .judge-card h3 { margin:0; }
+  .judge-head { display:flex; gap:12px 40px; flex-wrap:wrap; margin:12px 0 4px; color:#334155; }
+  .judge-sum { display:flex; align-items:center; gap:14px; border-radius:8px; padding:10px 14px; margin:12px 0; font-weight:700; flex-wrap:wrap; }
+  .judge-sum.pass { background:#e6f4ea; color:var(--green); }
+  .judge-sum .ai-tag { margin-left:auto; font-weight:400; color:#8a94a6; font-size:12px; }
+  .judge-ok { color:var(--green); font-weight:600; }
+  .judge-card td { background:#fff; }
+  .judge-card tr:nth-child(odd) td { background:#f8fafc; }
+</style>
+</head>
+<body>
+<header>
+  <b>商品资质审核 · 全量测试（人工单 mock 直通）</b>
+  <div class="stat">提报单 <b>20</b> 个 · 商品 <b>29</b> 个 · 资质条目 <b>72</b> 个（其中已填记录 <b>53</b> 份）　｜　人工处理单（checkType=人工, type=6），2026-06-28 ~ 12-25，翻 10 页每页取前 2 单　｜　拉取时间 2026-12-25 19:25:01</div>
+</header>
+<nav class="order-tabs"><button class="obtn" data-i="0" onclick="showOrder(0)"><b>10537835</b><span>成都锦城松绿贸易有限 · 1品</span></button><button class="obtn" data-i="1" onclick="showOrder(1)"><b>10538118</b><span>上海锐购贸易有限公司 · 2品</span></button><button class="obtn" data-i="2" onclick="showOrder(2)"><b>10537388</b><span>成都旦旦家食品有限公 · 1品</span></button><button class="obtn" data-i="3" onclick="showOrder(3)"><b>10537493</b><span>上海思誉贸易有限公司 · 1品</span></button><button class="obtn" data-i="4" onclick="showOrder(4)"><b>10535411</b><span>上海昭酿科技服务有限 · 1品</span></button><button class="obtn" data-i="5" onclick="showOrder(5)"><b>10535479</b><span>北京奥格威尔科技有限 · 1品</span></button><button class="obtn" data-i="6" onclick="showOrder(6)"><b>10534646</b><span>苏州广义宏商贸有限公 · 1品</span></button><button class="obtn" data-i="7" onclick="showOrder(7)"><b>10528266</b><span>上海新之屹贸易有限公 · 1品</span></button><button class="obtn" data-i="8" onclick="showOrder(8)"><b>10531161</b><span>杭州网易严选贸易有限 · 1品</span></button><button class="obtn" data-i="9" onclick="showOrder(9)"><b>10532552</b><span>四川晓精灵化妆品有限 · 1品</span></button><button class="obtn" data-i="10" onclick="showOrder(10)"><b>10528356</b><span>上海易食科技有限公司 · 5品</span></button><button class="obtn" data-i="11" onclick="showOrder(11)"><b>10529466</b><span>广州市旭睿塑料制品有 · 1品</span></button><button class="obtn" data-i="12" onclick="showOrder(12)"><b>10528059</b><span>艾澌克（南京）生物科 · 1品</span></button><button class="obtn" data-i="13" onclick="showOrder(13)"><b>10527864</b><span>安徽溜溜梅销售有限公 · 1品</span></button><button class="obtn" data-i="14" onclick="showOrder(14)"><b>10527193</b><span>上海易食科技有限公司 · 1品</span></button><button class="obtn" data-i="15" onclick="showOrder(15)"><b>10523711</b><span>东莞市虎门智耀贸易有 · 2品</span></button><button class="obtn" data-i="16" onclick="showOrder(16)"><b>10523720</b><span>上海蔓溥科技商贸有限 · 1品</span></button><button class="obtn" data-i="17" onclick="showOrder(17)"><b>10523721</b><span>上海蔓溥科技商贸有限 · 2品</span></button><button class="obtn" data-i="18" onclick="showOrder(18)"><b>10486808</b><span>杭州青壹坊文化创意设 · 2品</span></button><button class="obtn" data-i="19" onclick="showOrder(19)"><b>10486810</b><span>杭州青壹坊文化创意设 · 2品</span></button></nav>
+<main>
+  <section class="order-page" id="order-0" style="display:">
+    <fieldset><legend>提报单信息（列表 + 详情接口同源）</legend>
+      <table>
+        <tr><th>提报单ID</th><td>10537835</td><th>供应商</th><td>成都锦城松绿贸易有限公司</td>
+            <th>提报人</th><td>崔莲</td><th>采购员/创建人</th><td>马倩</td></tr>
+        <tr><th>创建时间</th><td>12/25 11:22</td><th>品类组</th><td>冷饮冻食</td>
+            <th>商品数</th><td>1（列表 totalNum=1）</td>
+            <th>审核人</th><td>蒲娟娟（2026-12-25 18:51:00）</td></tr>
+        <tr><th>人工结论</th><td>部分通过</td><th>处理方式</th><td>人工</td>
+            <th>资质来源</th><td>source=1</td>
+            <th>仓库补录</th><td>否</td></tr>
+      </table>
+    </fieldset>
+    <nav class="goods-tabs"><button class="gbtn" data-o="0" data-j="0" onclick="showGoods(0,0)">星奇异半熟芝士蛋糕奥巧味70</button></nav>
+    
+      <div class="goods-page" data-o="0" data-j="0" style="display:">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>星奇异半熟芝士蛋糕奥巧味70g</td><th>条码</th><td>6979898710237</td>
+          <th>品牌</th><td>星奇异</td><th>产地</th><td>广东省</td></tr>
+      <tr><th>所属类别</th><td>冷饮冻食 &gt; 冷冻甜品 &gt; 冷冻甜点</td><th>保质期</th><td>9月</td>
+          <th>储存条件</th><td>冷冻</td><th>仓库</th><td>上海华东直发虚拟仓</td></tr>
+      <tr><th>含量</th><td>70 克</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm179802591509r3rry</td><th>审核状态码</th><td>2（备注：规格不一致）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://img.hotmaxx.cn/common/2026/12/23/c055d415b7cd4feda6586552c9ad97d7.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/12/23/c055d415b7cd4feda6586552c9ad97d7.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://img.hotmaxx.cn/common/2026/12/23/c055d415b7cd4feda6586552c9ad97d7.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/12/23/c055d415b7cd4feda6586552c9ad97d7.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面)</span><a href="https://img.hotmaxx.cn/common/2026/12/23/f005981ae62d4662b2b3ecb8ff4b3a45.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/12/23/f005981ae62d4662b2b3ecb8ff4b3a45.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://img.hotmaxx.cn/common/2026/12/23/f005981ae62d4662b2b3ecb8ff4b3a45.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/12/23/f005981ae62d4662b2b3ecb8ff4b3a45.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://img.hotmaxx.cn/common/2026/12/23/e74ab15792ba472fb074815d7d525ca9.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/12/23/e74ab15792ba472fb074815d7d525ca9.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次1:生产日期2026-12-01 有效日期:2027-08-31　仓库：上海华东直发虚拟仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-08-31</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/25/de96ec348ee145aca4e792630b23a4fd.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-failed">已驳回</span></td><td>—</td></tr><tr><td>产品同批次出厂检验报告</td><td>二选一必填</td><td>—</td><td colspan="5" class="muted">未填写记录</td></tr></table>
+          <div class="muted">人工审核留痕：已驳回 1（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>6979898710237</b></div>
+        <div>商品名称：<b>星奇异半熟芝士蛋糕奥巧味70g</b></div>
+        <div>审核类型：冷饮冻食类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2026-12-01</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 2 项：通过 1 · 未填写 1 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>产品第三方检验报告 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-08-31</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/25/de96ec348ee145aca4e792630b23a4fd.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品同批次出厂检验报告 · 批次1</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+  </section>
+  <section class="order-page" id="order-1" style="display:none">
+    <fieldset><legend>提报单信息（列表 + 详情接口同源）</legend>
+      <table>
+        <tr><th>提报单ID</th><td>10538118</td><th>供应商</th><td>上海锐购贸易有限公司</td>
+            <th>提报人</th><td>房晓彬</td><th>采购员/创建人</th><td>苏琳琳</td></tr>
+        <tr><th>创建时间</th><td>12/25 18:11</td><th>品类组</th><td>糕点饼干</td>
+            <th>商品数</th><td>2（列表 totalNum=2）</td>
+            <th>审核人</th><td>蒲娟娟（2026-12-25 18:48:01）</td></tr>
+        <tr><th>人工结论</th><td>驳回</td><th>处理方式</th><td>人工</td>
+            <th>资质来源</th><td>source=1</td>
+            <th>仓库补录</th><td>否</td></tr>
+      </table>
+    </fieldset>
+    <nav class="goods-tabs"><button class="gbtn" data-o="1" data-j="0" onclick="showGoods(1,0)">【越南】TIPO面包干原味1</button><button class="gbtn" data-o="1" data-j="1" onclick="showGoods(1,1)">TIPO丰灵面包干牛奶芝麻味</button></nav>
+    
+      <div class="goods-page" data-o="1" data-j="0" style="display:">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>【越南】TIPO面包干原味135g</td><th>条码</th><td>8934760211708</td>
+          <th>品牌</th><td>TIPO</td><th>产地</th><td>越南</td></tr>
+      <tr><th>所属类别</th><td>休闲零食 &gt; 糕点点心 &gt; 面包/面包干</td><th>保质期</th><td>12月</td>
+          <th>储存条件</th><td>常温</td><th>仓库</th><td>广州鲜运道仓</td></tr>
+      <tr><th>含量</th><td>135 克</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>3001000360</td><th>审核状态码</th><td>2（备注：报关单卫检备注商品名称与系统名称不一致。若为翻译问题需另做说明）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20250519094827586854.png,https://img.hotmaxx.cn/common/2026/11/16/eeea03972f794fbfb6413de7b8e14095.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20250519094827586854.png,https://img.hotmaxx.cn/common/2026/11/16/eeea03972f794fbfb6413de7b8e14095.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20250519094827586854.png" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20250519094827586854.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/crm/20220110/61e8eaeacf80828b80f7dbee03ea7ed4.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/crm/20220110/61e8eaeacf80828b80f7dbee03ea7ed4.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://img.hotmaxx.cn/common/2026/11/16/c1c99ef8b1bf4fd19671b1e1eed6e852.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/16/c1c99ef8b1bf4fd19671b1e1eed6e852.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://img.hotmaxx.cn/common/2026/10/21/ef8471021763406597798b71f11b7f1b.png" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/10/21/ef8471021763406597798b71f11b7f1b.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次1:生产日期2026-03-23 有效日期:2027-03-22　仓库：广州鲜运道仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>同批次报关单</td><td>必填</td><td>—</td><td>—</td><td>2026-03-23</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/25/1a9e941e1e4e4f1da40532ba9b9e5f76.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/12/25/1a9e941e1e4e4f1da40532ba9b9e5f76.jpg" loading="lazy" style="width:44px;height:44px;object-fit:cover;border:1px solid var(--bd)"></a></div></td><td><span class="st st-failed">已驳回</span></td><td>报关单卫检备注商品名称与系统名称不一致。若为翻译问题需另做说明</td></tr><tr><td>同批次入境检验检疫证明</td><td>必填</td><td>非海关总署必须实施检验的进口商品可不提供</td><td>—</td><td>2026-03-23</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/25/b90f395cea1b4e728fcbec95637f479f.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-failed">已驳回</span></td><td>报关单卫检备注商品名称与系统名称不一致。若为翻译问题需另做说明</td></tr></table>
+          <div class="muted">人工审核留痕：已驳回 2（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>8934760211708</b></div>
+        <div>商品名称：<b>【越南】TIPO面包干原味135g</b></div>
+        <div>审核类型：休闲零食类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2026-03-23</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 2 项：通过 2 · 未填写 0 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>同批次报关单 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-03-23</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/25/1a9e941e1e4e4f1da40532ba9b9e5f76.jpg" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>同批次入境检验检疫证明 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-03-23</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/25/b90f395cea1b4e728fcbec95637f479f.pdf" target="_blank" rel="noopener">[看]</a></td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+      <div class="goods-page" data-o="1" data-j="1" style="display:none">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>TIPO丰灵面包干牛奶芝麻味135g</td><th>条码</th><td>8934760212231</td>
+          <th>品牌</th><td>TIPO</td><th>产地</th><td>越南</td></tr>
+      <tr><th>所属类别</th><td>休闲零食 &gt; 糕点点心 &gt; 面包/面包干</td><th>保质期</th><td>12月</td>
+          <th>储存条件</th><td>常温</td><th>仓库</th><td>广州鲜运道仓</td></tr>
+      <tr><th>含量</th><td>135 克</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm8934760212231</td><th>审核状态码</th><td>2（备注：报关单卫检备注商品名称与系统名称不一致。若为翻译问题需另做说明）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://img.hotmaxx.cn/erp/quality/goods/2125454620569403392_20261125130045.jpg,https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/crm/20210416/29bd2beedc4d5af8237632126bb93784.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/erp/quality/goods/2125454620569403392_20261125130045.jpg,https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/crm/20210416/29bd2beedc4d5af8237632126bb93784.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://img.hotmaxx.cn/erp/quality/goods/2125454620569403392_20261125130045.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/erp/quality/goods/2125454620569403392_20261125130045.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/crm/20221206/1670319178313d33fe3be1f49bed1d19854672cf8c6a3.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/crm/20221206/1670319178313d33fe3be1f49bed1d19854672cf8c6a3.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://img.hotmaxx.cn/erp/quality/goods/2125454615129391104_20261125130044.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/erp/quality/goods/2125454615129391104_20261125130044.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次1:生产日期2026-03-23 有效日期:2027-03-22　仓库：广州鲜运道仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>同批次报关单</td><td>必填</td><td>—</td><td>—</td><td>2026-03-23</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/25/5e03ce7bee054686b3da508a7b5c7f4f.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/12/25/5e03ce7bee054686b3da508a7b5c7f4f.jpg" loading="lazy" style="width:44px;height:44px;object-fit:cover;border:1px solid var(--bd)"></a></div></td><td><span class="st st-failed">已驳回</span></td><td>报关单卫检备注商品名称与系统名称不一致。若为翻译问题需另做说明</td></tr><tr><td>同批次入境检验检疫证明</td><td>必填</td><td>非海关总署必须实施检验的进口商品可不提供</td><td>—</td><td>2026-03-23</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/25/3584650e08fa4c0a9ad55869cf916cf4.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-failed">已驳回</span></td><td>报关单卫检备注商品名称与系统名称不一致。若为翻译问题需另做说明</td></tr></table>
+          <div class="muted">人工审核留痕：已驳回 2（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>8934760212231</b></div>
+        <div>商品名称：<b>TIPO丰灵面包干牛奶芝麻味135g</b></div>
+        <div>审核类型：休闲零食类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2026-03-23</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 2 项：通过 2 · 未填写 0 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>同批次报关单 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-03-23</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/25/5e03ce7bee054686b3da508a7b5c7f4f.jpg" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>同批次入境检验检疫证明 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-03-23</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/25/3584650e08fa4c0a9ad55869cf916cf4.pdf" target="_blank" rel="noopener">[看]</a></td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+  </section>
+  <section class="order-page" id="order-2" style="display:none">
+    <fieldset><legend>提报单信息（列表 + 详情接口同源）</legend>
+      <table>
+        <tr><th>提报单ID</th><td>10537388</td><th>供应商</th><td>成都旦旦家食品有限公司</td>
+            <th>提报人</th><td>马晓蝶</td><th>采购员/创建人</th><td>马倩</td></tr>
+        <tr><th>创建时间</th><td>12/24 14:32</td><th>品类组</th><td>坚果果干蜜饯</td>
+            <th>商品数</th><td>1（列表 totalNum=1）</td>
+            <th>审核人</th><td>蒲娟娟（2026-12-24 19:20:02）</td></tr>
+        <tr><th>人工结论</th><td>驳回</td><th>处理方式</th><td>人工</td>
+            <th>资质来源</th><td>source=1</td>
+            <th>仓库补录</th><td>否</td></tr>
+      </table>
+    </fieldset>
+    <nav class="goods-tabs"><button class="gbtn" data-o="2" data-j="0" onclick="showGoods(2,0)">三只松鼠零食礼福禄满堂1.1</button></nav>
+    
+      <div class="goods-page" data-o="2" data-j="0" style="display:">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>三只松鼠零食礼福禄满堂1.106kg</td><th>条码</th><td>6937506856166</td>
+          <th>品牌</th><td>三只松鼠</td><th>产地</th><td>产地 见包装</td></tr>
+      <tr><th>所属类别</th><td>休闲零食 &gt; 坚果炒货 &gt; 坚果炒货礼盒</td><th>保质期</th><td>242天</td>
+          <th>储存条件</th><td>常温</td><th>仓库</th><td>成都百世正品仓</td></tr>
+      <tr><th>含量</th><td>1106 克</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm1798010139bqud9ae</td><th>审核状态码</th><td>2（备注：1驳回，AD钙规格不一致；2、3驳回需提供近一年内由第三方权威质检机构出具的含有CMA或CNAS认证的质检报告；4驳回生产商不一致）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://img.hotmaxx.cn/common/2026/12/23/28ffe63a65f746c4947173b43533875f.png" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/12/23/28ffe63a65f746c4947173b43533875f.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://img.hotmaxx.cn/common/2026/12/23/28ffe63a65f746c4947173b43533875f.png" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/12/23/28ffe63a65f746c4947173b43533875f.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面)</span><a href="https://img.hotmaxx.cn/common/2026/12/23/ddaa20475c6d44b29bf7231e04a00b00.png" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/12/23/ddaa20475c6d44b29bf7231e04a00b00.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://img.hotmaxx.cn/common/2026/12/23/ddaa20475c6d44b29bf7231e04a00b00.png" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/12/23/ddaa20475c6d44b29bf7231e04a00b00.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://img.hotmaxx.cn/common/2026/12/23/2e7b177dcbeb466d9d8bdcceb17764cf.png" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/12/23/2e7b177dcbeb466d9d8bdcceb17764cf.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>内包装图</span><a href="https://img.hotmaxx.cn/common/2026/12/23/be84b3171708413c9dac3f8c28ca82bf.png" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/12/23/be84b3171708413c9dac3f8c28ca82bf.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次1:生产日期2026-11-01 有效日期:2027-06-30　仓库：成都百世正品仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-06-17</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/24/df7c8cb7c6f14b038747db195bbc85c8.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-failed">已驳回</span></td><td>—</td></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-11-10</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/24/cfa3b1717a2e45edb75d5e0452599821.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-done">已通过</span></td><td>—</td></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-10-26</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/24/8e5f15683e42432a854792f95b9094bb.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-failed">已驳回</span></td><td>—</td></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-03-02</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/24/ed9f08710a4d46ac8a687d90d3ed9d60.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-done">已通过</span></td><td>—</td></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-03-02</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/24/f68a2062e29c452daaa2b590ea36fa7f.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-done">已通过</span></td><td>—</td></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-11-05</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/24/db29c9c7b05048479ef96bf7d8e346c4.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-failed">已驳回</span></td><td>—</td></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-01-09</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/24/a31880b32c8740f9b2022b20dfa06a3b.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-done">已通过</span></td><td>—</td></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-03-16</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/24/0debc584e6f14aab92865b3429d48bfe.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-failed">已驳回</span></td><td>—</td></tr><tr><td>产品同批次出厂检验报告</td><td>二选一必填</td><td>—</td><td colspan="5" class="muted">未填写记录</td></tr></table>
+          <div class="muted">人工审核留痕：已驳回 4 · 已通过 4（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>6937506856166</b></div>
+        <div>商品名称：<b>三只松鼠零食礼福禄满堂1.106kg</b></div>
+        <div>审核类型：休闲零食类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2026-11-01</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 9 项：通过 8 · 未填写 1 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>产品第三方检验报告 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-06-17</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/24/df7c8cb7c6f14b038747db195bbc85c8.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品第三方检验报告 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-11-10</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/24/cfa3b1717a2e45edb75d5e0452599821.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品第三方检验报告 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-10-26</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/24/8e5f15683e42432a854792f95b9094bb.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品第三方检验报告 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-03-02</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/24/ed9f08710a4d46ac8a687d90d3ed9d60.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品第三方检验报告 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-03-02</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/24/f68a2062e29c452daaa2b590ea36fa7f.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品第三方检验报告 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-11-05</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/24/db29c9c7b05048479ef96bf7d8e346c4.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品第三方检验报告 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-01-09</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/24/a31880b32c8740f9b2022b20dfa06a3b.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品第三方检验报告 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-03-16</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/24/0debc584e6f14aab92865b3429d48bfe.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品同批次出厂检验报告 · 批次1</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+  </section>
+  <section class="order-page" id="order-3" style="display:none">
+    <fieldset><legend>提报单信息（列表 + 详情接口同源）</legend>
+      <table>
+        <tr><th>提报单ID</th><td>10537493</td><th>供应商</th><td>上海思誉贸易有限公司</td>
+            <th>提报人</th><td>张明云</td><th>采购员/创建人</th><td>范赵薇</td></tr>
+        <tr><th>创建时间</th><td>12/24 16:43</td><th>品类组</th><td>冲饮</td>
+            <th>商品数</th><td>1（列表 totalNum=1）</td>
+            <th>审核人</th><td>蒲娟娟（2026-12-24 18:01:29）</td></tr>
+        <tr><th>人工结论</th><td>驳回</td><th>处理方式</th><td>人工</td>
+            <th>资质来源</th><td>source=1</td>
+            <th>仓库补录</th><td>否</td></tr>
+      </table>
+    </fieldset>
+    <nav class="goods-tabs"><button class="gbtn" data-o="3" data-j="0" onclick="showGoods(3,0)">皇道白咖啡饮料原味600g</button></nav>
+    
+      <div class="goods-page" data-o="3" data-j="0" style="display:">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>皇道白咖啡饮料原味600g</td><th>条码</th><td>9555791706668</td>
+          <th>品牌</th><td>皇道</td><th>产地</th><td>马来西亚</td></tr>
+      <tr><th>所属类别</th><td>饮料冲调 &gt; 速溶咖啡 &gt; 速溶咖啡类</td><th>保质期</th><td>2年</td>
+          <th>储存条件</th><td>常温</td><th>仓库</th><td>武汉百世 ok 店仓</td></tr>
+      <tr><th>含量</th><td>600 克</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm1772096573mndyhhp</td><th>审核状态码</th><td>2（备注：更新背标）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260226170048840527.png" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260226170048840527.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260226170048840527.png" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260226170048840527.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260226170101346580.png" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260226170101346580.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260226170101346580.png" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260226170101346580.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260226170117922082.png" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260226170117922082.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次1:生产日期2026-11-02 有效日期:2028-11-01　仓库：武汉百世 ok 店仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>同批次报关单</td><td>必填</td><td>—</td><td>—</td><td>2026-11-02</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/24/51d93eb2f130479a91aae53f73553533.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-done">已通过</span></td><td>—</td></tr><tr><td>同批次入境检验检疫证明</td><td>必填</td><td>非海关总署必须实施检验的进口商品可不提供</td><td>—</td><td>2026-11-02</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/24/58fafa3e9757444e8288598b08df9206.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-done">已通过</span></td><td>—</td></tr></table>
+          <div class="muted">人工审核留痕：已通过 2（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>9555791706668</b></div>
+        <div>商品名称：<b>皇道白咖啡饮料原味600g</b></div>
+        <div>审核类型：饮料冲调类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2026-11-02</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 2 项：通过 2 · 未填写 0 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>同批次报关单 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-11-02</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/24/51d93eb2f130479a91aae53f73553533.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>同批次入境检验检疫证明 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-11-02</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/24/58fafa3e9757444e8288598b08df9206.pdf" target="_blank" rel="noopener">[看]</a></td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+  </section>
+  <section class="order-page" id="order-4" style="display:none">
+    <fieldset><legend>提报单信息（列表 + 详情接口同源）</legend>
+      <table>
+        <tr><th>提报单ID</th><td>10535411</td><th>供应商</th><td>上海昭酿科技服务有限公司</td>
+            <th>提报人</th><td>戴菲菲</td><th>采购员/创建人</th><td>陈熙蕾</td></tr>
+        <tr><th>创建时间</th><td>12/21 09:52</td><th>品类组</th><td>红洋白酒</td>
+            <th>商品数</th><td>1（列表 totalNum=1）</td>
+            <th>审核人</th><td>蒲娟娟（2026-12-22 14:44:22）</td></tr>
+        <tr><th>人工结论</th><td>驳回</td><th>处理方式</th><td>人工</td>
+            <th>资质来源</th><td>source=1</td>
+            <th>仓库补录</th><td>否</td></tr>
+      </table>
+    </fieldset>
+    <nav class="goods-tabs"><button class="gbtn" data-o="4" data-j="0" onclick="showGoods(4,0)">【西班牙】奥兰小红帽薰衣草干</button></nav>
+    
+      <div class="goods-page" data-o="4" data-j="0" style="display:">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>【西班牙】奥兰小红帽薰衣草干红葡萄酒750ml</td><th>条码</th><td>8410744013303</td>
+          <th>品牌</th><td>奥兰</td><th>产地</th><td>西班牙</td></tr>
+      <tr><th>所属类别</th><td>饮料冲调 &gt; 美酒佳酿 &gt; 葡萄酒</td><th>保质期</th><td>10年</td>
+          <th>储存条件</th><td>常温</td><th>仓库</th><td>武汉百世仓</td></tr>
+      <tr><th>含量</th><td>750 毫升</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm1765438672n5djw21</td><th>审核状态码</th><td>2（备注：资质效期日期填写错误）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260429185010169036.png,https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2144198862.png" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260429185010169036.png,https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2144198862.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260429185010169036.png" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260429185010169036.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2146066381.png" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2146066381.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2146066381.png" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2146066381.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2148717488.png" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2148717488.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次0:生产日期2022-08-01 有效日期:2032-07-31　仓库：武汉百世仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>同批次报关单</td><td>必填</td><td>—</td><td>—</td><td>2022-08-16</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/22/16fdd7cb99914397ac7c2f0e21f301fb.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-failed">已驳回</span></td><td>资质效期日期填写错误</td></tr><tr><td>同批次入境检验检疫证明</td><td>必填</td><td>非海关总署必须实施检验的进口商品可不提供</td><td>—</td><td>2022-08-16</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/22/9251a64e21154866bfe38261992c6ee4.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-failed">已驳回</span></td><td>资质效期日期填写错误</td></tr></table>
+          <div class="muted">人工审核留痕：已驳回 2（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>8410744013303</b></div>
+        <div>商品名称：<b>【西班牙】奥兰小红帽薰衣草干红葡萄酒750ml</b></div>
+        <div>审核类型：饮料冲调类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2022-08-01</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 2 项：通过 2 · 未填写 0 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>同批次报关单 · 批次0</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2022-08-16</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/22/16fdd7cb99914397ac7c2f0e21f301fb.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>同批次入境检验检疫证明 · 批次0</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2022-08-16</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/22/9251a64e21154866bfe38261992c6ee4.pdf" target="_blank" rel="noopener">[看]</a></td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+  </section>
+  <section class="order-page" id="order-5" style="display:none">
+    <fieldset><legend>提报单信息（列表 + 详情接口同源）</legend>
+      <table>
+        <tr><th>提报单ID</th><td>10535479</td><th>供应商</th><td>北京奥格威尔科技有限公司</td>
+            <th>提报人</th><td>王浩天</td><th>采购员/创建人</th><td>周迪</td></tr>
+        <tr><th>创建时间</th><td>12/21 09:52</td><th>品类组</th><td>保健医疗</td>
+            <th>商品数</th><td>1（列表 totalNum=1）</td>
+            <th>审核人</th><td>蒲娟娟（2026-12-22 11:25:34）</td></tr>
+        <tr><th>人工结论</th><td>驳回</td><th>处理方式</th><td>人工</td>
+            <th>资质来源</th><td>source=1</td>
+            <th>仓库补录</th><td>否</td></tr>
+      </table>
+    </fieldset>
+    <nav class="goods-tabs"><button class="gbtn" data-o="5" data-j="0" onclick="showGoods(5,0)">【泰国】京都念慈菴枇杷糖2.</button></nav>
+    
+      <div class="goods-page" data-o="5" data-j="0" style="display:">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>【泰国】京都念慈菴枇杷糖2.5g*24</td><th>条码</th><td>4897022620516</td>
+          <th>品牌</th><td>京都念慈菴</td><th>产地</th><td>泰国</td></tr>
+      <tr><th>所属类别</th><td>保健医疗 &gt; 膳食补充 &gt; 清咽润喉</td><th>保质期</th><td>3年</td>
+          <th>储存条件</th><td>常温</td><th>仓库</th><td>北京新百世正品仓</td></tr>
+      <tr><th>含量</th><td>60 克</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm163962139645rfj2a</td><th>审核状态码</th><td>2（备注：保健品备案未提供）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/crm/20211215/775ecd73176445325705e3c46b5f5350.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/crm/20211215/775ecd73176445325705e3c46b5f5350.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/crm/20211215/775ecd73176445325705e3c46b5f5350.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/crm/20211215/775ecd73176445325705e3c46b5f5350.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/crm/20211215/c16f6998b883b405d7088b429c5f0d67.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/crm/20211215/c16f6998b883b405d7088b429c5f0d67.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20250702104517079033.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20250702104517079033.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/crm/20211215/c16f6998b883b405d7088b429c5f0d67.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/crm/20211215/c16f6998b883b405d7088b429c5f0d67.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次0:生产日期2026-09-01 有效日期:2029-08-31　仓库：北京新百世正品仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>同批次报关单</td><td>必填</td><td>—</td><td>—</td><td>2026-09-03</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/22/2b4a9c1c56ca4aa3954fefc9e130e214.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/12/22/2b4a9c1c56ca4aa3954fefc9e130e214.jpg" loading="lazy" style="width:44px;height:44px;object-fit:cover;border:1px solid var(--bd)"></a></div></td><td><span class="st st-done">已通过</span></td><td>—</td></tr><tr><td>同批次入境检验检疫证明</td><td>必填</td><td>非海关总署必须实施检验的进口商品可不提供</td><td>—</td><td>2026-09-03</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/22/d28ae6c74c334c1a9043e3442871503f.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/12/22/d28ae6c74c334c1a9043e3442871503f.jpg" loading="lazy" style="width:44px;height:44px;object-fit:cover;border:1px solid var(--bd)"></a></div></td><td><span class="st st-done">已通过</span></td><td>—</td></tr><tr><td>保健品备案</td><td>选填</td><td>—</td><td colspan="5" class="muted">未填写记录</td></tr><tr><td>保健品备案图片</td><td>选填</td><td>—</td><td colspan="5" class="muted">未填写记录</td></tr></table>
+          <div class="muted">人工审核留痕：已通过 2（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>4897022620516</b></div>
+        <div>商品名称：<b>【泰国】京都念慈菴枇杷糖2.5g*24</b></div>
+        <div>审核类型：保健医疗类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2026-09-01</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 4 项：通过 2 · 未填写 2 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>同批次报关单 · 批次0</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-09-03</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/22/2b4a9c1c56ca4aa3954fefc9e130e214.jpg" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>同批次入境检验检疫证明 · 批次0</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-09-03</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/22/d28ae6c74c334c1a9043e3442871503f.jpg" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>保健品备案 · 批次0</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr><tr><td>保健品备案图片 · 批次0</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+  </section>
+  <section class="order-page" id="order-6" style="display:none">
+    <fieldset><legend>提报单信息（列表 + 详情接口同源）</legend>
+      <table>
+        <tr><th>提报单ID</th><td>10534646</td><th>供应商</th><td>苏州广义宏商贸有限公司</td>
+            <th>提报人</th><td>李择亚</td><th>采购员/创建人</th><td>李婷</td></tr>
+        <tr><th>创建时间</th><td>12/20 10:40</td><th>品类组</th><td>冷藏食品</td>
+            <th>商品数</th><td>1（列表 totalNum=1）</td>
+            <th>审核人</th><td>蒲娟娟（2026-12-21 10:37:49）</td></tr>
+        <tr><th>人工结论</th><td>部分通过</td><th>处理方式</th><td>人工</td>
+            <th>资质来源</th><td>source=1</td>
+            <th>仓库补录</th><td>否</td></tr>
+      </table>
+    </fieldset>
+    <nav class="goods-tabs"><button class="gbtn" data-o="6" data-j="0" onclick="showGoods(6,0)">妙可蓝多原味奶酪棒420g</button></nav>
+    
+      <div class="goods-page" data-o="6" data-j="0" style="display:">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>妙可蓝多原味奶酪棒420g</td><th>条码</th><td>6971142770158</td>
+          <th>品牌</th><td>milklaud/妙可蓝多</td><th>产地</th><td>产地 见包装</td></tr>
+      <tr><th>所属类别</th><td>冷藏食品 &gt; 冷藏糕点 &gt; 冷藏奶酪棒/布丁/巧克力</td><th>保质期</th><td>9月</td>
+          <th>储存条件</th><td>冷藏</td><th>仓库</th><td>上海顺丰生鲜越库仓</td></tr>
+      <tr><th>含量</th><td>420 克</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm1789553948qhpmzh7</td><th>审核状态码</th><td>2（备注：检测报告商品与系统提报商品不一致）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260916180050025909.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260916180050025909.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260916180050025909.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260916180050025909.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260916180104099979.png" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260916180104099979.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260916180108953585.png" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260916180108953585.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次0:生产日期2026-12-19 有效日期:2027-09-18　仓库：上海顺丰生鲜越库仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-12-20</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/20/2112285d86754f6087b8b1d1390e22b5.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-failed">已驳回</span></td><td>—</td></tr><tr><td>产品同批次出厂检验报告</td><td>二选一必填</td><td>—</td><td colspan="5" class="muted">未填写记录</td></tr></table>
+          <div class="muted">人工审核留痕：已驳回 1（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>6971142770158</b></div>
+        <div>商品名称：<b>妙可蓝多原味奶酪棒420g</b></div>
+        <div>审核类型：冷藏食品类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2026-12-19</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 2 项：通过 1 · 未填写 1 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>产品第三方检验报告 · 批次0</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-12-20</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/20/2112285d86754f6087b8b1d1390e22b5.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品同批次出厂检验报告 · 批次0</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+  </section>
+  <section class="order-page" id="order-7" style="display:none">
+    <fieldset><legend>提报单信息（列表 + 详情接口同源）</legend>
+      <table>
+        <tr><th>提报单ID</th><td>10528266</td><th>供应商</th><td>上海新之屹贸易有限公司</td>
+            <th>提报人</th><td>王媛媛</td><th>采购员/创建人</th><td>周迪</td></tr>
+        <tr><th>创建时间</th><td>12/07 09:56</td><th>品类组</th><td>冷藏食品</td>
+            <th>商品数</th><td>1（列表 totalNum=1）</td>
+            <th>审核人</th><td>蒲娟娟（2026-12-19 17:29:21）</td></tr>
+        <tr><th>人工结论</th><td>部分通过</td><th>处理方式</th><td>人工</td>
+            <th>资质来源</th><td>source=2</td>
+            <th>仓库补录</th><td>否</td></tr>
+      </table>
+    </fieldset>
+    <nav class="goods-tabs"><button class="gbtn" data-o="7" data-j="0" onclick="showGoods(7,0)">吾岛无蔗糖酸奶100g*3</button></nav>
+    
+      <div class="goods-page" data-o="7" data-j="0" style="display:">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>吾岛无蔗糖酸奶100g*3</td><th>条码</th><td>6973835070064</td>
+          <th>品牌</th><td>Oarmilk/吾岛</td><th>产地</th><td>河北省</td></tr>
+      <tr><th>所属类别</th><td>冷藏食品 &gt; 冷藏乳饮 &gt; 冷藏酸奶</td><th>保质期</th><td>28天</td>
+          <th>储存条件</th><td>冷藏</td><th>仓库</th><td>上海好特卖低温华博仓</td></tr>
+      <tr><th>含量</th><td>300 克</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm1763040369e6haqxg</td><th>审核状态码</th><td>2（备注：检测报告备注产地与系统商品产地不一致）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2114991631.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2114991631.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2114991631.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2114991631.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2120584337.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2120584337.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2120584337.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2120584337.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2122131245.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2122131245.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次0:生产日期2026-12-06 有效日期:2027-01-02　仓库：上海好特卖低温华博仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-10-26</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/16/407bd39d9bde437fa38e2554476c4ef4.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-failed">已驳回</span></td><td>—</td></tr><tr><td>产品同批次出厂检验报告</td><td>二选一必填</td><td>—</td><td colspan="5" class="muted">未填写记录</td></tr></table>
+          <div class="muted">人工审核留痕：已驳回 1（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>6973835070064</b></div>
+        <div>商品名称：<b>吾岛无蔗糖酸奶100g*3</b></div>
+        <div>审核类型：冷藏食品类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2026-12-06</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 2 项：通过 1 · 未填写 1 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>产品第三方检验报告 · 批次0</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-10-26</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/16/407bd39d9bde437fa38e2554476c4ef4.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品同批次出厂检验报告 · 批次0</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+  </section>
+  <section class="order-page" id="order-8" style="display:none">
+    <fieldset><legend>提报单信息（列表 + 详情接口同源）</legend>
+      <table>
+        <tr><th>提报单ID</th><td>10531161</td><th>供应商</th><td>杭州网易严选贸易有限公司</td>
+            <th>提报人</th><td>汪晨</td><th>采购员/创建人</th><td>刘淑瑶</td></tr>
+        <tr><th>创建时间</th><td>12/14 10:14</td><th>品类组</th><td>宠物生活</td>
+            <th>商品数</th><td>1（列表 totalNum=1）</td>
+            <th>审核人</th><td>蒲娟娟（2026-12-15 17:13:17）</td></tr>
+        <tr><th>人工结论</th><td>驳回</td><th>处理方式</th><td>人工</td>
+            <th>资质来源</th><td>source=1</td>
+            <th>仓库补录</th><td>否</td></tr>
+      </table>
+    </fieldset>
+    <nav class="goods-tabs"><button class="gbtn" data-o="8" data-j="0" onclick="showGoods(8,0)">网易严选宠物零食猫用小旋风排</button></nav>
+    
+      <div class="goods-page" data-o="8" data-j="0" style="display:">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>网易严选宠物零食猫用小旋风排毛冻干40g</td><th>条码</th><td>6906628598841</td>
+          <th>品牌</th><td>网易严选</td><th>产地</th><td>浙江省</td></tr>
+      <tr><th>所属类别</th><td>宠物生活 &gt; 宠物零食 &gt; 宠物冻干</td><th>保质期</th><td>18月</td>
+          <th>储存条件</th><td>常温</td><th>仓库</th><td>武汉百世仓</td></tr>
+      <tr><th>含量</th><td>40 克</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm17809164088k1ms5d</td><th>审核状态码</th><td>2（备注：检测报告未备注商品规格）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260608185525256748.png" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260608185525256748.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260608185525256748.png" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260608185525256748.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260608185534145985.png" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260608185534145985.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260608185534145985.png" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260608185534145985.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260608185550236094.png" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260608185550236094.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次0:生产日期2026-09-15 有效日期:2028-03-14　仓库：武汉百世仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-10-22</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/15/354491b7e16b4d0093f807d97b24adc4.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-failed">已驳回</span></td><td>—</td></tr><tr><td>产品同批次出厂检验报告</td><td>二选一必填</td><td>—</td><td colspan="5" class="muted">未填写记录</td></tr></table>
+          <div class="muted">人工审核留痕：已驳回 1（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>6906628598841</b></div>
+        <div>商品名称：<b>网易严选宠物零食猫用小旋风排毛冻干40g</b></div>
+        <div>审核类型：宠物生活类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2026-09-15</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 2 项：通过 1 · 未填写 1 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>产品第三方检验报告 · 批次0</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-10-22</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/15/354491b7e16b4d0093f807d97b24adc4.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品同批次出厂检验报告 · 批次0</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+  </section>
+  <section class="order-page" id="order-9" style="display:none">
+    <fieldset><legend>提报单信息（列表 + 详情接口同源）</legend>
+      <table>
+        <tr><th>提报单ID</th><td>10532552</td><th>供应商</th><td>四川晓精灵化妆品有限公司</td>
+            <th>提报人</th><td>刘丽</td><th>采购员/创建人</th><td>余峰</td></tr>
+        <tr><th>创建时间</th><td>12/15 10:30</td><th>品类组</th><td>彩妆护肤</td>
+            <th>商品数</th><td>1（列表 totalNum=1）</td>
+            <th>审核人</th><td>蒲娟娟（2026-12-15 13:15:14）</td></tr>
+        <tr><th>人工结论</th><td>驳回</td><th>处理方式</th><td>人工</td>
+            <th>资质来源</th><td>source=1</td>
+            <th>仓库补录</th><td>否</td></tr>
+      </table>
+    </fieldset>
+    <nav class="goods-tabs"><button class="gbtn" data-o="9" data-j="0" onclick="showGoods(9,0)">可复美透明质酸钠水润精华贴2</button></nav>
+    
+      <div class="goods-page" data-o="9" data-j="0" style="display:">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>可复美透明质酸钠水润精华贴25g*5</td><th>条码</th><td>6936860106375</td>
+          <th>品牌</th><td>可复美</td><th>产地</th><td>陕西省</td></tr>
+      <tr><th>所属类别</th><td>日常护肤 &gt; 面部护理 &gt; 面膜</td><th>保质期</th><td>3年</td>
+          <th>储存条件</th><td>常温</td><th>仓库</th><td>广州鲜运道仓</td></tr>
+      <tr><th>含量</th><td>5 片</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm1792811460xh3vqqa</td><th>审核状态码</th><td>2（备注：出厂报告位置的资质删除后上传）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://img.hotmaxx.cn/common/2026/10/24/1a8786dd186f4396a0e18c7b759b9d56.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/10/24/1a8786dd186f4396a0e18c7b759b9d56.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://img.hotmaxx.cn/common/2026/10/24/1a8786dd186f4396a0e18c7b759b9d56.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/10/24/1a8786dd186f4396a0e18c7b759b9d56.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://img.hotmaxx.cn/common/2026/10/24/1f4d4b57e0e946c78c6da5a60ed48415.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/10/24/1f4d4b57e0e946c78c6da5a60ed48415.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://img.hotmaxx.cn/common/2026/10/26/10d8fb36cdd94c8894bed32ab7b9b16e.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/10/26/10d8fb36cdd94c8894bed32ab7b9b16e.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次1:生产日期2026-07-01 有效日期:2029-06-30　仓库：广州鲜运道仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>化妆品备案</td><td>二选一必填</td><td>非化妆品商品可不提供，如备案注销，产品生产日在注销日前的可通过，备案吊销的不通过</td><td>陕G妆网备字2026000278</td><td>2026-06-12 ~ 2027-05-01</td><td><div><a href="https://img.hotmaxx.cn/common/2026/11/27/e423178454ad4745aa8761e0ae4ce786.png" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/27/e423178454ad4745aa8761e0ae4ce786.png" loading="lazy" style="width:44px;height:44px;object-fit:cover;border:1px solid var(--bd)"></a></div></td><td><span class="st st-done">已通过</span></td><td>—</td></tr><tr><td>医疗器械注册证</td><td>二选一必填</td><td>一类医疗器械商品可不提供，二三类医疗器械需提供对应商品注册证</td><td colspan="5" class="muted">未填写记录</td></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-07-27</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/15/36e949b3a6e34b3598875f28736cb61c.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-done">已通过</span></td><td>—</td></tr><tr><td>产品同批次出厂检验报告</td><td>二选一必填</td><td>填写批次日期</td><td>—</td><td>2026-07-27</td><td><div><a href="https://img.hotmaxx.cn/common/2026/11/27/79b4f5c053ff4a7fbd9bc3fb5874a4e7.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-done">已通过</span></td><td>—</td></tr></table>
+          <div class="muted">人工审核留痕：已通过 3（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>6936860106375</b></div>
+        <div>商品名称：<b>可复美透明质酸钠水润精华贴25g*5</b></div>
+        <div>审核类型：日常护肤类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2026-07-01</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 4 项：通过 3 · 未填写 1 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>化妆品备案 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 陕G妆网备字2026000278｜有效期 2026-06-12 ~ 2027-05-01</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/11/27/e423178454ad4745aa8761e0ae4ce786.png" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品第三方检验报告 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-07-27</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/15/36e949b3a6e34b3598875f28736cb61c.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品同批次出厂检验报告 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-07-27</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/11/27/79b4f5c053ff4a7fbd9bc3fb5874a4e7.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>医疗器械注册证 · 批次1</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+  </section>
+  <section class="order-page" id="order-10" style="display:none">
+    <fieldset><legend>提报单信息（列表 + 详情接口同源）</legend>
+      <table>
+        <tr><th>提报单ID</th><td>10528356</td><th>供应商</th><td>上海易食科技有限公司</td>
+            <th>提报人</th><td>杨志祥</td><th>采购员/创建人</th><td>陈心怡</td></tr>
+        <tr><th>创建时间</th><td>12/07 10:40</td><th>品类组</th><td>生鲜果蔬</td>
+            <th>商品数</th><td>5（列表 totalNum=5）</td>
+            <th>审核人</th><td>蒲娟娟（2026-12-09 19:11:00）</td></tr>
+        <tr><th>人工结论</th><td>驳回</td><th>处理方式</th><td>人工</td>
+            <th>资质来源</th><td>source=1</td>
+            <th>仓库补录</th><td>否</td></tr>
+      </table>
+    </fieldset>
+    <nav class="goods-tabs"><button class="gbtn" data-o="10" data-j="0" onclick="showGoods(10,0)">鲜切哈密瓜500g</button><button class="gbtn" data-o="10" data-j="1" onclick="showGoods(10,1)">翡翠甜瓜果切400g</button><button class="gbtn" data-o="10" data-j="2" onclick="showGoods(10,2)">鲜切去皮去节甘蔗500g</button><button class="gbtn" data-o="10" data-j="3" onclick="showGoods(10,3)">鲜切凤梨400g</button><button class="gbtn" data-o="10" data-j="4" onclick="showGoods(10,4)">玫瑰红菠萝蜜肉250g</button></nav>
+    
+      <div class="goods-page" data-o="10" data-j="0" style="display:">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>鲜切哈密瓜500g</td><th>条码</th><td>6970324111277</td>
+          <th>品牌</th><td>ok</td><th>产地</th><td>上海市/上海市/嘉定区</td></tr>
+      <tr><th>所属类别</th><td>生鲜果蔬 &gt; 水果 &gt; 瓜类</td><th>保质期</th><td>4天</td>
+          <th>储存条件</th><td>冷藏</td><th>仓库</th><td>上海顺丰生鲜越库仓</td></tr>
+      <tr><th>含量</th><td>500 克</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm1783311055g581wbm</td><th>审核状态码</th><td>2（备注：按商品名称上传检测报告，怎么全是泰国青柚肉）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260706121115005851.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260706121115005851.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260706121115005851.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260706121115005851.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面)</span><a href="https://img.hotmaxx.cn/newCrm/2026/7/17833109479526239.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/newCrm/2026/7/17833109479526239.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://img.hotmaxx.cn/newCrm/2026/7/17833109479526239.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/newCrm/2026/7/17833109479526239.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260706121134228696.png" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260706121134228696.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次0:生产日期2026-12-07 有效日期:2026-12-10　仓库：上海顺丰生鲜越库仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td colspan="5" class="muted">未填写记录</td></tr><tr><td>产品同批次出厂检验报告</td><td>二选一必填</td><td>—</td><td>—</td><td>2026-12-07</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/07/5c87fc1d069a4b6e81ca11a343bc6e92.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/12/07/5c87fc1d069a4b6e81ca11a343bc6e92.jpg" loading="lazy" style="width:44px;height:44px;object-fit:cover;border:1px solid var(--bd)"></a></div></td><td><span class="st st-failed">已驳回</span></td><td>—</td></tr></table>
+          <div class="muted">人工审核留痕：已驳回 1（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>6970324111277</b></div>
+        <div>商品名称：<b>鲜切哈密瓜500g</b></div>
+        <div>审核类型：生鲜果蔬类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2026-12-07</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 2 项：通过 1 · 未填写 1 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>产品同批次出厂检验报告 · 批次0</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-12-07</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/07/5c87fc1d069a4b6e81ca11a343bc6e92.jpg" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品第三方检验报告 · 批次0</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+      <div class="goods-page" data-o="10" data-j="1" style="display:none">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>翡翠甜瓜果切400g</td><th>条码</th><td>6970324111758</td>
+          <th>品牌</th><td>ok</td><th>产地</th><td>上海市/上海市/嘉定区</td></tr>
+      <tr><th>所属类别</th><td>生鲜果蔬 &gt; 水果 &gt; 瓜类</td><th>保质期</th><td>4天</td>
+          <th>储存条件</th><td>冷藏</td><th>仓库</th><td>上海顺丰生鲜越库仓</td></tr>
+      <tr><th>含量</th><td>400 克</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm1794381271icoi7zy</td><th>审核状态码</th><td>2（备注：按商品名称上传检测报告，怎么全是泰国青柚肉）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://img.hotmaxx.cn/common/2026/11/11/d6e9cc7241be44388b8b89705b5ca0bf.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/11/d6e9cc7241be44388b8b89705b5ca0bf.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://img.hotmaxx.cn/common/2026/11/11/d6e9cc7241be44388b8b89705b5ca0bf.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/11/d6e9cc7241be44388b8b89705b5ca0bf.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://img.hotmaxx.cn/common/2026/11/11/01090c2d79fb4f9ca2a71c1f91224e2e.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/11/01090c2d79fb4f9ca2a71c1f91224e2e.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://img.hotmaxx.cn/common/2026/11/11/054c4478a68f473dae88c59e098c639e.png" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/11/054c4478a68f473dae88c59e098c639e.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次0:生产日期2026-12-07 有效日期:2026-12-10　仓库：上海顺丰生鲜越库仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-12-07</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/07/1704d47f9a4c4e578b730c303a65370d.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/12/07/1704d47f9a4c4e578b730c303a65370d.jpg" loading="lazy" style="width:44px;height:44px;object-fit:cover;border:1px solid var(--bd)"></a></div></td><td><span class="st st-failed">已驳回</span></td><td>按商品名称上传检测报告，怎么全是泰国青柚肉</td></tr><tr><td>产品同批次出厂检验报告</td><td>二选一必填</td><td>—</td><td colspan="5" class="muted">未填写记录</td></tr></table>
+          <div class="muted">人工审核留痕：已驳回 1（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>6970324111758</b></div>
+        <div>商品名称：<b>翡翠甜瓜果切400g</b></div>
+        <div>审核类型：生鲜果蔬类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2026-12-07</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 2 项：通过 1 · 未填写 1 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>产品第三方检验报告 · 批次0</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-12-07</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/07/1704d47f9a4c4e578b730c303a65370d.jpg" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品同批次出厂检验报告 · 批次0</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+      <div class="goods-page" data-o="10" data-j="2" style="display:none">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>鲜切去皮去节甘蔗500g</td><th>条码</th><td>6970324111505</td>
+          <th>品牌</th><td>ok</td><th>产地</th><td>上海市/上海市/嘉定区</td></tr>
+      <tr><th>所属类别</th><td>生鲜果蔬 &gt; 水果 &gt; 其他水果</td><th>保质期</th><td>4天</td>
+          <th>储存条件</th><td>冷藏</td><th>仓库</th><td>上海顺丰生鲜越库仓</td></tr>
+      <tr><th>含量</th><td>500 克</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm17900602366bbcaog</td><th>审核状态码</th><td>2（备注：按商品名称上传检测报告，怎么全是泰国青柚肉）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260922145352938132.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260922145352938132.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260922145352938132.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260922145352938132.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面)</span><a href="https://img.hotmaxx.cn/newCrm/2026/9/17900600399564788.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/newCrm/2026/9/17900600399564788.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://img.hotmaxx.cn/newCrm/2026/9/17900600399564788.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/newCrm/2026/9/17900600399564788.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://img.hotmaxx.cn/common/2026/11/10/e6f643bb6fbb45e89544d6ec4d63211b.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/10/e6f643bb6fbb45e89544d6ec4d63211b.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次0:生产日期2026-12-07 有效日期:2026-12-10　仓库：上海顺丰生鲜越库仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-12-07</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/07/d77d1c71bb9d47d686b65d1cf3437310.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/12/07/d77d1c71bb9d47d686b65d1cf3437310.jpg" loading="lazy" style="width:44px;height:44px;object-fit:cover;border:1px solid var(--bd)"></a></div></td><td><span class="st st-failed">已驳回</span></td><td>—</td></tr><tr><td>产品同批次出厂检验报告</td><td>二选一必填</td><td>—</td><td colspan="5" class="muted">未填写记录</td></tr></table>
+          <div class="muted">人工审核留痕：已驳回 1（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>6970324111505</b></div>
+        <div>商品名称：<b>鲜切去皮去节甘蔗500g</b></div>
+        <div>审核类型：生鲜果蔬类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2026-12-07</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 2 项：通过 1 · 未填写 1 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>产品第三方检验报告 · 批次0</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-12-07</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/07/d77d1c71bb9d47d686b65d1cf3437310.jpg" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品同批次出厂检验报告 · 批次0</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+      <div class="goods-page" data-o="10" data-j="3" style="display:none">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>鲜切凤梨400g</td><th>条码</th><td>6970324111147</td>
+          <th>品牌</th><td>ok</td><th>产地</th><td>上海市/上海市/嘉定区</td></tr>
+      <tr><th>所属类别</th><td>生鲜果蔬 &gt; 水果 &gt; 其他水果</td><th>保质期</th><td>4天</td>
+          <th>储存条件</th><td>冷藏</td><th>仓库</th><td>上海顺丰生鲜越库仓</td></tr>
+      <tr><th>含量</th><td>400 克</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm1783309211ofxkwbe</td><th>审核状态码</th><td>2（备注：按商品名称上传检测报告，怎么全是泰国青柚肉）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://img.hotmaxx.cn/newCrm/2026/7/17833090717165130.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/newCrm/2026/7/17833090717165130.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://img.hotmaxx.cn/newCrm/2026/7/17833090717165130.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/newCrm/2026/7/17833090717165130.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面)</span><a href="https://img.hotmaxx.cn/newCrm/2026/7/17833090801073197.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/newCrm/2026/7/17833090801073197.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://img.hotmaxx.cn/newCrm/2026/7/17833090801073197.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/newCrm/2026/7/17833090801073197.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260706114026415012.png" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260706114026415012.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次0:生产日期2026-12-07 有效日期:2026-12-10　仓库：上海顺丰生鲜越库仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-12-07</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/07/09dd9e9520584962aa5fdb53d7582edd.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/12/07/09dd9e9520584962aa5fdb53d7582edd.jpg" loading="lazy" style="width:44px;height:44px;object-fit:cover;border:1px solid var(--bd)"></a></div></td><td><span class="st st-failed">已驳回</span></td><td>—</td></tr><tr><td>产品同批次出厂检验报告</td><td>二选一必填</td><td>—</td><td colspan="5" class="muted">未填写记录</td></tr></table>
+          <div class="muted">人工审核留痕：已驳回 1（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>6970324111147</b></div>
+        <div>商品名称：<b>鲜切凤梨400g</b></div>
+        <div>审核类型：生鲜果蔬类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2026-12-07</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 2 项：通过 1 · 未填写 1 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>产品第三方检验报告 · 批次0</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-12-07</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/07/09dd9e9520584962aa5fdb53d7582edd.jpg" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品同批次出厂检验报告 · 批次0</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+      <div class="goods-page" data-o="10" data-j="4" style="display:none">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>玫瑰红菠萝蜜肉250g</td><th>条码</th><td>6970324110010</td>
+          <th>品牌</th><td>ok</td><th>产地</th><td>上海市/上海市/嘉定区</td></tr>
+      <tr><th>所属类别</th><td>生鲜果蔬 &gt; 水果 &gt; 核果类</td><th>保质期</th><td>4天</td>
+          <th>储存条件</th><td>冷藏</td><th>仓库</th><td>上海顺丰生鲜越库仓</td></tr>
+      <tr><th>含量</th><td>250 克</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm178330957175kvti9</td><th>审核状态码</th><td>2（备注：按商品名称上传检测报告，怎么全是泰国青柚肉）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260706114600211867.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260706114600211867.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260706114600211867.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260706114600211867.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面)</span><a href="https://img.hotmaxx.cn/newCrm/2026/7/17833094358111154.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/newCrm/2026/7/17833094358111154.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://img.hotmaxx.cn/newCrm/2026/7/17833094358111154.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/newCrm/2026/7/17833094358111154.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260706114627037386.png" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260706114627037386.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次0:生产日期2026-12-07 有效日期:2026-12-10　仓库：上海顺丰生鲜越库仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-12-07</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/07/2fa6f01522ac473f804befedbe69a241.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/12/07/2fa6f01522ac473f804befedbe69a241.jpg" loading="lazy" style="width:44px;height:44px;object-fit:cover;border:1px solid var(--bd)"></a></div></td><td><span class="st st-failed">已驳回</span></td><td>—</td></tr><tr><td>产品同批次出厂检验报告</td><td>二选一必填</td><td>—</td><td colspan="5" class="muted">未填写记录</td></tr></table>
+          <div class="muted">人工审核留痕：已驳回 1（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>6970324110010</b></div>
+        <div>商品名称：<b>玫瑰红菠萝蜜肉250g</b></div>
+        <div>审核类型：生鲜果蔬类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2026-12-07</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 2 项：通过 1 · 未填写 1 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>产品第三方检验报告 · 批次0</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-12-07</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/07/2fa6f01522ac473f804befedbe69a241.jpg" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品同批次出厂检验报告 · 批次0</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+  </section>
+  <section class="order-page" id="order-11" style="display:none">
+    <fieldset><legend>提报单信息（列表 + 详情接口同源）</legend>
+      <table>
+        <tr><th>提报单ID</th><td>10529466</td><th>供应商</th><td>广州市旭睿塑料制品有限公司</td>
+            <th>提报人</th><td>苏健东</td><th>采购员/创建人</th><td>苏琳琳</td></tr>
+        <tr><th>创建时间</th><td>12/09 17:26</td><th>品类组</th><td>玩具盲盒</td>
+            <th>商品数</th><td>1（列表 totalNum=1）</td>
+            <th>审核人</th><td>蒲娟娟（2026-12-09 18:38:48）</td></tr>
+        <tr><th>人工结论</th><td>部分通过</td><th>处理方式</th><td>人工</td>
+            <th>资质来源</th><td>source=1</td>
+            <th>仓库补录</th><td>否</td></tr>
+      </table>
+    </fieldset>
+    <nav class="goods-tabs"><button class="gbtn" data-o="11" data-j="0" onclick="showGoods(11,0)">萌兔兔非人哉音乐CD系列马克</button></nav>
+    
+      <div class="goods-page" data-o="11" data-j="0" style="display:">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>萌兔兔非人哉音乐CD系列马克杯随机款1个</td><th>条码</th><td>6938480704955</td>
+          <th>品牌</th><td>萌兔兔</td><th>产地</th><td>广东省</td></tr>
+      <tr><th>所属类别</th><td>IP衍生品 &gt; 日常用品周边 &gt; 杯壶周边</td><th>保质期</th><td>8年</td>
+          <th>储存条件</th><td>常温</td><th>仓库</th><td>广州鲜运道仓</td></tr>
+      <tr><th>含量</th><td>1 个</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm1796438429bhvzbvv</td><th>审核状态码</th><td>2（备注：检测报告仅包含杯身检测，无吸管+杯盖）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://img.hotmaxx.cn/newCrm/2026/12/17964382881613044.png,https://img.hotmaxx.cn/newCrm/2026/12/17964383772833971.png" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/newCrm/2026/12/17964382881613044.png,https://img.hotmaxx.cn/newCrm/2026/12/17964383772833971.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://img.hotmaxx.cn/newCrm/2026/12/17964382881613044.png" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/newCrm/2026/12/17964382881613044.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面)</span><a href="https://img.hotmaxx.cn/newCrm/2026/12/17964383163185144.jpeg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/newCrm/2026/12/17964383163185144.jpeg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://img.hotmaxx.cn/newCrm/2026/12/17964383163185144.jpeg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/newCrm/2026/12/17964383163185144.jpeg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://img.hotmaxx.cn/common/2026/12/05/6cb6602615324969901cd7f91908aba3.jpeg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/12/05/6cb6602615324969901cd7f91908aba3.jpeg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次1:生产日期2025-10-01 有效日期:2033-09-30　仓库：广州鲜运道仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2024-01-05</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/09/af1e11c90bfe47b4a24dced1684c5ce1.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-failed">已驳回</span></td><td>—</td></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2024-01-05</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/09/df0217e883b84fd389f7e85d9060100f.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/12/09/df0217e883b84fd389f7e85d9060100f.jpg" loading="lazy" style="width:44px;height:44px;object-fit:cover;border:1px solid var(--bd)"></a></div></td><td><span class="st st-failed">已驳回</span></td><td>—</td></tr><tr><td>产品同批次出厂检验报告</td><td>二选一必填</td><td>—</td><td colspan="5" class="muted">未填写记录</td></tr><tr><td>CCC认证</td><td>选填</td><td>非3C强制性商品可不提供</td><td colspan="5" class="muted">未填写记录</td></tr></table>
+          <div class="muted">人工审核留痕：已驳回 2（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>6938480704955</b></div>
+        <div>商品名称：<b>萌兔兔非人哉音乐CD系列马克杯随机款1个</b></div>
+        <div>审核类型：IP衍生品类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2025-10-01</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 4 项：通过 2 · 未填写 2 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>产品第三方检验报告 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2024-01-05</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/09/af1e11c90bfe47b4a24dced1684c5ce1.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品第三方检验报告 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2024-01-05</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/09/df0217e883b84fd389f7e85d9060100f.jpg" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品同批次出厂检验报告 · 批次1</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr><tr><td>CCC认证 · 批次1</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+  </section>
+  <section class="order-page" id="order-12" style="display:none">
+    <fieldset><legend>提报单信息（列表 + 详情接口同源）</legend>
+      <table>
+        <tr><th>提报单ID</th><td>10528059</td><th>供应商</th><td>艾澌克（南京）生物科技有限公司</td>
+            <th>提报人</th><td>林丹</td><th>采购员/创建人</th><td>刘淑瑶</td></tr>
+        <tr><th>创建时间</th><td>12/07 09:50</td><th>品类组</th><td>宠物生活</td>
+            <th>商品数</th><td>1（列表 totalNum=1）</td>
+            <th>审核人</th><td>蒲娟娟（2026-12-08 14:42:34）</td></tr>
+        <tr><th>人工结论</th><td>驳回</td><th>处理方式</th><td>人工</td>
+            <th>资质来源</th><td>source=1</td>
+            <th>仓库补录</th><td>否</td></tr>
+      </table>
+    </fieldset>
+    <nav class="goods-tabs"><button class="gbtn" data-o="12" data-j="0" onclick="showGoods(12,0)">麦德氏牌宠物营养补充剂猫用营</button></nav>
+    
+      <div class="goods-page" data-o="12" data-j="0" style="display:">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>麦德氏牌宠物营养补充剂猫用营养化毛膏55g</td><th>条码</th><td>6926296703859</td>
+          <th>品牌</th><td>麦德氏</td><th>产地</th><td>江苏省</td></tr>
+      <tr><th>所属类别</th><td>宠物生活 &gt; 宠物医疗保健 &gt; 宠物营养品</td><th>保质期</th><td>24月</td>
+          <th>储存条件</th><td>常温</td><th>仓库</th><td>上海百世正品仓</td></tr>
+      <tr><th>含量</th><td>55 克</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm172956428183qefgh</td><th>审核状态码</th><td>2（备注：检测报告商品与系统提报商品不一致）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2131366684.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2131366684.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2131366684.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2131366684.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2158473292.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2158473292.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2169911576.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2169911576.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>内包装图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2135372119.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/2135372119.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次0:生产日期2026-05-01 有效日期:2028-04-30　仓库：上海百世正品仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-04-14</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/08/a3ffa0d8958f4768af4376a9fa34d350.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-failed">已驳回</span></td><td>检测报告商品与系统提报商品不一致</td></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-04-07</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/08/ed126e018ece41b8a56db58c98ff69c9.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-failed">已驳回</span></td><td>检测报告商品与系统提报商品不一致</td></tr><tr><td>产品同批次出厂检验报告</td><td>二选一必填</td><td>—</td><td colspan="5" class="muted">未填写记录</td></tr></table>
+          <div class="muted">人工审核留痕：已驳回 2（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>6926296703859</b></div>
+        <div>商品名称：<b>麦德氏牌宠物营养补充剂猫用营养化毛膏55g</b></div>
+        <div>审核类型：宠物生活类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2026-05-01</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 3 项：通过 2 · 未填写 1 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>产品第三方检验报告 · 批次0</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-04-14</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/08/a3ffa0d8958f4768af4376a9fa34d350.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品第三方检验报告 · 批次0</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-04-07</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/08/ed126e018ece41b8a56db58c98ff69c9.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品同批次出厂检验报告 · 批次0</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+  </section>
+  <section class="order-page" id="order-13" style="display:none">
+    <fieldset><legend>提报单信息（列表 + 详情接口同源）</legend>
+      <table>
+        <tr><th>提报单ID</th><td>10527864</td><th>供应商</th><td>安徽溜溜梅销售有限公司</td>
+            <th>提报人</th><td>李晨倩</td><th>采购员/创建人</th><td>罗振霄</td></tr>
+        <tr><th>创建时间</th><td>12/07 09:50</td><th>品类组</th><td>糖巧果冻</td>
+            <th>商品数</th><td>1（列表 totalNum=1）</td>
+            <th>审核人</th><td>蒲娟娟（2026-12-08 14:40:52）</td></tr>
+        <tr><th>人工结论</th><td>驳回</td><th>处理方式</th><td>人工</td>
+            <th>资质来源</th><td>source=1</td>
+            <th>仓库补录</th><td>否</td></tr>
+      </table>
+    </fieldset>
+    <nav class="goods-tabs"><button class="gbtn" data-o="13" data-j="0" onclick="showGoods(13,0)">溜溜梅梅冻蒟蒻果冻4味超值装</button></nav>
+    
+      <div class="goods-page" data-o="13" data-j="0" style="display:">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>溜溜梅梅冻蒟蒻果冻4味超值装300g</td><th>条码</th><td>6952480001661</td>
+          <th>品牌</th><td>lium/溜溜梅</td><th>产地</th><td>安徽省</td></tr>
+      <tr><th>所属类别</th><td>休闲零食 &gt; 糖果果冻 &gt; 果冻布丁</td><th>保质期</th><td>9月</td>
+          <th>储存条件</th><td>常温</td><th>仓库</th><td>武汉百世仓</td></tr>
+      <tr><th>含量</th><td>300 克</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm17194518555hcypi7</td><th>审核状态码</th><td>2（备注：所有口味检测报告均需要提供）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260912110106123163.png,https://htm-bucket-test.oss-cn-hangzhou.aliyuncs.com/newCrm//20240627093014746991.png,https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260912110149300751.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260912110106123163.png,https://htm-bucket-test.oss-cn-hangzhou.aliyuncs.com/newCrm//20240627093014746991.png,https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260912110149300751.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260912110106123163.png" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260912110106123163.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面)</span><a href="https://htm-bucket-test.oss-cn-hangzhou.aliyuncs.com/newCrm//20240627093004356187.png" target="_blank" rel="noopener"><img src="https://htm-bucket-test.oss-cn-hangzhou.aliyuncs.com/newCrm//20240627093004356187.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260912110711676426.png" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260912110711676426.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://htm-bucket-test.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20240627093018340656.png" target="_blank" rel="noopener"><img src="https://htm-bucket-test.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20240627093018340656.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次0:生产日期2026-11-01 有效日期:2027-07-31　仓库：武汉百世仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-06-29</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/07/0998edea5839404781b20769af086895.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-done">已通过</span></td><td>—</td></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-06-29</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/07/4826c4f541af4f90bd0e63306654a00e.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-done">已通过</span></td><td>—</td></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-09-10</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/07/6d36f42d68f3405cbd35d307362590a8.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-done">已通过</span></td><td>—</td></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-06-29</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/07/6333db47161343af8fab6bc75f21ec3e.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-done">已通过</span></td><td>—</td></tr><tr><td>产品同批次出厂检验报告</td><td>二选一必填</td><td>—</td><td colspan="5" class="muted">未填写记录</td></tr></table>
+          <div class="muted">人工审核留痕：已通过 4（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>6952480001661</b></div>
+        <div>商品名称：<b>溜溜梅梅冻蒟蒻果冻4味超值装300g</b></div>
+        <div>审核类型：休闲零食类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2026-11-01</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 5 项：通过 4 · 未填写 1 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>产品第三方检验报告 · 批次0</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-06-29</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/07/0998edea5839404781b20769af086895.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品第三方检验报告 · 批次0</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-06-29</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/07/4826c4f541af4f90bd0e63306654a00e.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品第三方检验报告 · 批次0</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-09-10</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/07/6d36f42d68f3405cbd35d307362590a8.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品第三方检验报告 · 批次0</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-06-29</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/07/6333db47161343af8fab6bc75f21ec3e.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品同批次出厂检验报告 · 批次0</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+  </section>
+  <section class="order-page" id="order-14" style="display:none">
+    <fieldset><legend>提报单信息（列表 + 详情接口同源）</legend>
+      <table>
+        <tr><th>提报单ID</th><td>10527193</td><th>供应商</th><td>上海易食科技有限公司</td>
+            <th>提报人</th><td>杨志祥</td><th>采购员/创建人</th><td>陈心怡</td></tr>
+        <tr><th>创建时间</th><td>12/05 10:40</td><th>品类组</th><td>生鲜果蔬</td>
+            <th>商品数</th><td>1（列表 totalNum=1）</td>
+            <th>审核人</th><td>蒲娟娟（2026-12-05 13:18:24）</td></tr>
+        <tr><th>人工结论</th><td>部分通过</td><th>处理方式</th><td>人工</td>
+            <th>资质来源</th><td>source=1</td>
+            <th>仓库补录</th><td>否</td></tr>
+      </table>
+    </fieldset>
+    <nav class="goods-tabs"><button class="gbtn" data-o="14" data-j="0" onclick="showGoods(14,0)">泰国青柚肉300g</button></nav>
+    
+      <div class="goods-page" data-o="14" data-j="0" style="display:">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>泰国青柚肉300g</td><th>条码</th><td>6970324111239</td>
+          <th>品牌</th><td>ok</td><th>产地</th><td>上海市/上海市/嘉定区</td></tr>
+      <tr><th>所属类别</th><td>生鲜果蔬 &gt; 水果 &gt; 柑橘橙柚</td><th>保质期</th><td>4天</td>
+          <th>储存条件</th><td>冷藏</td><th>仓库</th><td>上海顺丰生鲜越库仓</td></tr>
+      <tr><th>含量</th><td>300 克</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm1783310352v64n2rz</td><th>审核状态码</th><td>2（备注：资质效期日期填写错误）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://img.hotmaxx.cn/common/2026/09/29/7319f2eecc8d4c50914ac2680277f7ed.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/09/29/7319f2eecc8d4c50914ac2680277f7ed.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://img.hotmaxx.cn/common/2026/09/29/7319f2eecc8d4c50914ac2680277f7ed.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/09/29/7319f2eecc8d4c50914ac2680277f7ed.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面)</span><a href="https://img.hotmaxx.cn/newCrm/2026/7/17833102477353314.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/newCrm/2026/7/17833102477353314.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://img.hotmaxx.cn/common/2026/09/29/a92722f3fdcb4a44b731190ad364d0af.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/09/29/a92722f3fdcb4a44b731190ad364d0af.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://img.hotmaxx.cn/common/2026/09/29/ed76882dc05a42639dd0d92c5b689d74.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/09/29/ed76882dc05a42639dd0d92c5b689d74.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次0:生产日期2026-12-05 有效日期:2026-12-08　仓库：上海顺丰生鲜越库仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td colspan="5" class="muted">未填写记录</td></tr><tr><td>产品同批次出厂检验报告</td><td>二选一必填</td><td>—</td><td>—</td><td>2026-12-05</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/05/177dbf322c4c444ca13fc39efb2da04a.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/12/05/177dbf322c4c444ca13fc39efb2da04a.jpg" loading="lazy" style="width:44px;height:44px;object-fit:cover;border:1px solid var(--bd)"></a></div></td><td><span class="st st-failed">已驳回</span></td><td>—</td></tr></table>
+          <div class="muted">人工审核留痕：已驳回 1（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>6970324111239</b></div>
+        <div>商品名称：<b>泰国青柚肉300g</b></div>
+        <div>审核类型：生鲜果蔬类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2026-12-05</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 2 项：通过 1 · 未填写 1 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>产品同批次出厂检验报告 · 批次0</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-12-05</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/05/177dbf322c4c444ca13fc39efb2da04a.jpg" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品第三方检验报告 · 批次0</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+  </section>
+  <section class="order-page" id="order-15" style="display:none">
+    <fieldset><legend>提报单信息（列表 + 详情接口同源）</legend>
+      <table>
+        <tr><th>提报单ID</th><td>10523711</td><th>供应商</th><td>东莞市虎门智耀贸易有限公司</td>
+            <th>提报人</th><td>张嘉敏</td><th>采购员/创建人</th><td>尹樱子</td></tr>
+        <tr><th>创建时间</th><td>11/27 15:27</td><th>品类组</th><td>个护</td>
+            <th>商品数</th><td>2（列表 totalNum=2）</td>
+            <th>审核人</th><td>蒲娟娟（2026-12-05 10:49:38）</td></tr>
+        <tr><th>人工结论</th><td>部分通过</td><th>处理方式</th><td>人工</td>
+            <th>资质来源</th><td>source=1</td>
+            <th>仓库补录</th><td>否</td></tr>
+      </table>
+    </fieldset>
+    <nav class="goods-tabs"><button class="gbtn" data-o="15" data-j="0" onclick="showGoods(15,0)">阿道夫人参自然洗发水750g</button><button class="gbtn" data-o="15" data-j="1" onclick="showGoods(15,1)">六神冰凉劲爽沐浴露冰片桑叶2</button></nav>
+    
+      <div class="goods-page" data-o="15" data-j="0" style="display:">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>阿道夫人参自然洗发水750g</td><th>条码</th><td>6936000902348</td>
+          <th>品牌</th><td>阿道夫</td><th>产地</th><td>广东省</td></tr>
+      <tr><th>所属类别</th><td>个人洗护 &gt; 洗护烫染 &gt; 洗发水</td><th>保质期</th><td>3年</td>
+          <th>储存条件</th><td>常温</td><th>仓库</th><td>广州鲜运道仓</td></tr>
+      <tr><th>含量</th><td>750 克</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm6936000902348</td><th>审核状态码</th><td>2（备注：需提供商品效期3年内的第三方检测报告）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://img.hotmaxx.cn/common/2026/11/26/2c3fe74b006b4cfcaf64d65606519bf2.png" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/26/2c3fe74b006b4cfcaf64d65606519bf2.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://img.hotmaxx.cn/common/2026/11/26/2c3fe74b006b4cfcaf64d65606519bf2.png" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/26/2c3fe74b006b4cfcaf64d65606519bf2.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://img.hotmaxx.cn/common/2026/11/26/91cb097906b3411285ae190c9e97c344.png" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/26/91cb097906b3411285ae190c9e97c344.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://img.hotmaxx.cn/common/2026/11/26/b6fecc511b3745ffb5bc24815e2c40c6.png" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/26/b6fecc511b3745ffb5bc24815e2c40c6.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次1:生产日期2024-03-12 有效日期:2028-03-11　仓库：广州鲜运道仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>化妆品备案</td><td>二选一必填</td><td>—</td><td>粤G妆网备字2022157405</td><td>2022-09-23 ~ 2024-12-24</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/03/774bad623a994662ad5af04cab256054.png" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/12/03/774bad623a994662ad5af04cab256054.png" loading="lazy" style="width:44px;height:44px;object-fit:cover;border:1px solid var(--bd)"></a></div></td><td><span class="st st-failed">已驳回</span></td><td>—</td></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2019-05-22</td><td><div><a href="https://img.hotmaxx.cn/common/2026/12/05/136ee3d213454adba3611ba4a7064741.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-failed">已驳回</span> <span style="color:var(--red)">已过期</span></td><td>—</td></tr><tr><td>产品同批次出厂检验报告</td><td>二选一必填</td><td>与填写批次日期一致</td><td colspan="5" class="muted">未填写记录</td></tr></table>
+          <div class="muted">人工审核留痕：已驳回 2（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>6936000902348</b></div>
+        <div>商品名称：<b>阿道夫人参自然洗发水750g</b></div>
+        <div>审核类型：个人洗护类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2024-03-12</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 3 项：通过 2 · 未填写 1 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>化妆品备案 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 粤G妆网备字2022157405｜有效期 2022-09-23 ~ 2024-12-24</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/03/774bad623a994662ad5af04cab256054.png" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品第三方检验报告 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2019-05-22</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/12/05/136ee3d213454adba3611ba4a7064741.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品同批次出厂检验报告 · 批次1</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+      <div class="goods-page" data-o="15" data-j="1" style="display:none">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>六神冰凉劲爽沐浴露冰片桑叶200ml</td><th>条码</th><td>6901294172159</td>
+          <th>品牌</th><td>六神</td><th>产地</th><td>上海市</td></tr>
+      <tr><th>所属类别</th><td>个人洗护 &gt; 身体洗护 &gt; 成人沐浴露</td><th>保质期</th><td>3年</td>
+          <th>储存条件</th><td>常温</td><th>仓库</th><td>广州鲜运道仓</td></tr>
+      <tr><th>含量</th><td>200 毫升</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm1795673717spfi2iu</td><th>审核状态码</th><td>2（备注：化妆品备案与系统背标备案不一致；检测报告商品规格与系统提报商品规格不一致）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://img.hotmaxx.cn/common/2026/11/26/ee059cba868e4bc2a8f2cf61183e1e97.png" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/26/ee059cba868e4bc2a8f2cf61183e1e97.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://img.hotmaxx.cn/common/2026/11/26/ee059cba868e4bc2a8f2cf61183e1e97.png" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/26/ee059cba868e4bc2a8f2cf61183e1e97.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面)</span><a href="https://img.hotmaxx.cn/common/2026/11/26/68055e4a43d14bc4992b70e058a20f5a.png" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/26/68055e4a43d14bc4992b70e058a20f5a.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://img.hotmaxx.cn/common/2026/11/26/68055e4a43d14bc4992b70e058a20f5a.png" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/26/68055e4a43d14bc4992b70e058a20f5a.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://img.hotmaxx.cn/common/2026/11/26/c3b9668569514caba250513031f50831.png" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/26/c3b9668569514caba250513031f50831.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次1:生产日期2025-03-19 有效日期:2028-03-18　仓库：广州鲜运道仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>化妆品备案</td><td>二选一必填</td><td>—</td><td>沪G妆网备字2024000373</td><td>2024-04-30 ~ 2027-05-01</td><td><div><a href="https://img.hotmaxx.cn/common/2026/11/27/6e07892ea65445a2a5de3f72d93a9d8e.png" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/27/6e07892ea65445a2a5de3f72d93a9d8e.png" loading="lazy" style="width:44px;height:44px;object-fit:cover;border:1px solid var(--bd)"></a></div></td><td><span class="st st-failed">已驳回</span></td><td>—</td></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-10-28</td><td><div><a href="https://img.hotmaxx.cn/common/2026/11/27/b3bb6ebcde834b51a0dc93d47e5c3c7c.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-failed">已驳回</span></td><td>—</td></tr><tr><td>产品同批次出厂检验报告</td><td>二选一必填</td><td>与填写批次日期一致</td><td colspan="5" class="muted">未填写记录</td></tr></table>
+          <div class="muted">人工审核留痕：已驳回 2（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>6901294172159</b></div>
+        <div>商品名称：<b>六神冰凉劲爽沐浴露冰片桑叶200ml</b></div>
+        <div>审核类型：个人洗护类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2025-03-19</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 3 项：通过 2 · 未填写 1 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>化妆品备案 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 沪G妆网备字2024000373｜有效期 2024-04-30 ~ 2027-05-01</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/11/27/6e07892ea65445a2a5de3f72d93a9d8e.png" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品第三方检验报告 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-10-28</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/11/27/b3bb6ebcde834b51a0dc93d47e5c3c7c.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品同批次出厂检验报告 · 批次1</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+  </section>
+  <section class="order-page" id="order-16" style="display:none">
+    <fieldset><legend>提报单信息（列表 + 详情接口同源）</legend>
+      <table>
+        <tr><th>提报单ID</th><td>10523720</td><th>供应商</th><td>上海蔓溥科技商贸有限公司</td>
+            <th>提报人</th><td>王浩天</td><th>采购员/创建人</th><td>刘淑瑶</td></tr>
+        <tr><th>创建时间</th><td>11/27 15:42</td><th>品类组</th><td>居家日用</td>
+            <th>商品数</th><td>1（列表 totalNum=1）</td>
+            <th>审核人</th><td>蒲娟娟（2026-11-27 16:43:38）</td></tr>
+        <tr><th>人工结论</th><td>部分通过</td><th>处理方式</th><td>人工</td>
+            <th>资质来源</th><td>source=1</td>
+            <th>仓库补录</th><td>否</td></tr>
+      </table>
+    </fieldset>
+    <nav class="goods-tabs"><button class="gbtn" data-o="16" data-j="0" onclick="showGoods(16,0)">爱舒柔75%酒精杀菌卫生湿巾</button></nav>
+    
+      <div class="goods-page" data-o="16" data-j="0" style="display:">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>爱舒柔75%酒精杀菌卫生湿巾200mm*150mm*30片</td><th>条码</th><td>6972979894215</td>
+          <th>品牌</th><td>爱舒柔</td><th>产地</th><td>山东省</td></tr>
+      <tr><th>所属类别</th><td>居家日用 &gt; 纸品湿巾 &gt; 湿巾</td><th>保质期</th><td>2年</td>
+          <th>储存条件</th><td>常温</td><th>仓库</th><td>武汉百世仓</td></tr>
+      <tr><th>含量</th><td>30 片</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm1794381374a1r401k</td><th>审核状态码</th><td>2（备注：检测报告商品与系统提报商品不一致）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://img.hotmaxx.cn/common/2026/11/11/4d44ea9f5ac041ad9c906f5a9926b440.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/11/4d44ea9f5ac041ad9c906f5a9926b440.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://img.hotmaxx.cn/common/2026/11/11/4d44ea9f5ac041ad9c906f5a9926b440.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/11/4d44ea9f5ac041ad9c906f5a9926b440.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://img.hotmaxx.cn/common/2026/11/11/78b03624eed14ae0ae0106a2f63439be.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/11/78b03624eed14ae0ae0106a2f63439be.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://img.hotmaxx.cn/common/2026/11/11/518d96e71ae347158b2947b7b6200045.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/11/518d96e71ae347158b2947b7b6200045.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次1:生产日期2025-10-01 有效日期:2027-09-30　仓库：武汉百世仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>产品同批次出厂检验报告</td><td>二选一必填</td><td>—</td><td colspan="5" class="muted">未填写记录</td></tr><tr><td>消毒产品生产企业卫生许可证</td><td>二选一必填</td><td>需提供生产企业卫生许可证</td><td>鲁卫消证字（2019）第1206号</td><td>2023-08-10 ~ 2027-08-11</td><td><div><a href="https://img.hotmaxx.cn/common/2026/11/27/636533784d5c47eab2235813bef134b8.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-failed">已驳回</span></td><td>—</td></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-02-11</td><td><div><a href="https://img.hotmaxx.cn/common/2026/11/27/a477d449b8fa432da9086463530b39ed.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-failed">已驳回</span></td><td>—</td></tr></table>
+          <div class="muted">人工审核留痕：已驳回 2（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>6972979894215</b></div>
+        <div>商品名称：<b>爱舒柔75%酒精杀菌卫生湿巾200mm*150mm*30片</b></div>
+        <div>审核类型：居家日用类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2025-10-01</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 3 项：通过 2 · 未填写 1 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>消毒产品生产企业卫生许可证 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 鲁卫消证字（2019）第1206号｜有效期 2023-08-10 ~ 2027-08-11</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/11/27/636533784d5c47eab2235813bef134b8.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品第三方检验报告 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-02-11</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/11/27/a477d449b8fa432da9086463530b39ed.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品同批次出厂检验报告 · 批次1</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+  </section>
+  <section class="order-page" id="order-17" style="display:none">
+    <fieldset><legend>提报单信息（列表 + 详情接口同源）</legend>
+      <table>
+        <tr><th>提报单ID</th><td>10523721</td><th>供应商</th><td>上海蔓溥科技商贸有限公司</td>
+            <th>提报人</th><td>王浩天</td><th>采购员/创建人</th><td>刘淑瑶</td></tr>
+        <tr><th>创建时间</th><td>11/27 15:42</td><th>品类组</th><td>居家日用</td>
+            <th>商品数</th><td>2（列表 totalNum=2）</td>
+            <th>审核人</th><td>蒲娟娟（2026-11-27 16:43:38）</td></tr>
+        <tr><th>人工结论</th><td>部分通过</td><th>处理方式</th><td>人工</td>
+            <th>资质来源</th><td>source=1</td>
+            <th>仓库补录</th><td>否</td></tr>
+      </table>
+    </fieldset>
+    <nav class="goods-tabs"><button class="gbtn" data-o="17" data-j="0" onclick="showGoods(17,0)">爱舒柔草本杀菌卫生湿巾180</button><button class="gbtn" data-o="17" data-j="1" onclick="showGoods(17,1)">爱舒柔75%酒精杀菌卫生湿巾</button></nav>
+    
+      <div class="goods-page" data-o="17" data-j="0" style="display:">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>爱舒柔草本杀菌卫生湿巾180mm*180mm*10片单独包装</td><th>条码</th><td>6972979890125</td>
+          <th>品牌</th><td>爱舒柔</td><th>产地</th><td>山东省</td></tr>
+      <tr><th>所属类别</th><td>居家日用 &gt; 纸品湿巾 &gt; 湿巾</td><th>保质期</th><td>2年</td>
+          <th>储存条件</th><td>常温</td><th>仓库</th><td>上海百世正品仓</td></tr>
+      <tr><th>含量</th><td>10 片</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm1794382178ssubkdo</td><th>审核状态码</th><td>2（备注：检测报告备注商品规格与提报商品规格不一致）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://img.hotmaxx.cn/common/2026/11/11/022a807088d148bdbf551a08b63eb1a9.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/11/022a807088d148bdbf551a08b63eb1a9.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://img.hotmaxx.cn/common/2026/11/11/022a807088d148bdbf551a08b63eb1a9.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/11/022a807088d148bdbf551a08b63eb1a9.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://img.hotmaxx.cn/common/2026/11/11/c9a6a41eab2b4fe3abc48685870569eb.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/11/c9a6a41eab2b4fe3abc48685870569eb.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://img.hotmaxx.cn/common/2026/11/11/b0d8c3613e51430c93397eae6d39455c.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/11/b0d8c3613e51430c93397eae6d39455c.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次1:生产日期2025-09-01 有效日期:2027-08-31　仓库：上海百世正品仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>产品同批次出厂检验报告</td><td>二选一必填</td><td>—</td><td colspan="5" class="muted">未填写记录</td></tr><tr><td>消毒产品生产企业卫生许可证</td><td>二选一必填</td><td>需提供生产企业卫生许可证</td><td>鲁卫消证字（2019）第1206号</td><td>2023-08-10 ~ 2027-08-11</td><td><div><a href="https://img.hotmaxx.cn/common/2026/11/27/c0bbe72ada094a84b4823c9a625ab793.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-failed">已驳回</span></td><td>—</td></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-08-05</td><td><div><a href="https://img.hotmaxx.cn/common/2026/11/27/c145798d80504a5d930729715181e278.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-failed">已驳回</span></td><td>—</td></tr></table>
+          <div class="muted">人工审核留痕：已驳回 2（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>6972979890125</b></div>
+        <div>商品名称：<b>爱舒柔草本杀菌卫生湿巾180mm*180mm*10片单独包装</b></div>
+        <div>审核类型：居家日用类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2025-09-01</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 3 项：通过 2 · 未填写 1 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>消毒产品生产企业卫生许可证 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 鲁卫消证字（2019）第1206号｜有效期 2023-08-10 ~ 2027-08-11</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/11/27/c0bbe72ada094a84b4823c9a625ab793.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品第三方检验报告 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-08-05</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/11/27/c145798d80504a5d930729715181e278.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品同批次出厂检验报告 · 批次1</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+      <div class="goods-page" data-o="17" data-j="1" style="display:none">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>爱舒柔75%酒精杀菌卫生湿巾200mm*150mm*30片</td><th>条码</th><td>6972979894215</td>
+          <th>品牌</th><td>爱舒柔</td><th>产地</th><td>山东省</td></tr>
+      <tr><th>所属类别</th><td>居家日用 &gt; 纸品湿巾 &gt; 湿巾</td><th>保质期</th><td>2年</td>
+          <th>储存条件</th><td>常温</td><th>仓库</th><td>上海百世正品仓</td></tr>
+      <tr><th>含量</th><td>30 片</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm1794381374a1r401k</td><th>审核状态码</th><td>2（备注：检测报告商品与系统提报商品不一致）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://img.hotmaxx.cn/common/2026/11/11/4d44ea9f5ac041ad9c906f5a9926b440.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/11/4d44ea9f5ac041ad9c906f5a9926b440.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://img.hotmaxx.cn/common/2026/11/11/4d44ea9f5ac041ad9c906f5a9926b440.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/11/4d44ea9f5ac041ad9c906f5a9926b440.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://img.hotmaxx.cn/common/2026/11/11/78b03624eed14ae0ae0106a2f63439be.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/11/78b03624eed14ae0ae0106a2f63439be.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://img.hotmaxx.cn/common/2026/11/11/518d96e71ae347158b2947b7b6200045.jpg" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/11/518d96e71ae347158b2947b7b6200045.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次1:生产日期2025-10-01 有效日期:2027-09-30　仓库：上海百世正品仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>产品同批次出厂检验报告</td><td>二选一必填</td><td>—</td><td colspan="5" class="muted">未填写记录</td></tr><tr><td>消毒产品生产企业卫生许可证</td><td>二选一必填</td><td>需提供生产企业卫生许可证</td><td>鲁卫消证字（2019）第1206号</td><td>2023-08-10 ~ 2027-08-11</td><td><div><a href="https://img.hotmaxx.cn/common/2026/11/27/636533784d5c47eab2235813bef134b8.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-failed">已驳回</span></td><td>—</td></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-02-11</td><td><div><a href="https://img.hotmaxx.cn/common/2026/11/27/a477d449b8fa432da9086463530b39ed.pdf" target="_blank" rel="noopener">PDF 文件</a></div></td><td><span class="st st-failed">已驳回</span></td><td>—</td></tr></table>
+          <div class="muted">人工审核留痕：已驳回 2（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>6972979894215</b></div>
+        <div>商品名称：<b>爱舒柔75%酒精杀菌卫生湿巾200mm*150mm*30片</b></div>
+        <div>审核类型：居家日用类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2025-10-01</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 3 项：通过 2 · 未填写 1 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>消毒产品生产企业卫生许可证 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 鲁卫消证字（2019）第1206号｜有效期 2023-08-10 ~ 2027-08-11</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/11/27/636533784d5c47eab2235813bef134b8.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品第三方检验报告 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-02-11</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/11/27/a477d449b8fa432da9086463530b39ed.pdf" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品同批次出厂检验报告 · 批次1</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+  </section>
+  <section class="order-page" id="order-18" style="display:none">
+    <fieldset><legend>提报单信息（列表 + 详情接口同源）</legend>
+      <table>
+        <tr><th>提报单ID</th><td>10486808</td><th>供应商</th><td>杭州青壹坊文化创意设计有限公司</td>
+            <th>提报人</th><td>卢圣旸</td><th>采购员/创建人</th><td>谢伊莉</td></tr>
+        <tr><th>创建时间</th><td>08/26 14:27</td><th>品类组</th><td>玩具盲盒</td>
+            <th>商品数</th><td>2（列表 totalNum=2）</td>
+            <th>审核人</th><td>蒲娟娟（2026-11-21 14:52:17）</td></tr>
+        <tr><th>人工结论</th><td>部分通过</td><th>处理方式</th><td>人工</td>
+            <th>资质来源</th><td>source=2</td>
+            <th>仓库补录</th><td>否</td></tr>
+      </table>
+    </fieldset>
+    <nav class="goods-tabs"><button class="gbtn" data-o="18" data-j="0" onclick="showGoods(18,0)">DODOSUGARDODON</button><button class="gbtn" data-o="18" data-j="1" onclick="showGoods(18,1)">原谷动漫初音未来森林音乐会搪</button></nav>
+    
+      <div class="goods-page" data-o="18" data-j="0" style="display:">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>DODOSUGARDODONAMITwinkleBunny系列毛绒惊喜盒1盒隐藏1/96</td><th>条码</th><td>6975170197949</td>
+          <th>品牌</th><td>DODOSUGAR</td><th>产地</th><td>广东省</td></tr>
+      <tr><th>所属类别</th><td>玩具文具 &gt; 潮玩 &gt; 盲盒</td><th>保质期</th><td>9999天</td>
+          <th>储存条件</th><td>常温</td><th>仓库</th><td>上海百世正品仓</td></tr>
+      <tr><th>含量</th><td>1 盒</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm17871340124zl6wij</td><th>审核状态码</th><td>2（备注：上传报告）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819180315354262.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819180315354262.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819180315354262.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819180315354262.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819180428632864.png" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819180428632864.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819180454393653.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819180454393653.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次1:生产日期2025-08-01 有效日期:2052-12-15　仓库：上海百世正品仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-11-12</td><td><div><a href="https://img.hotmaxx.cn/common/2026/11/13/bd02bfc89f5544f3b2d984a7ee7fdc8a.png" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/13/bd02bfc89f5544f3b2d984a7ee7fdc8a.png" loading="lazy" style="width:44px;height:44px;object-fit:cover;border:1px solid var(--bd)"></a></div></td><td><span class="st st-running">待审核</span></td><td>—</td></tr><tr><td>产品同批次出厂检验报告</td><td>二选一必填</td><td>—</td><td colspan="5" class="muted">未填写记录</td></tr><tr><td>CCC认证</td><td>选填</td><td>非3C强制性商品可不提供</td><td colspan="5" class="muted">未填写记录</td></tr></table>
+          <div class="muted">人工审核留痕：待审核 1（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>6975170197949</b></div>
+        <div>商品名称：<b>DODOSUGARDODONAMITwinkleBunny系列毛绒惊喜盒1盒隐藏1/96</b></div>
+        <div>审核类型：玩具文具类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2025-08-01</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 3 项：通过 1 · 未填写 2 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>产品第三方检验报告 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-11-12</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/11/13/bd02bfc89f5544f3b2d984a7ee7fdc8a.png" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品同批次出厂检验报告 · 批次1</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr><tr><td>CCC认证 · 批次1</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+      <div class="goods-page" data-o="18" data-j="1" style="display:none">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>原谷动漫初音未来森林音乐会搪胶毛绒盲盒1盒隐藏概率1/96</td><th>条码</th><td>6932448749903</td>
+          <th>品牌</th><td>原谷动漫</td><th>产地</th><td>广东省</td></tr>
+      <tr><th>所属类别</th><td>玩具文具 &gt; 潮玩 &gt; 盲盒</td><th>保质期</th><td>9999天</td>
+          <th>储存条件</th><td>常温</td><th>仓库</th><td>上海百世正品仓</td></tr>
+      <tr><th>含量</th><td>1 盒</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm1787117486nv5biyi</td><th>审核状态码</th><td>2（备注：上传报告）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819132926895313.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819132926895313.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819132926895313.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819132926895313.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819132931477680.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819132931477680.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819132959204721.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819132959204721.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次1:生产日期2025-08-01 有效日期:2052-12-15　仓库：上海百世正品仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-11-12</td><td><div><a href="https://img.hotmaxx.cn/common/2026/11/13/338c7699d0e749838b13728676cee6d3.png" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/13/338c7699d0e749838b13728676cee6d3.png" loading="lazy" style="width:44px;height:44px;object-fit:cover;border:1px solid var(--bd)"></a></div></td><td><span class="st st-running">待审核</span></td><td>—</td></tr><tr><td>产品同批次出厂检验报告</td><td>二选一必填</td><td>—</td><td colspan="5" class="muted">未填写记录</td></tr><tr><td>CCC认证</td><td>选填</td><td>非3C强制性商品可不提供</td><td colspan="5" class="muted">未填写记录</td></tr></table>
+          <div class="muted">人工审核留痕：待审核 1（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>6932448749903</b></div>
+        <div>商品名称：<b>原谷动漫初音未来森林音乐会搪胶毛绒盲盒1盒隐藏概率1/96</b></div>
+        <div>审核类型：玩具文具类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2025-08-01</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 3 项：通过 1 · 未填写 2 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>产品第三方检验报告 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-11-12</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/11/13/338c7699d0e749838b13728676cee6d3.png" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品同批次出厂检验报告 · 批次1</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr><tr><td>CCC认证 · 批次1</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+  </section>
+  <section class="order-page" id="order-19" style="display:none">
+    <fieldset><legend>提报单信息（列表 + 详情接口同源）</legend>
+      <table>
+        <tr><th>提报单ID</th><td>10486810</td><th>供应商</th><td>杭州青壹坊文化创意设计有限公司</td>
+            <th>提报人</th><td>卢圣旸</td><th>采购员/创建人</th><td>谢伊莉</td></tr>
+        <tr><th>创建时间</th><td>08/26 14:27</td><th>品类组</th><td>玩具盲盒</td>
+            <th>商品数</th><td>2（列表 totalNum=2）</td>
+            <th>审核人</th><td>蒲娟娟（2026-11-21 14:52:17）</td></tr>
+        <tr><th>人工结论</th><td>部分通过</td><th>处理方式</th><td>人工</td>
+            <th>资质来源</th><td>source=2</td>
+            <th>仓库补录</th><td>否</td></tr>
+      </table>
+    </fieldset>
+    <nav class="goods-tabs"><button class="gbtn" data-o="19" data-j="0" onclick="showGoods(19,0)">DODOSUGARDODON</button><button class="gbtn" data-o="19" data-j="1" onclick="showGoods(19,1)">原谷动漫初音未来森林音乐会搪</button></nav>
+    
+      <div class="goods-page" data-o="19" data-j="0" style="display:">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>DODOSUGARDODONAMITwinkleBunny系列毛绒惊喜盒1盒隐藏1/96</td><th>条码</th><td>6975170197949</td>
+          <th>品牌</th><td>DODOSUGAR</td><th>产地</th><td>广东省</td></tr>
+      <tr><th>所属类别</th><td>玩具文具 &gt; 潮玩 &gt; 盲盒</td><th>保质期</th><td>9999天</td>
+          <th>储存条件</th><td>常温</td><th>仓库</th><td>武汉百世仓</td></tr>
+      <tr><th>含量</th><td>1 盒</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm17871340124zl6wij</td><th>审核状态码</th><td>2（备注：上传报告）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819180315354262.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819180315354262.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819180315354262.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819180315354262.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819180428632864.png" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819180428632864.png" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819180454393653.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819180454393653.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次1:生产日期2025-08-01 有效日期:2052-12-15　仓库：武汉百世仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-11-12</td><td><div><a href="https://img.hotmaxx.cn/common/2026/11/13/915f7f84b1554142bad91b1cff6cb1bc.png" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/13/915f7f84b1554142bad91b1cff6cb1bc.png" loading="lazy" style="width:44px;height:44px;object-fit:cover;border:1px solid var(--bd)"></a></div></td><td><span class="st st-running">待审核</span></td><td>—</td></tr><tr><td>产品同批次出厂检验报告</td><td>二选一必填</td><td>—</td><td colspan="5" class="muted">未填写记录</td></tr><tr><td>CCC认证</td><td>选填</td><td>非3C强制性商品可不提供</td><td colspan="5" class="muted">未填写记录</td></tr></table>
+          <div class="muted">人工审核留痕：待审核 1（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>6975170197949</b></div>
+        <div>商品名称：<b>DODOSUGARDODONAMITwinkleBunny系列毛绒惊喜盒1盒隐藏1/96</b></div>
+        <div>审核类型：玩具文具类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2025-08-01</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 3 项：通过 1 · 未填写 2 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>产品第三方检验报告 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-11-12</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/11/13/915f7f84b1554142bad91b1cff6cb1bc.png" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品同批次出厂检验报告 · 批次1</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr><tr><td>CCC认证 · 批次1</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+      <div class="goods-page" data-o="19" data-j="1" style="display:none">
+        <fieldset><legend>商品信息</legend>
+    <table>
+      <tr><th>商品名称</th><td>原谷动漫初音未来森林音乐会搪胶毛绒盲盒1盒隐藏概率1/96</td><th>条码</th><td>6932448749903</td>
+          <th>品牌</th><td>原谷动漫</td><th>产地</th><td>广东省</td></tr>
+      <tr><th>所属类别</th><td>玩具文具 &gt; 潮玩 &gt; 盲盒</td><th>保质期</th><td>9999天</td>
+          <th>储存条件</th><td>常温</td><th>仓库</th><td>武汉百世仓</td></tr>
+      <tr><th>含量</th><td>1 盒</th><th>商品类型</th><td>2</td>
+          <th>采购编号</th><td>htm1787117486nv5biyi</td><th>审核状态码</th><td>2（备注：上传报告）</td></tr>
+    </table>
+    <div style="margin:6px 0"><b>商品图片</b>　<label><span>主图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819132926895313.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819132926895313.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(正面)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819132926895313.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819132926895313.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>商品图(背面新)</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819132931477680.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819132931477680.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label><label><span>条码图</span><a href="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819132959204721.jpg" target="_blank" rel="noopener"><img src="https://htm-bucket-pro.oss-cn-hangzhou.aliyuncs.com/newCrm/uploadFile/20260819132959204721.jpg" loading="lazy" style="width:52px;height:52px;object-fit:cover;border:1px solid var(--bd)"></a></label></div></fieldset>
+        <fieldset><legend>批次与资质材料</legend><div class="muted">提报提示：暂未取得的批次资质可暂缓上传，待提报单创建成功后支持二次编辑</div><div style="margin:10px 0 4px"><b>批次1:生产日期2025-08-01 有效日期:2052-12-15　仓库：武汉百世仓</b></div><table><tr><th>资质类型</th><th>必填方式</th><th>填写要求</th><th>填写编号</th><th>资质有效期</th><th>文件</th><th>人工审核</th><th>审核备注</th></tr><tr><td>产品第三方检验报告</td><td>二选一必填</td><td>报告日期在提报产品批次之前1年内至今为有效</td><td>—</td><td>2026-11-12</td><td><div><a href="https://img.hotmaxx.cn/common/2026/11/13/f19cfed8cfd44b518075f0667c62c5c5.png" target="_blank" rel="noopener"><img src="https://img.hotmaxx.cn/common/2026/11/13/f19cfed8cfd44b518075f0667c62c5c5.png" loading="lazy" style="width:44px;height:44px;object-fit:cover;border:1px solid var(--bd)"></a></div></td><td><span class="st st-running">待审核</span></td><td>—</td></tr><tr><td>产品同批次出厂检验报告</td><td>二选一必填</td><td>—</td><td colspan="5" class="muted">未填写记录</td></tr><tr><td>CCC认证</td><td>选填</td><td>非3C强制性商品可不提供</td><td colspan="5" class="muted">未填写记录</td></tr></table>
+          <div class="muted">人工审核留痕：待审核 1（CRM 原状，本次测试不改）</div></fieldset>
+        <fieldset><legend>运行结果（商品资质审核）</legend>
+    <div class="judge-card">
+      <div style="display:flex;align-items:center;gap:14px"><h3>预审结果详情</h3>
+        <span class="st st-done">预审通过</span></div>
+      <div class="judge-head">
+        <div>商品条码：<b>6932448749903</b></div>
+        <div>商品名称：<b>原谷动漫初音未来森林音乐会搪胶毛绒盲盒1盒隐藏概率1/96</b></div>
+        <div>审核类型：玩具文具类资质</div>
+        <div>生产商/供应商：成都锦城松绿贸易有限公司</div>
+        <div>提报批次：2025-08-01</div>
+      </div>
+      <div class="judge-sum pass"><span>预审通过</span>
+        共核对 3 项：通过 1 · 未填写 2 · 需人工复核 0 · 不通过 0
+        <span class="ai-tag">⚡ 仿人工 · mock 直通（未走真实模型）</span></div>
+      <table><tr><th>核对项</th><th>判断</th><th>提报信息</th><th>资质信息</th></tr><tr><td>产品第三方检验报告 · 批次1</td><td class="judge-ok">✅ 通过</td><td>编号 —｜有效期 2026-11-12</td><td>1 份文件 <a href="https://img.hotmaxx.cn/common/2026/11/13/f19cfed8cfd44b518075f0667c62c5c5.png" target="_blank" rel="noopener">[看]</a></td></tr><tr><td>产品同批次出厂检验报告 · 批次1</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr><tr><td>CCC认证 · 批次1</td><td style="color:var(--gray);font-weight:600">⊖ 未填写</td><td>—</td><td>该资质类型未要求或未上传</td></tr></table>
+      <div class="muted" style="margin-top:10px">本次为 mock 直通测试：把真实提报单数据当审核输入，结论固定「通过」，不改变 CRM 里的真实状态。</div>
+    </div></fieldset>
+      </div>
+  </section>
+</main>
+<script>
+function showOrder(i) {
+  document.querySelectorAll('.order-page').forEach(s => s.style.display = 'none');
+  document.getElementById('order-' + i).style.display = '';
+  document.querySelectorAll('.obtn').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
+  showGoods(i, 0);
+}
+function showGoods(i, j) {
+  document.querySelectorAll('.goods-page').forEach(s => s.style.display = 'none');
+  const page = document.querySelector('.goods-page[data-o="' + i + '"][data-j="' + j + '"]');
+  if (page) page.style.display = '';
+  document.querySelectorAll('.gbtn').forEach(b =>
+    b.classList.toggle('on', +b.dataset.o === i && +b.dataset.j === j));
+}
+showOrder(0);
+</script>
+</body>
+</html>
